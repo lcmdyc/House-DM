@@ -22,43 +22,36 @@ const allModules = {
   wheel, tour, marker
 };
 
-// 1. 将所有模块导出的数据和函数批量挂载到全局 window
-Object.values(allModules).forEach(mod => {
-  Object.assign(window, mod);
-});
+// 1. 批量挂载所有模块导出到 window
+Object.values(allModules).forEach(mod => Object.assign(window, mod));
 
 window.addEventListener('DOMContentLoaded', () => {
-  console.log("🚀 DM 工具模块加载完毕，开始初始化界面与事件...");
+  console.log('🚀 DM 工具模块加载完毕，开始初始化...');
 
-  // 2. 自动扫描并执行所有模块中的"初始化"和"事件绑定"函数
-  //    包括新增的 initCore()，会自动被扫描到并调用
+  // 2. 自动扫描并调用所有 init* / bind* / setup* 函数
   Object.values(allModules).forEach(mod => {
     Object.keys(mod).forEach(fnName => {
       if (typeof mod[fnName] === 'function' &&
          (fnName.startsWith('init') || fnName.startsWith('bind') || fnName.startsWith('setup'))) {
         try {
           mod[fnName]();
-          console.log(`✅ 成功绑定事件/初始化: ${fnName}`);
+          console.log(`✅ ${fnName}`);
         } catch(e) {
-          console.warn(`⚠️ 执行 ${fnName} 时出现小问题:`, e);
+          console.warn(`⚠️ ${fnName}:`, e);
         }
       }
     });
   });
 
-  // 3. 初始渲染界面
-  if (typeof window.loadData       === 'function') window.loadData();
-  if (typeof window.init           === 'function') window.init();
-  if (typeof window.renderMap      === 'function') window.renderMap();
-  if (typeof window.renderSide     === 'function') window.renderSide();
-  if (typeof window.renderStrip    === 'function') window.renderStrip();
-  if (typeof window.renderNpcStrip === 'function') window.renderNpcStrip();
-  if (typeof window.renderDays     === 'function') window.renderDays();
-  if (typeof window.renderPool     === 'function') window.renderPool();
+  // 3. 初始渲染
+  ['loadData','init','renderMap','renderSide','renderStrip',
+   'renderNpcStrip','renderDays','renderPool'].forEach(fn => {
+    if (typeof window[fn] === 'function') window[fn]();
+  });
 
   window.dispatchEvent(new CustomEvent('trpg-data-loaded'));
   window.dispatchEvent(new CustomEvent('trpg-ui-update'));
 
   // ✅ 已删除：原来重复的 Mouse Events 地图拖拽兜底
-  // map.js 的 initMapEvents() 已用 Pointer Events 完整实现，无需此处再绑定
+  // map.js 的 initMapEvents() 已用 Pointer Events 完整实现
 });

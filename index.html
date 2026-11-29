@@ -62,7 +62,6 @@
           <button id="markerBarManageBtn" class="marker-bar-custom" onclick="toggleMarkerBarManage()">✎ 管理</button>
           <button class="marker-bar-custom" onclick="openMarkerCustom()">＋ 自定义</button>
         </div>
-
         <button id="centerBtn" onclick="centerView()">⌖ 视角居中</button>
         <div id="panHint">按住空白处拖拽画布 · 滚轮上下移动 · Shift+滚轮左右移动</div>
       </div>
@@ -79,9 +78,10 @@
       <button id="libTabRelation" class="lib-tab"    onclick="switchLibTab('relation')">🕸 关系图谱</button>
     </div>
     <div id="libPageBg" class="lib-page">
+      <!-- ✅ 改动：bgnav/bgmain → bgwrap-nav/bgwrap-main，由 layout.css 统一控制布局 -->
       <div class="bgwrap">
-        <div id="bgNav"  class="bgnav"></div>
-        <div id="bgMain" class="bgmain"></div>
+        <div id="bgNav"  class="bgwrap-nav"></div>
+        <div id="bgMain" class="bgwrap-main"></div>
       </div>
     </div>
     <div id="libPageNpc" class="lib-page" style="display:none">
@@ -108,54 +108,79 @@
   <!-- ══════════════════ 弹窗区域 ══════════════════ -->
 
   <dialog id="stripDlg" style="width:360px">
-    <div class="tabs"><b style="color:var(--accent)">⚙ 玩家属性栏设置</b><div class="spacer"></div>
-      <button onclick="stripAll(true)">全选</button><button onclick="stripAll(false)">全不选</button>
-      <button onclick="document.getElementById('stripDlg').close()">✕</button></div>
+    <div class="tabs">
+      <b style="color:var(--accent)">⚙ 玩家属性栏设置</b>
+      <div class="spacer"></div>
+      <button onclick="stripAll(true)">全选</button>
+      <button onclick="stripAll(false)">全不选</button>
+      <button onclick="document.getElementById('stripDlg').close()">✕</button>
+    </div>
     <div id="stripCfgBox" style="display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow-y:auto"></div>
   </dialog>
 
   <dialog id="npcStripDlg" style="width:380px">
-    <div class="tabs"><b style="color:var(--accent)">⚙ NPC栏显示设置</b><div class="spacer"></div>
+    <div class="tabs">
+      <b style="color:var(--accent)">⚙ NPC栏显示设置</b>
+      <div class="spacer"></div>
       <button onclick="npcStripCheckAll(true)">全选</button>
       <button onclick="npcStripCheckAll(false)">全不选</button>
-      <button onclick="document.getElementById('npcStripDlg').close()">✕</button></div>
+      <button onclick="document.getElementById('npcStripDlg').close()">✕</button>
+    </div>
     <p class="hint" style="margin:8px 12px 4px">勾选要在工作台侧栏显示的 NPC/怪物：</p>
     <div id="npcStripCfgBox" style="display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow-y:auto;padding:0 12px 12px"></div>
   </dialog>
 
+  <!-- ✅ 改动：dayNav/dayMain 改用 bgwrap-nav/bgwrap-main + dlg-wrap 限制弹窗高度 -->
   <dialog id="dayDlg" style="width:780px;max-width:92vw">
-    <div class="tabs"><b style="color:var(--accent);font-size:15px">📅 日程推进与事件表</b><div class="spacer"></div>
-      <button onclick="document.getElementById('dayDlg').close()">✕ 关闭</button></div>
-    <div class="bgwrap"><div id="dayNav" class="bgnav"></div><div id="dayMain" class="bgmain"></div></div>
+    <div class="tabs">
+      <b style="color:var(--accent);font-size:15px">📅 日程推进与事件表</b>
+      <div class="spacer"></div>
+      <button onclick="document.getElementById('dayDlg').close()">✕ 关闭</button>
+    </div>
+    <div class="bgwrap dlg-wrap">
+      <div id="dayNav"  class="bgwrap-nav day-nav"></div>
+      <div id="dayMain" class="bgwrap-main day-main"></div>
+    </div>
   </dialog>
 
   <dialog id="playersDlg" style="width:520px;max-width:92vw">
-    <div class="tabs"><b style="color:var(--accent);font-size:15px">👥 玩家队伍设置</b>
-      <span id="plCount" class="hint"></span><div class="spacer"></div>
+    <div class="tabs">
+      <b style="color:var(--accent);font-size:15px">👥 玩家队伍设置</b>
+      <span id="plCount" class="hint"></span>
+      <div class="spacer"></div>
       <button class="primary" onclick="addPlayer()">＋ 新增玩家</button>
-      <button onclick="closePlayers()">✕ 完成</button></div>
+      <button onclick="closePlayers()">✕ 完成</button>
+    </div>
     <div id="playersBox" style="max-height:60vh;overflow-y:auto;padding-right:4px"></div>
   </dialog>
 
   <dialog id="sumDlg" style="width:820px;max-width:92vw">
-    <div class="tabs"><b style="color:var(--accent);font-size:15px">🎒 物资全览池与分配</b><div class="spacer"></div>
+    <div class="tabs">
+      <b style="color:var(--accent);font-size:15px">🎒 物资全览池与分配</b>
+      <div class="spacer"></div>
       <button class="primary" onclick="addPoolItem()">＋ 新物资</button>
-      <button onclick="document.getElementById('sumDlg').close()">✕ 关闭</button></div>
+      <button onclick="document.getElementById('sumDlg').close()">✕ 关闭</button>
+    </div>
     <div class="ptool">
       <input type="text" id="poolQ" placeholder="搜索物资名称、描述、检定条件…" oninput="poolQ=this.value;renderPool()">
       <select id="poolT" onchange="poolT=this.value;renderPool()">
-        <option value="">全部类型</option><option value="item">道具</option><option value="clue">线索</option>
+        <option value="">全部类型</option>
+        <option value="item">道具</option>
+        <option value="clue">线索</option>
       </select>
     </div>
     <div id="poolList" style="max-height:60vh;overflow-y:auto;padding-right:4px"></div>
   </dialog>
 
   <dialog id="logDlg" style="width:700px;max-width:92vw">
-    <div class="tabs"><b style="color:var(--accent);font-size:15px">📜 模组运行日志</b>
-      <div id="logTabs" style="display:flex;gap:4px;margin-left:10px"></div><div class="spacer"></div>
+    <div class="tabs">
+      <b style="color:var(--accent);font-size:15px">📜 模组运行日志</b>
+      <div id="logTabs" style="display:flex;gap:4px;margin-left:10px"></div>
+      <div class="spacer"></div>
       <button onclick="copyLog()">📋 复制文本</button>
       <button class="danger" onclick="clearLog()">清空日志</button>
-      <button onclick="document.getElementById('logDlg').close()">✕ 关闭</button></div>
+      <button onclick="document.getElementById('logDlg').close()">✕ 关闭</button>
+    </div>
     <div id="logList"></div>
   </dialog>
 
@@ -167,7 +192,8 @@
       <button onclick="refreshHandbook()">🔄 刷新预览</button>
       <button onclick="printHandbook()">🖨️ 打印/PDF</button>
       <button class="primary" onclick="downloadHandbook()">⬇ 下载 HTML</button>
-      <button onclick="document.getElementById('hbDlg').close()">✕ 关闭</button></div>
+      <button onclick="document.getElementById('hbDlg').close()">✕ 关闭</button>
+    </div>
     <div id="hbOptDm" class="hbopts">
       <label><input type="checkbox" id="hbDM"  checked onchange="refreshHandbook()">含 DM 专属内容</label>
       <label><input type="checkbox" id="hbPl"  checked onchange="refreshHandbook()">含玩家背景</label>
@@ -183,10 +209,12 @@
   </dialog>
 
   <dialog id="modLibDlg" style="width:860px;max-width:96vw">
-    <div class="tabs"><b style="color:var(--accent);font-size:15px">📦 模组库</b>
+    <div class="tabs">
+      <b style="color:var(--accent);font-size:15px">📦 模组库</b>
       <span id="modLibCount" class="hint"></span>
       <div class="spacer"></div>
-      <button onclick="document.getElementById('modLibDlg').close()">✕ 关闭</button></div>
+      <button onclick="document.getElementById('modLibDlg').close()">✕ 关闭</button>
+    </div>
     <div id="modLibList" style="max-height:70vh;overflow-y:auto"></div>
   </dialog>
 
@@ -197,18 +225,18 @@
       <div class="spacer"></div>
       <button onclick="document.getElementById('markerMgrDlg').close()">✕</button>
     </div>
-    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
       <div class="prow">
         <span>名称</span>
         <input id="mcLabel" type="text" placeholder="标记名称（如：镜子）">
       </div>
       <div class="prow">
         <span>显示字</span>
-        <input id="mcText" type="text" placeholder="留空自动取首字" style="width:80px;">
+        <input id="mcText" type="text" placeholder="留空自动取首字" style="width:80px">
       </div>
       <div class="prow">
         <span>颜色</span>
-        <input id="mcColor" type="color" value="#e0605e" style="width:36px;height:32px;padding:2px;">
+        <input id="mcColor" type="color" value="#e0605e" style="width:36px;height:32px;padding:2px">
       </div>
       <button class="primary" onclick="addCustomMarker()">📌 放置到画布</button>
     </div>

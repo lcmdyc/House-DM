@@ -165,7 +165,6 @@ export function renderMarkerBar() {
   ];
 
   if (barManageMode) {
-    // 管理模式：每个按钮右上角显示删除×
     el.innerHTML = allTypes.map(p => `
       <span class="marker-bar-item">
         <button class="marker-bar-btn manage"
@@ -179,7 +178,6 @@ export function renderMarkerBar() {
       </span>
     `).join('');
   } else {
-    // 正常模式：点击放置
     el.innerHTML = allTypes.map(p => `
       <button class="marker-bar-btn"
               onclick="addMarker('${esc(p.label)}','${esc(p.text)}','${p.color}')"
@@ -190,7 +188,6 @@ export function renderMarkerBar() {
     `).join('');
   }
 
-  // 管理按钮文字同步
   const manageBtn = document.getElementById('markerBarManageBtn');
   if (manageBtn) {
     manageBtn.textContent = barManageMode ? '✓ 完成' : '✎ 管理';
@@ -222,12 +219,10 @@ export function addCustomMarker() {
   }
   const resolvedText = text || [...label][0];
 
-  // 存为自定义类型（避免重复）
   if (!D.markerTypes.find(t => t.label === label)) {
     D.markerTypes.push({ label, text: resolvedText, color });
   }
 
-  // 放置实例到画布
   addMarker(label, resolvedText, color);
   renderMarkerBar();
   save();
@@ -235,7 +230,7 @@ export function addCustomMarker() {
 }
 
 // ════════════════════════════════════════════════════════════
-// 10. 监听画布平移，同步标记层
+// 10. 监听画布平移，同步标记层位置
 // ════════════════════════════════════════════════════════════
 export function initMarker() {
   const grid = document.getElementById('grid');
@@ -248,8 +243,14 @@ export function initMarker() {
       }
     }).observe(grid, { attributes: true, attributeFilter: ['style'] });
   }
-  renderMarkerLayer();
-  renderMarkerBar();
+
+  // ── 修复：延迟两帧渲染，等地图 pan 状态与 centerView() 就绪后再同步标记位置 ──
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      renderMarkerLayer();
+      renderMarkerBar();
+    });
+  });
 }
 
 // ════════════════════════════════════════════════════════════
@@ -257,8 +258,13 @@ export function initMarker() {
 // ════════════════════════════════════════════════════════════
 window.addEventListener('trpg-ui-update',   () => renderMarkerLayer());
 window.addEventListener('trpg-data-loaded', () => {
-  renderMarkerLayer();
-  renderMarkerBar();
+  // 同样延迟两帧，确保 trpg-data-loaded 后地图已完成初始平移
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      renderMarkerLayer();
+      renderMarkerBar();
+    });
+  });
 });
 
 // ════════════════════════════════════════════════════════════
