@@ -19,7 +19,7 @@ import * as marker   from './marker.js';
 const allModules = {
   data, core, theme, p2p, map, side, npc,
   players, schedule, pool, relation, handbook,
-  wheel, tour, marker   // 👈 marker 加入模块集合
+  wheel, tour, marker
 };
 
 // 1. 将所有模块导出的数据和函数批量挂载到全局 window
@@ -31,6 +31,7 @@ window.addEventListener('DOMContentLoaded', () => {
   console.log("🚀 DM 工具模块加载完毕，开始初始化界面与事件...");
 
   // 2. 自动扫描并执行所有模块中的"初始化"和"事件绑定"函数
+  //    包括新增的 initCore()，会自动被扫描到并调用
   Object.values(allModules).forEach(mod => {
     Object.keys(mod).forEach(fnName => {
       if (typeof mod[fnName] === 'function' &&
@@ -46,50 +47,18 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 
   // 3. 初始渲染界面
-  if (typeof window.loadData    === 'function') window.loadData();
-  if (typeof window.init        === 'function') window.init();
-  if (typeof window.renderMap   === 'function') window.renderMap();
-  if (typeof window.renderSide  === 'function') window.renderSide();
-  if (typeof window.renderStrip === 'function') window.renderStrip();
+  if (typeof window.loadData       === 'function') window.loadData();
+  if (typeof window.init           === 'function') window.init();
+  if (typeof window.renderMap      === 'function') window.renderMap();
+  if (typeof window.renderSide     === 'function') window.renderSide();
+  if (typeof window.renderStrip    === 'function') window.renderStrip();
   if (typeof window.renderNpcStrip === 'function') window.renderNpcStrip();
-  if (typeof window.renderDays  === 'function') window.renderDays();
-  if (typeof window.renderPool  === 'function') window.renderPool();
+  if (typeof window.renderDays     === 'function') window.renderDays();
+  if (typeof window.renderPool     === 'function') window.renderPool();
 
   window.dispatchEvent(new CustomEvent('trpg-data-loaded'));
   window.dispatchEvent(new CustomEvent('trpg-ui-update'));
 
-  // 4. 地图拖拽原生兜底
-  const mapWrap = document.getElementById('mapWrap');
-  if (mapWrap) {
-    let isDraggingMap = false;
-    let startX, startY, scrollLeft, scrollTop;
-
-    mapWrap.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.room') ||
-          e.target.closest('.dr')   ||
-          e.target.closest('.add')  ||
-          e.target.closest('button') ||
-          e.target.closest('.map-marker')) return; // 👈 标记子不触发画布拖拽
-      isDraggingMap = true;
-      mapWrap.classList.add('dragging');
-      startX     = e.pageX - mapWrap.offsetLeft;
-      startY     = e.pageY - mapWrap.offsetTop;
-      scrollLeft = mapWrap.scrollLeft;
-      scrollTop  = mapWrap.scrollTop;
-    });
-
-    window.addEventListener('mouseup', () => {
-      isDraggingMap = false;
-      mapWrap.classList.remove('dragging');
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (!isDraggingMap) return;
-      e.preventDefault();
-      const x = e.pageX - mapWrap.offsetLeft;
-      const y = e.pageY - mapWrap.offsetTop;
-      mapWrap.scrollLeft = scrollLeft - (x - startX);
-      mapWrap.scrollTop  = scrollTop  - (y - startY);
-    });
-  }
+  // ✅ 已删除：原来重复的 Mouse Events 地图拖拽兜底
+  // map.js 的 initMapEvents() 已用 Pointer Events 完整实现，无需此处再绑定
 });

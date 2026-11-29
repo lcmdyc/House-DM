@@ -8,7 +8,7 @@ import { uiState, save, toast, addLog, copyText } from './core.js';
 window.addEventListener('trpg-ui-update', () => {
   updateDayBar();
   if (document.getElementById('dayDlg')?.open) {
-    // 核心修复：焦点在面板内时（用户正在输入），跳过重渲染
+    // 焦点在面板内时（用户正在输入），跳过重渲染
     const dayMain = document.getElementById('dayMain');
     const focused = document.activeElement;
     if (!dayMain?.contains(focused)) {
@@ -48,23 +48,23 @@ export function renderDays() {
 
   const parent = navEl.parentElement;
   if (parent) {
-    parent.style.display = 'flex';
+    parent.style.display    = 'flex';
     parent.style.flexDirection = 'row';
     parent.style.alignItems = 'stretch';
-    parent.style.height = '65vh';
-    parent.style.minHeight = '400px';
+    parent.style.height     = '65vh';
+    parent.style.minHeight  = '400px';
   }
-  
-  navEl.style.width = '220px';
-  navEl.style.flexShrink = '0';
-  navEl.style.overflowY = 'auto';
-  navEl.style.borderRight = '1px solid var(--line)';
-  navEl.style.paddingRight = '16px';
-  navEl.style.display = 'flex';
-  navEl.style.flexDirection = 'column';
-  navEl.style.gap = '8px';
 
-  mainEl.style.flex = '1';
+  navEl.style.width        = '220px';
+  navEl.style.flexShrink   = '0';
+  navEl.style.overflowY    = 'auto';
+  navEl.style.borderRight  = '1px solid var(--line)';
+  navEl.style.paddingRight = '16px';
+  navEl.style.display      = 'flex';
+  navEl.style.flexDirection = 'column';
+  navEl.style.gap          = '8px';
+
+  mainEl.style.flex      = '1';
   mainEl.style.overflowY = 'auto';
   mainEl.style.paddingLeft = '16px';
 
@@ -95,8 +95,8 @@ export function renderDays() {
   // ── 右侧当天详情 ──
   const d = D.days[uiState.dayView];
   if (!d) { mainEl.innerHTML = ''; return; }
-  const isCur  = uiState.dayView === D.curDay;
-  const keep   = mainEl.scrollTop;
+  const isCur = uiState.dayView === D.curDay;
+  const keep  = mainEl.scrollTop;
 
   const evs = d.events.length
     ? d.events.map(e => uiState.edit ? evEditHtml(e) : evCompactHtml(e)).join('')
@@ -116,7 +116,7 @@ export function renderDays() {
         ? '<span class="badge2 cur" style="background:var(--accent);color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">当前日</span>'
         : d.ended
           ? '<span class="badge2" style="background:var(--mute);color:#fff;padding:2px 8px;border-radius:12px;font-size:12px;">已结束</span>'
-          : '<span class="badge2" style="background:var(--bg-dark);color:var(--text);padding:2px 8px;border-radius:12px;font-size:12px;">未开始</span>'
+          : '<span class="badge2" style="background:var(--card);color:var(--text);padding:2px 8px;border-radius:12px;font-size:12px;">未开始</span>'
       }
       <div style="flex:1"></div>
       ${isCur
@@ -171,13 +171,13 @@ function evCompactHtml(e) {
       style="padding:12px; background:var(--card); border:1px solid var(--line); border-radius:8px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; transition:0.2s;">
       <div class="row" style="display:flex; gap:12px; align-items:flex-start; flex:1;">
         <span class="tag static"
-          style="background:${e.done ? '#888' : 'var(--accent)'};color:#fff;min-width:32px;height:32px;line-height:32px;text-align:center;border-radius:50%;display:inline-block;flex-shrink:0;">
+          style="background:${e.done ? 'var(--mute)' : 'var(--accent)'};color:#fff;min-width:32px;height:32px;line-height:32px;text-align:center;border-radius:50%;display:inline-block;flex-shrink:0;">
           ${e.done ? '✔' : '📅'}
         </span>
         <div class="memo" style="flex:1; display:flex; flex-direction:column; gap:4px;">
           <b style="font-size:14.5px; color:${e.done ? 'var(--mute)' : 'var(--text)'}; text-decoration:${e.done ? 'line-through' : 'none'};">${esc(e.title) || '（未命名事件）'}</b>
-          ${e.time   ? `<span class="cd" style="font-size:12px; color:var(--accent);">🕐 ${esc(e.time)}</span>`         : ''}
-          ${e.detail ? `<span class="desc-p" style="font-size:13px; color:var(--mute); line-height:1.4;">${esc(e.detail)}</span>`       : ''}
+          ${e.time   ? `<span class="cd" style="font-size:12px; color:var(--accent);">🕐 ${esc(e.time)}</span>` : ''}
+          ${e.detail ? `<span class="desc-p" style="font-size:13px; color:var(--mute); line-height:1.4;">${esc(e.detail)}</span>` : ''}
         </div>
       </div>
       <div class="status" onclick="event.stopPropagation()" style="margin-left:12px; flex-shrink:0;">
@@ -194,8 +194,8 @@ export function copyEventDetail(id) {
   if (!ev) return;
   const txt = [
     ev.title  || '（未命名）',
-    ev.time   ? `时间：${ev.time}`  : '',
-    ev.detail ? `\n${ev.detail}`    : ''
+    ev.time   ? `时间：${ev.time}` : '',
+    ev.detail ? `\n${ev.detail}`   : ''
   ].filter(Boolean).join('\n');
   if (!txt.trim()) { toast('该事件没有可复制的内容'); return; }
   copyText(txt).then(ok => toast(ok ? '📋 已复制事件内容' : '复制失败'));
@@ -218,7 +218,7 @@ export function addDay() {
   D.days.push(newDay(D.days.length));
   uiState.dayView = D.days.length - 1;
   save();
-  renderDays(); // 直接刷新
+  renderDays();
 }
 
 export function delDay() {
@@ -228,7 +228,7 @@ export function delDay() {
   else if (uiState.dayView === D.curDay) D.curDay = Math.min(D.curDay, D.days.length - 1);
   uiState.dayView = Math.min(uiState.dayView, D.days.length - 1);
   save();
-  renderDays(); // 直接刷新
+  renderDays();
 }
 
 export function setCur(i) {
@@ -238,7 +238,7 @@ export function setCur(i) {
   addLog('day', '当前进度：' + dayLabel(i));
   save();
   toast('当前进度：' + dayLabel(i));
-  renderDays(); // 直接刷新
+  renderDays();
 }
 
 export function endDay() {
@@ -264,7 +264,7 @@ export function endDay() {
   uiState.dayView = D.curDay;
   save();
   toast(`「${dayLabel(i)}」已结束，进入「${dayLabel(D.curDay)}」`);
-  renderDays(); // 直接刷新
+  renderDays();
 }
 
 // ════════════════════════════════════════════════════════════
@@ -273,28 +273,30 @@ export function endDay() {
 const evGet = id => D.days[uiState.dayView].events.find(e => e.id === id);
 
 export function evAdd() {
-  D.days[uiState.dayView].events.push({ id:uid(), time:'', title:'', detail:'', done:false });
+  D.days[uiState.dayView].events.push({ id: uid(), time: '', title: '', detail: '', done: false });
   save();
-  renderDays(); // 直接刷新，不依赖监听器
+  renderDays();
 }
 
 export function evDel(id) {
   D.days[uiState.dayView].events = D.days[uiState.dayView].events.filter(e => e.id !== id);
   save();
-  renderDays(); // 直接刷新，不依赖监听器
+  renderDays();
 }
 
-// 输入类：防抖延迟保存，不主动刷新，避免打断输入
+// ✅ 修复：timer 改为模块级变量，不再挂在函数属性上
+let evUpdTimer = null;
+
 export function evUpd(id, k, v) {
   evGet(id)[k] = v;
-  clearTimeout(evUpd._timer);
-  evUpd._timer = setTimeout(() => save(), 800); // 停止输入 0.8秒后才保存
+  clearTimeout(evUpdTimer);
+  evUpdTimer = setTimeout(() => save(), 800);
 }
 
 export function evDone(id, v) {
   evGet(id).done = v;
   save();
-  renderDays(); // 直接刷新
+  renderDays();
 }
 
 // ════════════════════════════════════════════════════════════
@@ -307,14 +309,14 @@ export function handleScheduleDrop(e, type, targetId, isTop) {
     if (fromIdx === toIdx) return;
     const [moved] = D.days.splice(fromIdx, 1);
     D.days.splice(isTop ? toIdx : toIdx + 1, 0, moved);
-    
+
     if (D.curDay === fromIdx) D.curDay = isTop ? toIdx : toIdx + 1;
     else if (D.curDay > fromIdx && D.curDay <= toIdx) D.curDay--;
     else if (D.curDay < fromIdx && D.curDay >= toIdx) D.curDay++;
-    
+
     uiState.dayView = D.curDay;
     save();
-    renderDays(); // 直接刷新
+    renderDays();
   } else if (type === 'event') {
     const list = D.days[uiState.dayView].events;
     const fromIdx = list.findIndex(x => x.id === uiState.dragSourceId);
@@ -324,7 +326,7 @@ export function handleScheduleDrop(e, type, targetId, isTop) {
     if (!isTop) toIdx++;
     list.splice(toIdx, 0, moved);
     save();
-    renderDays(); // 直接刷新
+    renderDays();
   }
 }
 

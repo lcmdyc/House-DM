@@ -5,18 +5,18 @@ import { D, saveData, uid, esc, pcolor, pname, dayLabel } from './data.js';
 // 1. 全局 UI 状态 (UI State)
 // ════════════════════════════════════════════════════════════
 export const uiState = {
-  sel: null,           // 当前选中的房间 ID
-  selEntity: null,     // 当前选中的实体 (Room 内)
-  selNpcId: null,      // 当前选中的 NPC ID (资料库)
-  edit: true,          // 是否处于编辑模式
-  bgSel: 0,            // 当前选中的玩家背景索引
-  dayView: D.curDay,   // 日程表当前查看的天数
-  logF: 'all',         // 日志过滤条件
-  dragType: null,      // 拖拽类型
-  dragSourceId: null,  // 拖拽源 ID
-  pan: { x: 0, y: 0 }, // 地图平移坐标
-  lastMin: null,       // 地图缩放相关
-  hbMode: 'dm'         // 手册导出模式
+  sel: null,
+  selEntity: null,
+  selNpcId: null,
+  edit: true,
+  bgSel: 0,
+  dayView: D.curDay,
+  logF: 'all',
+  dragType: null,
+  dragSourceId: null,
+  pan: { x: 0, y: 0 },
+  lastMin: null,
+  hbMode: 'dm'
 };
 
 export function save() {
@@ -25,7 +25,7 @@ export function save() {
 }
 
 // ════════════════════════════════════════════════════════════
-// 2. 通用 DOM 工具 (DOM Utils)
+// 2. 通用 DOM 工具
 // ════════════════════════════════════════════════════════════
 let toastTimer;
 export function toast(msg) {
@@ -44,7 +44,7 @@ export async function copyText(text) {
       return true;
     }
   } catch (err) { console.warn('Clipboard API failed', err); }
-  
+
   const ta = document.createElement('textarea');
   ta.value = text;
   ta.style.cssText = 'position:fixed;opacity:0';
@@ -57,29 +57,25 @@ export async function copyText(text) {
 }
 
 // ════════════════════════════════════════════════════════════
-// 3. 业务辅助函数 (Business Helpers)
+// 3. 业务辅助函数
 // ════════════════════════════════════════════════════════════
 export const newItem = () => ({ id: uid(), type: 'item', name: '', desc: '', cond: '', owners: [], consumed: false });
 
 export const chipHtml = i => {
   const b = D.bg[i];
   const cName = b?.card?.name?.trim();
-  const ho = b?.ho?.trim();
+  const ho    = b?.ho?.trim();
   const pName = pname(i);
-  
+
   let title = pName;
   if (cName) title = `${cName} (${pName})`;
   else if (ho) title = `${ho} (${pName})`;
-  
+
   let text = '?';
-  if (cName) {
-    text = [...cName][0]; 
-  } else if (ho) {
-    text = ho.length <= 2 ? ho : [...ho][0]; 
-  } else {
-    text = [...pName][0]; 
-  }
-  
+  if (cName)   text = [...cName][0];
+  else if (ho) text = ho.length <= 2 ? ho : [...ho][0];
+  else         text = [...pName][0];
+
   return `<i class="chip" style="background:${pcolor(i)}" title="${esc(title)}">${esc(text)}</i>`;
 };
 
@@ -119,42 +115,36 @@ export function toggleItemOwner(itemId, ownerId) {
   window.dispatchEvent(new CustomEvent('trpg-ui-update'));
 }
 
-// 💡 修复：取消模糊匹配，直接精准匹配“角色姓名 (玩家姓名)”这种完整结构
 export function parseText(text) {
   if (!text) return '';
   return String(text).replace(/\{\{(.*?)\}\}/g, (match, p1) => {
     const target = p1.trim().toLowerCase();
-    
+
     const idx = D.bg.findIndex((b, i) => {
-      const pName = (D.players[i] || '').trim();
-      const cName = (b.card?.name || '').trim();
-      const ho = (b.ho || '').trim();
-      
-      // 构造与左侧卡片完全一致的标签名：角色姓名 (玩家姓名)
+      const pName    = (D.players[i] || '').trim();
+      const cName    = (b.card?.name || '').trim();
+      const ho       = (b.ho || '').trim();
       const dispName = cName ? `${cName} (${pName})` : pName;
-      
-      // 严格匹配：身份、玩家名、角色名、或完整的标签名
-      return target === ho.toLowerCase() || 
-             target === pName.toLowerCase() || 
+      return target === ho.toLowerCase() ||
+             target === pName.toLowerCase() ||
              target === cName.toLowerCase() ||
              target === dispName.toLowerCase();
     });
-    
+
     if (idx !== -1) {
-      const b = D.bg[idx];
-      const pName = (D.players[idx] || '').trim();
-      const cName = (b.card?.name || '').trim();
+      const b        = D.bg[idx];
+      const pName    = (D.players[idx] || '').trim();
+      const cName    = (b.card?.name || '').trim();
       const dispName = cName ? `${cName} (${pName})` : pName;
-      // 替换为带颜色的完整标签名
       return `<b style="color: ${b.color};">${esc(dispName)}</b>`;
     }
-    
+
     return match;
   });
 }
 
 // ════════════════════════════════════════════════════════════
-// 4. 日志系统 (Log System)
+// 4. 日志系统
 // ════════════════════════════════════════════════════════════
 const LOG_TYPES = [['all','全部'],['item','📦 物品'],['attr','📊 属性'],['move','🚶 移动'],['day','🚩 日程']];
 const logTime = ts => new Date(ts).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -167,9 +157,9 @@ export function addLog(type, text, color = '') {
   if (logDlg && logDlg.open) renderLog();
 }
 
-export function openLog() { 
-  renderLog(); 
-  document.getElementById('logDlg').showModal(); 
+export function openLog() {
+  renderLog();
+  document.getElementById('logDlg').showModal();
 }
 
 export function renderLog() {
@@ -180,7 +170,7 @@ export function renderLog() {
     ).join('');
   }
 
-  const list = logFiltered().slice().reverse();
+  const list   = logFiltered().slice().reverse();
   const listEl = document.getElementById('logList');
   if (listEl) {
     listEl.innerHTML = list.length
@@ -202,27 +192,20 @@ export function copyLog() {
 
 export function clearLog() {
   if (!confirm('清空全部日志？')) return;
-  D.log = []; 
-  save(); 
+  D.log = [];
+  save();
   renderLog();
 }
 
-document.getElementById('logTabs')?.addEventListener('click', (e) => {
-  if (e.target.tagName === 'BUTTON') {
-    uiState.logF = e.target.dataset.filter;
-    renderLog();
-  }
-});
-
 // ════════════════════════════════════════════════════════════
-// 5. 页签导航系统 (Navigation)
+// 5. 页签导航系统
 // ════════════════════════════════════════════════════════════
 export function switchTab(tab) {
   document.getElementById('pageWorkbench').style.display = tab === 'workbench' ? 'flex' : 'none';
   document.getElementById('pageLibrary').style.display   = tab === 'library'   ? 'flex' : 'none';
   document.getElementById('tabWorkbench').classList.toggle('on', tab === 'workbench');
   document.getElementById('tabLibrary').classList.toggle('on',   tab === 'library');
-  
+
   if (tab === 'library') {
     const active = document.querySelector('.lib-tab.on');
     if (!active) {
@@ -241,28 +224,27 @@ export function switchLibTab(sub) {
   document.getElementById('libTabBg').classList.toggle('on',       sub === 'bg');
   document.getElementById('libTabNpc').classList.toggle('on',      sub === 'npc');
   document.getElementById('libTabRelation').classList.toggle('on', sub === 'relation');
-  
+
   window.dispatchEvent(new CustomEvent('trpg-lib-tab-changed', { detail: { sub } }));
 }
 
 // ════════════════════════════════════════════════════════════
-// 6. 数据导入、导出与重置 (Data Management)
+// 6. 数据导入、导出与重置
 // ════════════════════════════════════════════════════════════
 export function exportData() {
   const dataStr = JSON.stringify(D, null, 2);
-  const blob = new Blob([dataStr], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const blob    = new Blob([dataStr], { type: 'application/json' });
+  const url     = URL.createObjectURL(blob);
+  const a       = document.createElement('a');
   a.href = url;
-  
+
   const safeName = (D.title || '未命名模组').replace(/[\\/:*?"<>|]/g, '_');
-  
-  const now = new Date();
-  const timeStr = now.getFullYear().toString() +
-                  (now.getMonth() + 1).toString().padStart(2, '0') +
-                  now.getDate().toString().padStart(2, '0') + '-' +
-                  now.getHours().toString().padStart(2, '0') +
-                  now.getMinutes().toString().padStart(2, '0');
+  const now      = new Date();
+  const timeStr  = now.getFullYear().toString() +
+                   (now.getMonth() + 1).toString().padStart(2, '0') +
+                   now.getDate().toString().padStart(2, '0') + '-' +
+                   now.getHours().toString().padStart(2, '0') +
+                   now.getMinutes().toString().padStart(2, '0');
 
   a.download = `${safeName}_${timeStr}.json`;
   document.body.appendChild(a);
@@ -275,7 +257,7 @@ export function exportData() {
 export function importData(e) {
   const file = e?.target?.files?.[0];
   if (!file) return;
-  
+
   const reader = new FileReader();
   reader.onload = ev => {
     try {
@@ -288,7 +270,7 @@ export function importData(e) {
       alert('导入失败：文件格式不正确');
     }
   };
-  
+
   reader.readAsText(file);
   if (e.target) e.target.value = '';
 }
@@ -301,25 +283,27 @@ export function resetData() {
 }
 
 // ════════════════════════════════════════════════════════════
-// 7. 模式切换 (Mode Toggle)
+// 7. 模式切换
 // ════════════════════════════════════════════════════════════
 export function toggleMode() {
   uiState.edit = !uiState.edit;
-  
+
   const btn = document.getElementById('modeBtn');
   if (btn) {
     btn.textContent = uiState.edit ? '✏️ 编辑模式' : '👁️ 带团模式';
     btn.classList.toggle('on', uiState.edit);
   }
-  
+
   document.body.classList.toggle('edit', uiState.edit);
-  save(); 
+  save();
 }
 
 // ════════════════════════════════════════════════════════════
-// 9. 顶部模组名称双向绑定
+// 8. 初始化（由 app.js 自动扫描 initXxx 并调用）
+// ✅ 修复：顶层 DOM 操作全部移入此函数，确保 DOM 就绪后再绑定
 // ════════════════════════════════════════════════════════════
-window.addEventListener('trpg-data-loaded', () => {
+export function initCore() {
+  // 顶部模组名称双向绑定
   const titleInput = document.getElementById('modTitle');
   if (titleInput) {
     titleInput.value = D.title || '未命名模组';
@@ -329,14 +313,26 @@ window.addEventListener('trpg-data-loaded', () => {
       toast('✅ 模组名称已保存');
     };
   }
-});
+
+  // 日志筛选 tabs 事件绑定
+  // ✅ 修复：原来在模块顶层执行，DOM 可能未就绪；现在在 initCore() 里安全绑定
+  const logTabsEl = document.getElementById('logTabs');
+  if (logTabsEl) {
+    logTabsEl.addEventListener('click', (e) => {
+      if (e.target.tagName === 'BUTTON') {
+        uiState.logF = e.target.dataset.filter;
+        renderLog();
+      }
+    });
+  }
+}
 
 // ════════════════════════════════════════════════════════════
-// 10. 模组库 (Module Library)
+// 9. 模组库
 // ════════════════════════════════════════════════════════════
 export async function openModLib() {
-  const dlg = document.getElementById('modLibDlg');
-  const listEl = document.getElementById('modLibList');
+  const dlg     = document.getElementById('modLibDlg');
+  const listEl  = document.getElementById('modLibList');
   const countEl = document.getElementById('modLibCount');
   if (!dlg || !listEl) return;
 
@@ -375,15 +371,14 @@ export async function openModLib() {
 
 export async function loadModuleFromLib(fileUrl) {
   if (!confirm('⚠️ 载入新模组将覆盖当前所有数据（请确保已导出备份）。确定要继续吗？')) return;
-  
+
   try {
     toast('🔄 正在下载模组数据...');
     const res = await fetch(fileUrl);
     if (!res.ok) throw new Error('无法下载模组文件');
     const parsed = await res.json();
-    
+
     saveData(parsed);
-    
     toast('✅ 模组载入成功，正在刷新...');
     setTimeout(() => location.reload(), 500);
   } catch (err) {
@@ -393,22 +388,14 @@ export async function loadModuleFromLib(fileUrl) {
 }
 
 // ════════════════════════════════════════════════════════════
-// 8. 挂载全局函数 (供 HTML 中的 onclick 直接调用)
+// 10. 挂载全局函数
 // ════════════════════════════════════════════════════════════
-
 Object.assign(window, {
-  exportData,
-  importData,
-  resetData,
-  switchTab,
-  switchLibTab,
-  openLog,
-  copyLog,
-  clearLog,
+  exportData, importData, resetData,
+  switchTab, switchLibTab,
+  openLog, copyLog, clearLog,
   toggleMode,
-  openModLib,
-  loadModuleFromLib,
-  getAllItems,
-  toggleItemOwner,
-  parseText // 👈 导出供其他文件使用
+  openModLib, loadModuleFromLib,
+  getAllItems, toggleItemOwner,
+  parseText
 });

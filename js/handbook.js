@@ -23,8 +23,13 @@ function bgBlock(i, sv) {
       : '<p class="note">（无）</p>');
 }
 
+// ✅ 修复：改读 b.textAttrs（label/val），不再引用已迁移的旧字段 infoFields/items/other
 function cardBlock(i, sv) {
-  const c = D.bg[i].card, cfg = D.cardCfg;
+  const b = D.bg[i];
+  const c = b.card;
+  const cfg = D.cardCfg;
+
+  // ── 数值属性行 ──
   let attrRows = '';
   for (let k = 0; k < cfg.attrs.length; k += 2) {
     const a = cfg.attrs[k], b2 = cfg.attrs[k + 1];
@@ -37,31 +42,37 @@ function cardBlock(i, sv) {
     </tr>`;
   }
 
-  const fields = c.infoFields || [];
+  // ── 文本属性行（从 textAttrs 读）──
+  const textAttrs = b.textAttrs || [];
   let infoRows = '';
-  for (let k = 0; k < fields.length; k += 2) {
-    const fa = fields[k], fb = fields[k + 1];
-    infoRows += `<tr>
-      <td class="k">${esc(fa.key)}</td>
-      <td class="v">${sv ? esc(fa.val) : ''}</td>
-      ${fb
-        ? `<td class="k">${esc(fb.key)}</td><td class="v">${sv ? esc(fb.val) : ''}</td>`
-        : '<td class="k"></td><td class="v"></td>'}
-    </tr>`;
+  if (textAttrs.length) {
+    for (let k = 0; k < textAttrs.length; k += 2) {
+      const fa = textAttrs[k], fb = textAttrs[k + 1];
+      infoRows += `<tr>
+        <td class="k">${esc(fa.label)}</td>
+        <td class="v">${sv ? esc(fa.val) : ''}</td>
+        ${fb
+          ? `<td class="k">${esc(fb.label)}</td><td class="v">${sv ? esc(fb.val) : ''}</td>`
+          : '<td class="k"></td><td class="v"></td>'}
+      </tr>`;
+    }
+  } else {
+    infoRows = `<tr><td class="k">（无文本属性）</td><td class="v" colspan="3"></td></tr>`;
   }
-  if (!fields.length) {
-    infoRows = `<tr><td class="k">（无自定义信息）</td><td class="v" colspan="3"></td></tr>`;
-  }
+
+  // ── 技能/道具（从 skills 读）──
+  const skillsHtml = b.skills.length
+    ? `<ul class="tight" style="list-style:disc;padding-left:18px">${b.skills.map(s => `<li class="pre">${esc(s)}</li>`).join('')}</ul>`
+    : '<p class="note">（无）</p>';
 
   return `<h3 class="sub" style="margin-top:14px">车卡</h3>
     <table class="sheet">
-      <tr><td class="k">姓名</td><td class="v" colspan="3">${sv ? esc(D.players[i]) : ''}</td></tr>
+      <tr><td class="k">姓名</td><td class="v" colspan="3">${sv ? esc(c.info?.name || D.players[i]) : ''}</td></tr>
       ${infoRows}
     </table>
     <div class="lb">可分配属性点数：${cfg.points} 点${sv ? `（已用 ${cardUsed(c)}，剩余 ${cfg.points - cardUsed(c)}）` : ''}</div>
     <table class="sheet">${attrRows}</table>
-    <div class="lb">随身物品</div>${hTxt(sv ? c.items : '', 3)}
-    <div class="lb">其他背景（性格、外貌、经历）</div>${hTxt(sv ? c.other : '', 5)}`;
+    <div class="lb">技能 / 道具</div>${sv ? skillsHtml : hLines(3)}`;
 }
 
 // ════════════════════════════════════════════════════════════
@@ -139,12 +150,13 @@ function buildNpcSection(o, chNum) {
           h += `<div class="lb">🔒 DM 备注（动机 / 隐藏信息）</div>${hLines(2)}`;
         }
       }
-      const dialogs = (n.dialogs || []).filter(d => d.trigger || d.line);
+      // textAttrs 对话台词
+      const dialogs = (n.textAttrs || []).filter(t => t.label && t.val);
       if (dialogs.length) {
-        h += `<div class="lb">预设对话</div>
-          <table><tr><th style="width:30%">触发条件</th><th>台词内容</th></tr>` +
-          dialogs.map(d =>
-            `<tr><td style="color:#555">${esc(d.trigger) || '—'}</td><td class="pre">${esc(d.line) || '—'}</td></tr>`
+        h += `<div class="lb">文本属性 / 台词</div>
+          <table><tr><th style="width:30%">类目</th><th>内容</th></tr>` +
+          dialogs.map(t =>
+            `<tr><td style="color:#555">${esc(t.label) || '—'}</td><td class="pre">${esc(t.val) || '—'}</td></tr>`
           ).join('') + '</table>';
       }
       h += '</div>';
@@ -173,34 +185,32 @@ function buildRelSection(o, chNum) {
   if (!D.relations || !D.relations.length) {
     return h + '<p class="note">尚未建立任何关系。</p></section>';
   }
-  
-  // 收集节点
+
   const players = (D.players || []).map((_, i) => {
     const b = D.bg[i];
     const dispName = (b && b.card && b.card.name) ? `${b.card.name}(${pname(i)})` : pname(i);
     return { id: `p_${i}`, type: 'player', rawId: i, name: dispName, color: pcolor(i), dead: b && b.dead };
   });
   const npcs = (D.npcs || []).map((n, i) => {
-    const rawId = n.id !== undefined ? n.id : (n.uuid !== undefined ? n.uuid : i);
+    const rawId = n.id !== undefined ? n.id : i;
     return { id: `n_${rawId}`, type: 'npc', rawId: rawId, name: n.name || '未知', color: n.color || '#b27cd8', dead: n.dead };
   });
   const allNodes = [...players, ...npcs];
   const nodes = allNodes.filter(n => !(D.ui?.relHidden?.[n.id]));
-  
+
   if (!nodes.length) return h + '<p class="note">没有可见的关系节点。</p></section>';
-  
-  // 计算边界
+
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   const pos = D.ui?.relPositions || {};
   nodes.forEach(n => {
-    const p = pos[n.id] || {x: 400, y: 300};
+    const p = pos[n.id] || { x: 400, y: 300 };
     minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
     minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
   });
   if (minX === Infinity) { minX = 0; maxX = 800; minY = 0; maxY = 600; }
-  
+
   const pad = 60;
-  const width = Math.max(maxX - minX + pad * 2, 400);
+  const width  = Math.max(maxX - minX + pad * 2, 400);
   const height = Math.max(maxY - minY + pad * 2, 300);
   const vbX = minX - pad;
   const vbY = minY - pad;
@@ -213,7 +223,6 @@ function buildRelSection(o, chNum) {
     secret:  { color: '#b27cd8', dash: true  },
   };
 
-  // SVG 箭头定义
   let defs = `<defs>`;
   Object.entries(REL_STYLES).forEach(([k, v]) => {
     defs += `<marker id="arr_${k}" markerWidth="10" markerHeight="10" refX="26" refY="5" orient="auto-start-reverse">
@@ -222,26 +231,22 @@ function buildRelSection(o, chNum) {
   });
   defs += `</defs>`;
 
-  // 绘制连线
   let edgesHtml = '';
   D.relations.forEach(r => {
     const fk = r.fromType === 'player' ? `p_${r.fromId}` : `n_${r.fromId}`;
-    const tk = r.toType === 'player' ? `p_${r.toId}` : `n_${r.toId}`;
+    const tk = r.toType   === 'player' ? `p_${r.toId}`   : `n_${r.toId}`;
     if (D.ui?.relHidden?.[fk] || D.ui?.relHidden?.[tk]) return;
-    
     const fp = pos[fk], tp = pos[tk];
     if (!fp || !tp) return;
 
     const st = REL_STYLES[r.style] || REL_STYLES.normal;
     const isDash = st.dash ? 'stroke-dasharray="8,6"' : '';
-    const markerEnd = `marker-end="url(#arr_${r.style})"`;
+    const markerEnd   = `marker-end="url(#arr_${r.style})"`;
     const markerStart = r.dir === 'both' ? `marker-start="url(#arr_${r.style})"` : '';
-
     const mx = (fp.x + tp.x) / 2;
     const my = (fp.y + tp.y) / 2;
-    
+
     edgesHtml += `<line x1="${fp.x}" y1="${fp.y}" x2="${tp.x}" y2="${tp.y}" stroke="${st.color}" stroke-width="2.5" ${isDash} ${markerEnd} ${markerStart} />`;
-    
     if (r.label) {
       const lw = r.label.length * 12 + 16;
       edgesHtml += `<rect x="${mx - lw/2}" y="${my - 10}" width="${lw}" height="20" rx="10" fill="#fff" stroke="${st.color}" stroke-width="1.5" />`;
@@ -249,25 +254,24 @@ function buildRelSection(o, chNum) {
     }
   });
 
-  // 绘制节点
   let nodesHtml = '';
   nodes.forEach(n => {
-    const p = pos[n.id] || {x: 400, y: 300};
-    const w = Math.max(40, n.name.length * 13 + 24);
-    const h = 32;
-    const rx = p.x - w/2;
-    const ry = p.y - h/2;
+    const p = pos[n.id] || { x: 400, y: 300 };
+    const w  = Math.max(40, n.name.length * 13 + 24);
+    const nh = 32;
+    const rx = p.x - w / 2;
+    const ry = p.y - nh / 2;
     const fill = n.dead ? '#888' : n.color;
-    const op = n.dead ? '0.6' : '1';
-    
-    nodesHtml += `<rect x="${rx}" y="${ry}" width="${w}" height="${h}" rx="16" fill="${fill}" stroke="#fff" stroke-width="3" opacity="${op}" style="filter:drop-shadow(0px 1px 2px rgba(0,0,0,0.3))" />`;
+    const op   = n.dead ? '0.6' : '1';
+
+    nodesHtml += `<rect x="${rx}" y="${ry}" width="${w}" height="${nh}" rx="16" fill="${fill}" stroke="#fff" stroke-width="3" opacity="${op}" style="filter:drop-shadow(0px 1px 2px rgba(0,0,0,0.3))" />`;
     nodesHtml += `<text x="${p.x}" y="${p.y}" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" style="text-shadow:0px 1px 2px rgba(0,0,0,0.5)">${esc(n.name)}</text>`;
   });
 
   h += `<svg viewBox="${vbX} ${vbY} ${width} ${height}" width="100%" height="auto" style="max-height:800px; border:1px solid #ddd; border-radius:8px; background:#fafafa; margin-top:10px; font-family:sans-serif;">
     ${defs}${edgesHtml}${nodesHtml}
   </svg></section>`;
-  
+
   return h;
 }
 
@@ -285,7 +289,7 @@ function hbHtml(o) {
     return `${l}${DOOR_S[t]}${t === 'in' ? '←' : '→'}${n ? num.get(n.id) : '外'}`;
   }).join('　') || '无';
   const today = new Date().toLocaleDateString('zh-CN');
-  
+
   const hasNpc = (D.npcs || []).length > 0;
   const hasRel = (D.relations || []).length > 0;
 
@@ -304,7 +308,7 @@ function hbHtml(o) {
   chIdx = 1;
   const tocRows = [
     [ch(), '日程与事件（每日事件表）'],
-    hasNpc ? [ch(), 'NPC / 怪物档案（属性、描述、对话、DM备注）'] : null,
+    hasNpc ? [ch(), 'NPC / 怪物档案（属性、描述、台词、DM备注）'] : null,
     hasRel ? [ch(), '关系图谱'] : null,
     [ch(), '地图总览（含门与通道）与房间索引'],
     [ch(), '房间详解（每间房：场景、实体/遭遇、门、DM 备注、物资）'],
@@ -318,7 +322,7 @@ function hbHtml(o) {
     </table>
     <h3 class="sub">玩家一览</h3>
     <table><tr><th class="c">#</th><th>玩家</th><th>角色姓名</th><th>代表色</th>${o.st ? '<th>当前位置</th>' : ''}</tr>
-    ${D.players.map((_, i) => `<tr><td class="c">${i + 1}</td><td>${pn(i)}</td><td>${esc(D.bg[i].card.info.name)}</td>
+    ${D.players.map((_, i) => `<tr><td class="c">${i + 1}</td><td>${pn(i)}</td><td>${esc(D.bg[i].card.info?.name || '')}</td>
       <td><i class="dot" style="background:${pcolor(i)}"></i>${pcolor(i)}</td>${o.st ? `<td>${D.bg[i].roomId ? num.get(D.bg[i].roomId) + ' ' + esc(rname(D.bg[i].roomId)) : '—'}</td>` : ''}</tr>`).join('')}
     </table></section>`;
 
@@ -326,7 +330,7 @@ function hbHtml(o) {
   chIdx = 1;
   h += buildDaySection(o, ch());
   if (hasNpc) h += buildNpcSection(o, ch());
-  if (hasRel) h += buildRelSection(o, ch()); // 插入关系图谱
+  if (hasRel) h += buildRelSection(o, ch());
 
   // 地图总览
   h += `<section class="ch"><div class="part">${ch()}　地图总览</div>`;
@@ -393,7 +397,7 @@ function hbHtml(o) {
     h += `<section class="ch"><div class="part">${ch()}　玩家角色</div>`;
     D.players.forEach((_, i) => {
       const b = D.bg[i], c = b.card;
-      h += `<div class="player ${i ? '' : 'f'}"><h2><i class="dot" style="background:${b.color};width:14px;height:14px"></i> ${pn(i)}${c.info.name && o.st ? `　<span style="font-size:14px;font-weight:normal">（${esc(c.info.name)}）</span>` : ''}</h2>
+      h += `<div class="player ${i ? '' : 'f'}"><h2><i class="dot" style="background:${b.color};width:14px;height:14px"></i> ${pn(i)}${c.info?.name && o.st ? `　<span style="font-size:14px;font-weight:normal">（${esc(c.info.name)}）</span>` : ''}</h2>
         ${bgBlock(i, o.st)}${cardBlock(i, o.st)}</div>`;
     });
     h += '</section>';
@@ -426,7 +430,7 @@ function hpHtml(o) {
     <h2><i class="dot" style="background:${pcolor(i)};width:14px;height:14px"></i> ${esc(pname(i))}　<span style="font-size:13px;font-weight:normal">玩家姓名：${'＿'.repeat(6)}</span></h2>`;
 
   let pages = D.players.map((_, i) => {
-    const bg = o.bg ? bgBlock(i, false) : '';
+    const bg   = o.bg ? bgBlock(i, false) : '';
     const card = cardBlock(i, o.fill);
     if (o.bg && o.split)
       return `<section class="hp ${i ? '' : 'f'}">${head(i)}<h3 class="sub">角色背景（请保密）</h3>${bg}</section>
@@ -473,12 +477,12 @@ function getHbOpts() {
     };
   } else {
     return {
-      bg:    document.getElementById('hpBg')?.checked    ?? true,
-      fill:  document.getElementById('hpFill')?.checked  ?? true,
-      split: document.getElementById('hpSplit')?.checked ?? true,
+      bg:     document.getElementById('hpBg')?.checked    ?? true,
+      fill:   document.getElementById('hpFill')?.checked  ?? true,
+      split:  document.getElementById('hpSplit')?.checked ?? true,
       npcPub: false,
-      dup: false,
-      _mode: 'pl',
+      dup:    false,
+      _mode:  'pl',
     };
   }
 }
