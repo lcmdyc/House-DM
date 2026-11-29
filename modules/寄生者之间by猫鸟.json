@@ -2379,8 +2379,7 @@
           "label": "初次见面",
           "val": ""
         }
-      ],
-      "dialogues": []
+      ]
     },
     {
       "id": "r7bowcb",
@@ -2396,6 +2395,151 @@
       "goals": [],
       "textAttrs": [],
       "attrs": []
+    },
+    {
+      "id": "p61npi4",
+      "name": "巴特",
+      "category": "npc",
+      "disposition": "中立",
+      "color": "#cc0000",
+      "roomId": "",
+      "desc": "",
+      "dmNote": "",
+      "gender": "",
+      "skills": [],
+      "goals": [],
+      "textAttrs": [],
+      "dialogues": [],
+      "attrs": [
+        {
+          "id": "z514iwy",
+          "name": "HP",
+          "val": "10",
+          "show": true
+        },
+        {
+          "id": "o4ldrrf",
+          "name": "AC",
+          "val": "10",
+          "show": true
+        }
+      ]
+    },
+    {
+      "id": "wizsfbu",
+      "name": "吉蒂",
+      "category": "npc",
+      "disposition": "中立",
+      "color": "#cc0000",
+      "roomId": "",
+      "desc": "",
+      "dmNote": "",
+      "gender": "",
+      "skills": [],
+      "goals": [],
+      "textAttrs": [],
+      "dialogues": [],
+      "attrs": [
+        {
+          "id": "psa79y7",
+          "name": "HP",
+          "val": "10",
+          "show": true
+        },
+        {
+          "id": "k1pfoja",
+          "name": "AC",
+          "val": "10",
+          "show": true
+        }
+      ]
+    },
+    {
+      "id": "cspnllx",
+      "name": "乔治",
+      "category": "npc",
+      "disposition": "中立",
+      "color": "#cc0000",
+      "roomId": "",
+      "desc": "",
+      "dmNote": "",
+      "gender": "",
+      "skills": [],
+      "goals": [],
+      "textAttrs": [],
+      "dialogues": [],
+      "attrs": [
+        {
+          "id": "aqkp2ka",
+          "name": "HP",
+          "val": "10",
+          "show": true
+        },
+        {
+          "id": "j53s8n7",
+          "name": "AC",
+          "val": "10",
+          "show": true
+        }
+      ]
+    },
+    {
+      "id": "a75057q",
+      "name": "洛克",
+      "category": "npc",
+      "disposition": "中立",
+      "color": "#cc0000",
+      "roomId": "",
+      "desc": "",
+      "dmNote": "",
+      "gender": "",
+      "skills": [],
+      "goals": [],
+      "textAttrs": [],
+      "dialogues": [],
+      "attrs": [
+        {
+          "id": "jb6gy3k",
+          "name": "HP",
+          "val": "10",
+          "show": true
+        },
+        {
+          "id": "xu2yp27",
+          "name": "AC",
+          "val": "10",
+          "show": true
+        }
+      ]
+    },
+    {
+      "id": "r9arszp",
+      "name": "约克",
+      "category": "npc",
+      "disposition": "中立",
+      "color": "#cc0000",
+      "roomId": "",
+      "desc": "",
+      "dmNote": "ho1",
+      "gender": "",
+      "skills": [],
+      "goals": [],
+      "textAttrs": [],
+      "dialogues": [],
+      "attrs": [
+        {
+          "id": "w8klnsl",
+          "name": "HP",
+          "val": "10",
+          "show": true
+        },
+        {
+          "id": "br3c3sf",
+          "name": "AC",
+          "val": "10",
+          "show": true
+        }
+      ]
     },
     {
       "id": "whincor",
