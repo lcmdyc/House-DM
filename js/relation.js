@@ -270,62 +270,110 @@ export function relEditNode(id, side, val) {
   save(); window.dispatchEvent(new Event('trpg-ui-update'));
 }
 
+// 在 js/relation.js 中替换 relAutoLayout 函数
+
 export function relAutoLayout() {
   const nodes = relNodes().filter(n => !D.ui.relHidden[n.id]);
   if (nodes.length < 2) return;
   
+  // 初始化模拟位置
   let simPos = {};
-  nodes.forEach(n => simPos[n.id] = { x: D.ui.relPositions[n.id].x, y: D.ui.relPositions[n.id].y, vx: 0, vy: 0 });
+  nodes.forEach(n => {
+    simPos[n.id] = { 
+      x: D.ui.relPositions[n.id].x, 
+      y: D.ui.relPositions[n.id].y, 
+      vx: 0, 
+      vy: 0 
+    };
+  });
 
   const canvas = document.getElementById('relCanvas');
-  const W = canvas ? canvas.clientWidth : 800, H = canvas ? canvas.clientHeight : 600;
+  const W = canvas ? canvas.clientWidth : 800;
+  const H = canvas ? canvas.clientHeight : 600;
 
-  for (let step = 0; step < 150; step++) {
+  // ✅ 核心优化：增强物理模拟参数
+  const REPULSION = 80000;      // 斥力（原 45000）
+  const LINK_LENGTH = 420;      // 理想连线长度（原 350）
+  const LINK_STRENGTH = 0.08;   // 连线拉力（原 0.05）
+  const CENTER_PULL = 0.015;    // 向中心拉力（原 0.02）
+  const DAMPING = 0.65;         // 阻尼（原 0.6）
+  const ITERATIONS = 200;       // 迭代次数（原 150）
+
+  for (let step = 0; step < ITERATIONS; step++) {
+    // 1. 节点间斥力（库仑力）
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
         let dx = simPos[nodes[i].id].x - simPos[nodes[j].id].x;
         let dy = simPos[nodes[i].id].y - simPos[nodes[j].id].y;
         let dist = Math.hypot(dx, dy) || 1;
-        // 👇 修改点 1：增大斥力，让节点之间推得更远 (原为 15000)
-        let f = 45000 / (dist * dist);
-        simPos[nodes[i].id].vx += (dx/dist)*f; simPos[nodes[i].id].vy += (dy/dist)*f;
-        simPos[nodes[j].id].vx -= (dx/dist)*f; simPos[nodes[j].id].vy -= (dy/dist)*f;
+        
+        // ✅ 增强近距离斥力
+        let f = REPULSION / (dist * dist);
+        
+        simPos[nodes[i].id].vx += (dx / dist) * f;
+        simPos[nodes[i].id].vy += (dy / dist) * f;
+        simPos[nodes[j].id].vx -= (dx / dist) * f;
+        simPos[nodes[j].id].vy -= (dy / dist) * f;
       }
     }
+
+    // 2. 连线拉力（胡克力）
     if (D.relations) {
       D.relations.forEach(r => {
-        let fk = nodeKey(r.fromType, r.fromId), tk = nodeKey(r.toType, r.toId);
+        let fk = nodeKey(r.fromType, r.fromId);
+        let tk = nodeKey(r.toType, r.toId);
         if (!simPos[fk] || !simPos[tk]) return;
-        let dx = simPos[tk].x - simPos[fk].x, dy = simPos[tk].y - simPos[fk].y;
+        
+        let dx = simPos[tk].x - simPos[fk].x;
+        let dy = simPos[tk].y - simPos[fk].y;
         let dist = Math.hypot(dx, dy) || 1;
-        // 👇 修改点 2：增加连线理想长度，让线更长 (原为 200)
-        let f = (dist - 350) * 0.05; 
-        simPos[fk].vx += (dx/dist)*f; simPos[fk].vy += (dy/dist)*f;
-        simPos[tk].vx -= (dx/dist)*f; simPos[tk].vy -= (dy/dist)*f;
+        
+        // ✅ 增强连线拉伸力
+        let f = (dist - LINK_LENGTH) * LINK_STRENGTH;
+        
+        simPos[fk].vx += (dx / dist) * f;
+        simPos[fk].vy += (dy / dist) * f;
+        simPos[tk].vx -= (dx / dist) * f;
+        simPos[tk].vy -= (dy / dist) * f;
       });
     }
+
+    // 3. 向画布中心的拉力
     nodes.forEach(n => {
-      simPos[n.id].vx += (W/2 - simPos[n.id].x) * 0.02;
-      simPos[n.id].vy += (H/2 - simPos[n.id].y) * 0.02;
+      simPos[n.id].vx += (W / 2 - simPos[n.id].x) * CENTER_PULL;
+      simPos[n.id].vy += (H / 2 - simPos[n.id].y) * CENTER_PULL;
+    });
+
+    // 4. 更新位置 + 阻尼
+    nodes.forEach(n => {
       simPos[n.id].x += simPos[n.id].vx;
       simPos[n.id].y += simPos[n.id].vy;
-      simPos[n.id].vx *= 0.6; simPos[n.id].vy *= 0.6;
+      simPos[n.id].vx *= DAMPING;
+      simPos[n.id].vy *= DAMPING;
     });
   }
 
+  // 5. 平滑动画过渡
   const startPos = JSON.parse(JSON.stringify(D.ui.relPositions));
-  const duration = 400;
+  const duration = 500;
   const startTime = performance.now();
 
   function animate(now) {
     let t = Math.min((now - startTime) / duration, 1);
-    t = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; 
+    // 缓动函数（easeInOutCubic）
+    t = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    
     nodes.forEach(n => {
       D.ui.relPositions[n.id].x = startPos[n.id].x + (simPos[n.id].x - startPos[n.id].x) * t;
       D.ui.relPositions[n.id].y = startPos[n.id].y + (simPos[n.id].y - startPos[n.id].y) * t;
     });
-    if (t < 1) requestAnimationFrame(animate);
-    else { save(); relCenterView(); }
+    
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      save();
+      relCenterView();
+    }
   }
   requestAnimationFrame(animate);
 }

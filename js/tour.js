@@ -234,23 +234,22 @@ function renderStep(idx) {
     positionStep(idx);
   }
 
-bubble.innerHTML = `
-  <div class="tour-bubble-header">
-    <span class="tour-title">${step.title}</span>
-    <button class="tour-skip" onclick="window.tourSkip()">跳过引导</button>
-  </div>
-  <div class="tour-desc">${step.desc.replace(/\n/g, '<br>')}</div>
-  <div class="tour-footer">
-    <span class="tour-progress">${idx + 1} / ${total}</span>
-    <div class="tour-btns">
-      ${!isFirst ? `<button class="tour-btn-prev" onclick="window.tourPrev()">← 上一步</button>` : ''}
-      <button class="tour-btn-next ${isLast ? 'tour-btn-finish' : ''}" onclick="window.tourNext()">
-        ${isLast ? '✅ 完成' : '下一步 →'}
-      </button>
+  bubble.innerHTML = `
+    <div class="tour-bubble-header">
+      <span class="tour-title">${step.title}</span>
+      <button class="tour-skip" onclick="window.tourSkip()">跳过引导</button>
     </div>
-  </div>
-`;
-
+    <div class="tour-desc">${step.desc.replace(/\n/g, '<br>')}</div>
+    <div class="tour-footer">
+      <span class="tour-progress">${idx + 1} / ${total}</span>
+      <div class="tour-btns">
+        ${!isFirst ? `<button class="tour-btn-prev" onclick="window.tourPrev()">← 上一步</button>` : ''}
+        <button class="tour-btn-next ${isLast ? 'tour-btn-finish' : ''}" onclick="window.tourNext()">
+          ${isLast ? '✅ 完成' : '下一步 →'}
+        </button>
+      </div>
+    </div>
+  `;
 }
 
 function positionStep(idx) {
@@ -342,8 +341,6 @@ function placeBubble(rect, position) {
   bubble.style.transform = 'none';
 
   switch (position) {
-
-    // 固定在屏幕顶部居中，不跟随目标元素，避免地图区气泡乱跑
     case 'top-center':
       bubble.style.left      = '50%';
       bubble.style.top       = '80px';
@@ -397,7 +394,7 @@ export function tourStart() {
   currentStep = 0;
   buildDOM();
   renderStep(0);
-  bindKeyboard();   // 👈 启动时绑定键盘
+  bindKeyboard();
 }
 
 export function tourNext() {
@@ -425,7 +422,7 @@ export function tourSkip() {
 function tourEnd() {
   isRunning = false;
   removeDOM();
-  unbindKeyboard(); // 👈 结束时解绑键盘
+  unbindKeyboard();
   localStorage.setItem('trpg_tour_done', '1');
   if (typeof window.switchTab === 'function') window.switchTab('workbench');
 }
@@ -435,8 +432,6 @@ function tourEnd() {
 // ════════════════════════════════════════════════════════════
 function onKeyDown(e) {
   if (!isRunning) return;
-
-  // 输入框/文本域内不触发，避免干扰正常输入
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -465,14 +460,14 @@ function unbindKeyboard() {
 }
 
 // ════════════════════════════════════════════════════════════
-// 7. 自动触发（首次访问）
+// 7. 首次访问自动触发 —— 改为 initTour()，由 app.js 自动扫描调用
+//    不再依赖 trpg-data-loaded 事件，彻底解决时序问题
 // ════════════════════════════════════════════════════════════
-window.addEventListener('trpg-data-loaded', () => {
-  const done = localStorage.getItem('trpg_tour_done');
-  if (!done) {
+export function initTour() {
+  if (!localStorage.getItem('trpg_tour_done')) {
     setTimeout(tourStart, 600);
   }
-});
+}
 
 // ════════════════════════════════════════════════════════════
 // 8. 挂载全局

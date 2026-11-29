@@ -36,9 +36,13 @@
 .bgnav-row .npc-dup-btn:hover { background: var(--card-hover); color: var(--text); border-color: var(--mute); }
 
 /* ── bgMain：三栏布局容器 ── */
+/* ✅ 修复：不能用 bgwrap-main 的 overflow-y:auto，需要 flex 列布局 + overflow:hidden */
 #bgMain {
-  flex: 1; overflow: hidden;
-  display: flex; flex-direction: column; min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
 }
 
 /* ── 顶部信息条 ── */
@@ -193,4 +197,84 @@
   #bgNav { width: 140px; }
   .detail-3col { grid-template-columns: 1fr; }
   .detail-col { border-right: none; border-bottom: 1px solid var(--line); }
+}
+/* ==========================================================================
+   补丁：bgwrap / dlg-wrap / day 布局（原 HTML 中引用但 CSS 中缺失）
+   ========================================================================== */
+
+/* ── 资料库：左右分栏容器 ── */
+.bgwrap {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.bgwrap-nav {
+  width: 200px;
+  flex: none;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--panel);
+}
+
+.bgwrap-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* ── 弹窗内容区限高 ── */
+.dlg-wrap {
+  display: flex;
+  max-height: 65vh;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── 日程弹窗：左侧 Day 列表 ── */
+.day-nav {
+  width: 220px;
+  flex: none;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--panel);
+}
+
+/* ── 日程弹窗：右侧事件详情 ── */
+.day-main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── 响应式：窄屏时资料库改为上下布局 ── */
+@media (max-width: 700px) {
+  .bgwrap {
+    flex-direction: column;
+  }
+  .bgwrap-nav,
+  .day-nav {
+    width: 100%;
+    max-height: 160px;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .dlg-wrap {
+    flex-direction: column;
+    max-height: 75vh;
+  }
 }

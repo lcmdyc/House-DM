@@ -78,10 +78,10 @@
       <button id="libTabRelation" class="lib-tab"    onclick="switchLibTab('relation')">🕸 关系图谱</button>
     </div>
     <div id="libPageBg" class="lib-page">
-      <!-- ✅ 改动：bgnav/bgmain → bgwrap-nav/bgwrap-main，由 layout.css 统一控制布局 -->
+      <!-- ✅ 修复：移除 bgMain 的 bgwrap-main class，由 bg.css 的 #bgMain 专用样式控制 -->
       <div class="bgwrap">
         <div id="bgNav"  class="bgwrap-nav"></div>
-        <div id="bgMain" class="bgwrap-main"></div>
+        <div id="bgMain"></div>
       </div>
     </div>
     <div id="libPageNpc" class="lib-page" style="display:none">
