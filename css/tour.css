@@ -1,0 +1,201 @@
+/* ==========================================================================
+   tour.css — 新手引导遮罩与气泡
+   ========================================================================== */
+
+/* ── 遮罩层 ── */
+#tourOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.tour-mask {
+  background: rgba(0, 0, 0, 0.65);
+  flex: none;
+}
+
+.tour-mask-mid {
+  display: flex;
+  flex-direction: row;
+  flex: none;
+}
+
+/* 镂空区域：透明，但阻止点击穿透到下层（让用户只能点气泡按钮） */
+.tour-mask-hole {
+  flex: none;
+  pointer-events: none;
+}
+
+/* ── 高亮边框 ── */
+#tourHighlight {
+  position: fixed;
+  z-index: 9001;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 3px var(--accent, #d8893a),
+    0 0 0 6px rgba(216, 137, 58, 0.25),
+    0 0 20px rgba(216, 137, 58, 0.4);
+  pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: tourPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes tourPulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--accent, #d8893a), 0 0 0 6px rgba(216,137,58,0.25), 0 0 20px rgba(216,137,58,0.4); }
+  50%       { box-shadow: 0 0 0 3px var(--accent, #d8893a), 0 0 0 10px rgba(216,137,58,0.15), 0 0 32px rgba(216,137,58,0.6); }
+}
+
+/* ── 气泡 ── */
+#tourBubble {
+  position: fixed;
+  z-index: 9002;
+  width: 340px;
+  background: var(--panel, #1c1f26);
+  border: 1px solid var(--accent, #d8893a);
+  border-radius: 10px;
+  padding: 16px 18px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(216,137,58,0.2);
+  animation: tourFadeIn 0.25s ease;
+}
+
+@keyframes tourFadeIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)   scale(1); }
+}
+
+/* 箭头 */
+#tourBubble::before {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--panel, #1c1f26);
+  border: 1px solid var(--accent, #d8893a);
+  transform: rotate(45deg);
+}
+
+#tourBubble[data-arrow="top"]::before {
+  top: -6px; left: 22px;
+  border-bottom: none; border-right: none;
+}
+#tourBubble[data-arrow="bottom"]::before {
+  bottom: -6px; left: 22px;
+  border-top: none; border-left: none;
+}
+#tourBubble[data-arrow="left"]::before {
+  left: -6px; top: 18px;
+  border-right: none; border-top: none;
+}
+#tourBubble[data-arrow="right"]::before {
+  right: -6px; top: 18px;
+  border-left: none; border-bottom: none;
+}
+#tourBubble[data-arrow="none"]::before {
+  display: none;
+}
+
+/* ── 气泡内部 ── */
+.tour-bubble-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.tour-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--accent, #d8893a);
+  line-height: 1.4;
+  flex: 1;
+}
+
+.tour-skip {
+  font-size: 11px;
+  color: var(--mute, #8b92a4);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+.tour-skip:hover {
+  color: var(--danger, #d9534f);
+  background: transparent;
+  transform: none;
+}
+
+.tour-desc {
+  font-size: 12.5px;
+  color: var(--text, #e1e4ea);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+.tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tour-progress {
+  font-size: 11px;
+  color: var(--mute, #8b92a4);
+}
+
+.tour-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.tour-btn-prev {
+  font-size: 12px;
+  padding: 5px 12px;
+  background: transparent;
+  border: 1px solid var(--line, #2e3444);
+  color: var(--mute, #8b92a4);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: none;
+}
+.tour-btn-prev:hover {
+  border-color: var(--mute, #8b92a4);
+  color: var(--text, #e1e4ea);
+  background: var(--card, #232732);
+  transform: none;
+}
+
+.tour-btn-next {
+  font-size: 12px;
+  padding: 5px 14px;
+  background: var(--accent, #d8893a);
+  border: 1px solid var(--accent, #d8893a);
+  color: #fff;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.15s;
+  box-shadow: 0 2px 8px rgba(216,137,58,0.35);
+}
+.tour-btn-next:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(216,137,58,0.5);
+}
+
+.tour-btn-finish {
+  background: var(--open, #4cc9a0);
+  border-color: var(--open, #4cc9a0);
+  box-shadow: 0 2px 8px rgba(76,201,160,0.35);
+}
+.tour-btn-finish:hover {
+  box-shadow: 0 4px 12px rgba(76,201,160,0.5);
+}

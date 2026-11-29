@@ -159,7 +159,16 @@ export function renderNpcDetail() {
   
   // 💡 修复：在这里使用 parseText(esc(val))，这样显示的是解析后的名字，this.innerText 复制的也是纯文本名字
   const copyHtml = (val, fallback = '暂无') => `<div class="u-copy-text" onclick="copyText(this.innerText).then(ok=>toast(ok?'📋 已复制':'复制失败'))">${val ? parseText(esc(val)) : `<span class="hint">${fallback}</span>`}</div>`;
-  const copyListHtml = (arr, fallback = '暂无') => arr.length ? `<div class="u-copy-text" onclick="copyText(this.innerText).then(ok=>toast(ok?'📋 已复制':'复制失败'))">${parseText(esc(arr.join(' / ')))}</div>` : `<div class="hint" style="font-size:12px">${fallback}</div>`;
+const copyListHtml = (arr, fallback = '暂无') => arr.length
+  ? arr.map(s =>
+      `<div class="u-copy-text" style="margin-bottom:4px;"
+        onclick="copyText(this.innerText).then(ok=>toast(ok?'📋 已复制':'复制失败'))">
+        ${s ? parseText(esc(s)) : '<span class="hint">（空）</span>'}
+      </div>`
+    ).join('')
+  : `<div class="hint" style="font-size:12px">${fallback}</div>`;
+
+
 
   el.innerHTML = `
     <div class="u-panel">
@@ -290,13 +299,19 @@ export function npcAttrEdit(id, idx, field, val) { const n = D.npcs.find(x => x.
 export function npcAttrAdd(id) { const n = D.npcs.find(x => x.id === id); if (!n) return; n.attrs.push({ id: uid(), name: '新属性', val: '0', show: true }); save(); }
 export function npcAttrDel(id, idx) { const n = D.npcs.find(x => x.id === id); if (!n) return; n.attrs.splice(idx, 1); save(); }
 
+// js/npc.js
 export function toggleNpcDead(id) { 
-  const n = D.npcs.find(x => x.id === id); if (!n) return; 
+  const n = D.npcs.find(x => x.id === id); 
+  if (!n) return; 
   n.dead = !n.dead; 
   save(); 
-  toast(n.dead ? `💀 ${n.name} 已标记死亡` : `✅ ${n.name} 已取消死亡标记`); 
-  window.dispatchEvent(new Event('trpg-ui-update'));
+  toast(n.dead ? `💀 ${n.name} 已标记死亡` : `✅ ${n.name} 已取消死亡标记`);
+  setTimeout(() => {
+    if (typeof window.renderSide === 'function') window.renderSide();     // 👈 刷新侧栏此处角色
+    if (typeof window.renderNpcLib === 'function') window.renderNpcLib(); // 👈 刷新资料库列表
+  }, 0);
 }
+
 
 Object.assign(window, {
   goNpcDetail, openNpcStripCfg, npcVisToggle, npcStripCheckAll, selectNpc, addNpcToLib, deleteNpc, duplicateNpc,

@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <title>TRPG 模组 DM 工具</title>
-  <!-- 引入所有拆分后的 CSS 文件 -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/relation.css">
-
+  <link rel="stylesheet" href="css/tour.css">
   <link rel="stylesheet" href="css/bg.css">
   <link rel="stylesheet" href="css/map.css">
   <link rel="stylesheet" href="css/strip.css">
@@ -16,9 +15,6 @@
   <link rel="stylesheet" href="css/library.css">
   <link rel="stylesheet" href="css/dialogs.css">
   <link rel="stylesheet" href="css/misc.css">
-
-
-  <!-- PeerJS 联机库 -->
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 </head>
 <body class="edit">
@@ -30,6 +26,7 @@
     <button id="themeBtn" title="切换浅色/深色主题">🌙 深色</button>
     <button id="p2pBtn" title="点击复制邀请链接">🔗 启动多人协作</button>
     <button onclick="openModLib()">📦 模组库</button>
+    <button onclick="tourStart()" title="重新查看使用引导">❓ 使用引导</button>
     <button onclick="exportData()">💾 导出备份</button>
     <label style="display:inline-flex;align-items:center;cursor:pointer;background:var(--card);padding:5px 11px;border-radius:4px;border:1px solid var(--line);font-size:12.5px;color:var(--text)">
       📂 导入<input type="file" accept=".json" onchange="importData(event)" style="display:none">
@@ -57,6 +54,15 @@
       <div id="npcStrip"></div>
       <div id="mapWrap">
         <div id="grid"></div>
+        <div id="markerLayer"></div>
+        <!-- 地图标记菜单栏 -->
+        <div id="markerBar">
+          <span class="marker-bar-label">📌 标记</span>
+          <div id="markerBarBtns"></div>
+          <button id="markerBarManageBtn" class="marker-bar-custom" onclick="toggleMarkerBarManage()">✎ 管理</button>
+          <button class="marker-bar-custom" onclick="openMarkerCustom()">＋ 自定义</button>
+        </div>
+
         <button id="centerBtn" onclick="centerView()">⌖ 视角居中</button>
         <div id="panHint">按住空白处拖拽画布 · 滚轮上下移动 · Shift+滚轮左右移动</div>
       </div>
@@ -72,14 +78,12 @@
       <button id="libTabNpc"      class="lib-tab"    onclick="switchLibTab('npc')">👾 NPC／怪物</button>
       <button id="libTabRelation" class="lib-tab"    onclick="switchLibTab('relation')">🕸 关系图谱</button>
     </div>
-
     <div id="libPageBg" class="lib-page">
       <div class="bgwrap">
         <div id="bgNav"  class="bgnav"></div>
         <div id="bgMain" class="bgmain"></div>
       </div>
     </div>
-
     <div id="libPageNpc" class="lib-page" style="display:none">
       <div id="npcLibToolbar">
         <button class="primary" onclick="addNpcToLib()">＋ 新增 NPC/怪物</button>
@@ -96,13 +100,13 @@
         <div id="npcLibDetail"></div>
       </div>
     </div>
-
     <div id="libPageRelation" class="lib-page" style="display:none;flex:1;overflow:auto"></div>
   </div>
 
   <div id="toast"></div>
 
-  <!-- 弹窗 -->
+  <!-- ══════════════════ 弹窗区域 ══════════════════ -->
+
   <dialog id="stripDlg" style="width:360px">
     <div class="tabs"><b style="color:var(--accent)">⚙ 玩家属性栏设置</b><div class="spacer"></div>
       <button onclick="stripAll(true)">全选</button><button onclick="stripAll(false)">全不选</button>
@@ -186,8 +190,30 @@
     <div id="modLibList" style="max-height:70vh;overflow-y:auto"></div>
   </dialog>
 
-  <!-- ES6 模块入口：只需引入 app.js，它会自动 import 其他所有 JS 文件 -->
-  <script type="module" src="js/app.js"></script>
+  <!-- 自定义标记弹窗 -->
+  <dialog id="markerMgrDlg" style="width:340px">
+    <div class="tabs">
+      <b style="color:var(--accent)">📌 自定义标记</b>
+      <div class="spacer"></div>
+      <button onclick="document.getElementById('markerMgrDlg').close()">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+      <div class="prow">
+        <span>名称</span>
+        <input id="mcLabel" type="text" placeholder="标记名称（如：镜子）">
+      </div>
+      <div class="prow">
+        <span>显示字</span>
+        <input id="mcText" type="text" placeholder="留空自动取首字" style="width:80px;">
+      </div>
+      <div class="prow">
+        <span>颜色</span>
+        <input id="mcColor" type="color" value="#e0605e" style="width:36px;height:32px;padding:2px;">
+      </div>
+      <button class="primary" onclick="addCustomMarker()">📌 放置到画布</button>
+    </div>
+  </dialog>
 
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

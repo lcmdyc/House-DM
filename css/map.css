@@ -67,3 +67,230 @@ body.edit .cell:hover .add { display: flex; }
 
 .room-npcs { position: absolute; top: 6px; right: 6px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; z-index: 3; pointer-events: none; max-width: 65px; }
 .npc-chip { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; font-size: 10.5px; font-weight: bold; color: #fff; background: var(--npc); border: 2px solid var(--card); cursor: default; flex-shrink: 0; box-shadow: var(--shadow-sm); }
+/* ══════════════════════════════════════════════
+   地图标记层
+══════════════════════════════════════════════ */
+
+#markerLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;   /* 层本身不拦截事件，子元素单独开启 */
+  z-index: 5;             /* 高于地图格子(z-index:1)，低于侧栏 */
+  transform-origin: 0 0;
+}
+
+/* 单个标记子 */
+.map-marker {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  pointer-events: auto;   /* 标记子本身可交互 */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  transition: transform 0.12s, box-shadow 0.12s;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.map-marker:hover {
+  transform: scale(1.18);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .6);
+  z-index: 10;
+}
+
+.map-marker:active {
+  cursor: grabbing;
+}
+
+/* 带团模式下不可拖拽 */
+body:not(.edit) .map-marker {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* 标记内显示字 */
+.map-marker-text {
+  color: #fff;
+  font-weight: bold;
+  font-size: 11px;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0,0,0,.5);
+}
+
+/* 悬停删除按钮（右上角） */
+.map-marker-del {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--danger, #d9534f);
+  color: #fff;
+  border: none;
+  font-size: 9px;
+  padding: 0;
+  line-height: 17px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,.4);
+  display: none;          /* 默认隐藏 */
+  align-items: center;
+  justify-content: center;
+  z-index: 11;
+}
+
+.map-marker:hover .map-marker-del {
+  display: flex;
+}
+
+/* 标记名称 tooltip 增强（原生 title 够用，此处备用） */
+.map-marker[data-label]::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,.75);
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+  padding: 3px 7px;
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.map-marker:hover[data-label]::after {
+  opacity: 1;
+}
+/* 地图标记菜单栏 */
+#markerBar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 5px 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.18);
+  pointer-events: auto;
+  user-select: none;
+  max-width: 90%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.marker-bar-label {
+  font-size: 12px;
+  color: var(--hint);
+  white-space: nowrap;
+  margin-right: 2px;
+}
+
+/* 菜单栏里每个预设标记按钮 */
+.marker-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: var(--bg);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.1s;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.marker-bar-btn:hover {
+  background: var(--hover);
+  transform: translateY(-1px);
+}
+
+.marker-bar-btn:active {
+  transform: scale(0.95);
+}
+
+.marker-bar-btn i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: bold;
+  font-size: 11px;
+  font-style: normal;
+  flex-shrink: 0;
+}
+
+/* 自定义按钮 */
+.marker-bar-custom {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--hint);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.marker-bar-custom:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* 管理模式：类型按钮容器 */
+.marker-bar-item {
+  position: relative;
+  display: inline-flex;
+}
+
+/* 管理模式下类型删除按钮 */
+.marker-bar-item-del {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--danger, #d9534f);
+  color: #fff;
+  border: none;
+  font-size: 8px;
+  line-height: 15px;
+  text-align: center;
+  cursor: pointer;
+  padding: 0;
+  z-index: 5;
+}
+
+/* 管理模式下类型按钮不可点放置 */
+.marker-bar-btn.manage {
+  cursor: default;
+  opacity: 0.85;
+}
+
+/* 图钉层始终可交互（覆盖之前的带团模式限制） */
+.map-marker {
+  pointer-events: auto !important;
+  cursor: grab;
+}

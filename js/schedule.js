@@ -5,10 +5,10 @@ import { uiState, save, toast, addLog, copyText } from './core.js';
 // ════════════════════════════════════════════════════════════
 // 1. 自动响应 UI 更新事件
 // ════════════════════════════════════════════════════════════
-
 window.addEventListener('trpg-ui-update', () => {
   updateDayBar();
   if (document.getElementById('dayDlg')?.open) {
+    // 核心修复：焦点在面板内时（用户正在输入），跳过重渲染
     const dayMain = document.getElementById('dayMain');
     const focused = document.activeElement;
     if (!dayMain?.contains(focused)) {
@@ -46,17 +46,15 @@ export function renderDays() {
   const mainEl = document.getElementById('dayMain');
   if (!navEl || !mainEl) return;
 
-  // ====== 💡 新增：强制应用左右布局样式 ======
   const parent = navEl.parentElement;
   if (parent) {
     parent.style.display = 'flex';
     parent.style.flexDirection = 'row';
     parent.style.alignItems = 'stretch';
-    parent.style.height = '65vh'; // 设定高度以支持内部独立滚动
+    parent.style.height = '65vh';
     parent.style.minHeight = '400px';
   }
   
-  // 左侧导航栏样式
   navEl.style.width = '220px';
   navEl.style.flexShrink = '0';
   navEl.style.overflowY = 'auto';
@@ -66,11 +64,9 @@ export function renderDays() {
   navEl.style.flexDirection = 'column';
   navEl.style.gap = '8px';
 
-  // 右侧主内容区样式
   mainEl.style.flex = '1';
   mainEl.style.overflowY = 'auto';
   mainEl.style.paddingLeft = '16px';
-  // ==========================================
 
   // ── 左侧 Day 标签列 ──
   navEl.innerHTML = D.days.map((d, i) => {
@@ -158,14 +154,14 @@ function evEditHtml(e) {
           onclick="event.stopPropagation()">⠿</span>
         <input type="checkbox" style="width:18px;height:18px;cursor:pointer;" ${e.done ? 'checked' : ''} onchange="evDone('${e.id}',this.checked)">
         <input type="text" style="width:85px;flex:none;padding:6px;border-radius:4px;border:1px solid var(--line);" value="${esc(e.time)}"
-          placeholder="时间" onchange="evUpd('${e.id}','time',this.value)">
+          placeholder="时间" oninput="evUpd('${e.id}','time',this.value)">
         <input type="text" style="flex:1;font-weight:bold;padding:6px;border-radius:4px;border:1px solid var(--line);" value="${esc(e.title)}"
-          placeholder="事件标题" onchange="evUpd('${e.id}','title',this.value)">
+          placeholder="事件标题" oninput="evUpd('${e.id}','title',this.value)">
         <button class="danger" style="padding:6px 10px;" onclick="evDel('${e.id}')">✕</button>
       </div>
       <textarea style="width:100%; min-height:60px; padding:8px; border-radius:4px; border:1px solid var(--line); resize:vertical; box-sizing:border-box;"
         placeholder="事件详情..."
-        onchange="evUpd('${e.id}','detail',this.value)">${esc(e.detail)}</textarea>
+        oninput="evUpd('${e.id}','detail',this.value)">${esc(e.detail)}</textarea>
     </div>`;
 }
 
@@ -211,7 +207,6 @@ export function copyEventDetail(id) {
 export function setDayTitle(i, val) {
   D.days[i].title = val.trim() || `Day ${i + 1}`;
   save();
-  // 局部更新左侧对应标签文字，避免输入时失焦
   const navItems = document.getElementById('dayNav').querySelectorAll('.day-card');
   if (navItems[i]) {
     const b = navItems[i].querySelector('b');
@@ -223,6 +218,7 @@ export function addDay() {
   D.days.push(newDay(D.days.length));
   uiState.dayView = D.days.length - 1;
   save();
+  renderDays(); // 直接刷新
 }
 
 export function delDay() {
@@ -232,6 +228,7 @@ export function delDay() {
   else if (uiState.dayView === D.curDay) D.curDay = Math.min(D.curDay, D.days.length - 1);
   uiState.dayView = Math.min(uiState.dayView, D.days.length - 1);
   save();
+  renderDays(); // 直接刷新
 }
 
 export function setCur(i) {
@@ -241,6 +238,7 @@ export function setCur(i) {
   addLog('day', '当前进度：' + dayLabel(i));
   save();
   toast('当前进度：' + dayLabel(i));
+  renderDays(); // 直接刷新
 }
 
 export function endDay() {
@@ -266,6 +264,7 @@ export function endDay() {
   uiState.dayView = D.curDay;
   save();
   toast(`「${dayLabel(i)}」已结束，进入「${dayLabel(D.curDay)}」`);
+  renderDays(); // 直接刷新
 }
 
 // ════════════════════════════════════════════════════════════
@@ -276,25 +275,26 @@ const evGet = id => D.days[uiState.dayView].events.find(e => e.id === id);
 export function evAdd() {
   D.days[uiState.dayView].events.push({ id:uid(), time:'', title:'', detail:'', done:false });
   save();
+  renderDays(); // 直接刷新，不依赖监听器
 }
 
 export function evDel(id) {
   D.days[uiState.dayView].events = D.days[uiState.dayView].events.filter(e => e.id !== id);
   save();
+  renderDays(); // 直接刷新，不依赖监听器
 }
 
+// 输入类：防抖延迟保存，不主动刷新，避免打断输入
 export function evUpd(id, k, v) {
   evGet(id)[k] = v;
-  // 不调用 save()，只在失焦时保存
-  // 用 debounce 延迟保存，避免每个字都触发
   clearTimeout(evUpd._timer);
-  evUpd._timer = setTimeout(() => save(), 800);
+  evUpd._timer = setTimeout(() => save(), 800); // 停止输入 0.8秒后才保存
 }
-
 
 export function evDone(id, v) {
   evGet(id).done = v;
   save();
+  renderDays(); // 直接刷新
 }
 
 // ════════════════════════════════════════════════════════════
@@ -308,13 +308,13 @@ export function handleScheduleDrop(e, type, targetId, isTop) {
     const [moved] = D.days.splice(fromIdx, 1);
     D.days.splice(isTop ? toIdx : toIdx + 1, 0, moved);
     
-    // 修正 curDay 指向
     if (D.curDay === fromIdx) D.curDay = isTop ? toIdx : toIdx + 1;
     else if (D.curDay > fromIdx && D.curDay <= toIdx) D.curDay--;
     else if (D.curDay < fromIdx && D.curDay >= toIdx) D.curDay++;
     
     uiState.dayView = D.curDay;
     save();
+    renderDays(); // 直接刷新
   } else if (type === 'event') {
     const list = D.days[uiState.dayView].events;
     const fromIdx = list.findIndex(x => x.id === uiState.dragSourceId);
@@ -324,6 +324,7 @@ export function handleScheduleDrop(e, type, targetId, isTop) {
     if (!isTop) toIdx++;
     list.splice(toIdx, 0, moved);
     save();
+    renderDays(); // 直接刷新
   }
 }
 

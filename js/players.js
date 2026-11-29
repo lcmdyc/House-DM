@@ -12,7 +12,7 @@ window.addEventListener('trpg-ui-update', () => {
   
   const bgMain = document.getElementById('bgMain');
   if (document.getElementById('libTabBg')?.classList.contains('on')) {
-    if (!bgMain || !bgMain.contains(focused)) renderBg(); // 焦点不在面板内才重渲染
+    if (!bgMain || !bgMain.contains(focused)) renderBg();
   }
   
   const playersBox = document.getElementById('playersBox');
@@ -20,7 +20,6 @@ window.addEventListener('trpg-ui-update', () => {
     if (!playersBox || !playersBox.contains(focused)) renderPlayersBox();
   }
 });
-
 
 window.addEventListener('trpg-data-loaded', () => {
   renderStrip();
@@ -48,7 +47,6 @@ export function renderStrip() {
     const allChips = cardChipsHtml + presetChipsHtml;
     const attrsHtml = allChips ? `<div class="as">${allChips}</div>` : '';
     
-    // 💡 修复：顶部状态条也只显示纯净的角色名(或玩家名)，去除冗余括号
     const cName = b.card?.name?.trim();
     const pName = pname(i);
     const dispName = cName || pName; 
@@ -181,6 +179,7 @@ export function togglePlayerDeadLib(i) {
   D.bg[i].dead = !D.bg[i].dead;
   save();
   toast(D.bg[i].dead ? `💀 ${pname(i)} 已标记死亡` : `✅ ${pname(i)} 已取消死亡标记`);
+  renderBgNav();  // 👈 补这一行，强制刷新左侧列表
   window.dispatchEvent(new Event('trpg-ui-update'));
 }
 
@@ -190,8 +189,6 @@ export function renderBgNav() {
   const i = uiState.bgSel;
   navEl.innerHTML = D.players.map((_, idx) => {
     const bg = D.bg[idx];
-    
-    // 💡 修复：左侧列表卡片黑字只显示角色名，不再拼接 (玩家1)，因为右上角已经有身份 tag 了
     const cName = bg.card?.name?.trim();
     const pName = pname(idx);
     const dispName = cName || pName; 
@@ -229,7 +226,7 @@ export function renderBg() {
   
   if (!D.bg[uiState.bgSel]) uiState.bgSel = 0;
   
-  renderBgNav(); // 渲染左侧
+  renderBgNav();
 
   const i = uiState.bgSel;
   const b = D.bg[i];
@@ -240,8 +237,22 @@ export function renderBg() {
   }
 
   const isEdit = uiState.edit;
-  const copyHtml = (val, fallback = '暂无') => `<div class="u-copy-text" onclick="copyText(this.innerText).then(ok=>toast(ok?'📋 已复制':'复制失败'))">${val ? parseText(esc(val)) : `<span class="hint">${fallback}</span>`}</div>`;
-  const copyListHtml = (arr, fallback = '暂无') => arr.length ? `<div class="u-copy-text" onclick="copyText(this.innerText).then(ok=>toast(ok?'📋 已复制':'复制失败'))">${parseText(esc(arr.join(' / ')))}</div>` : `<div class="hint" style="font-size:12px">${fallback}</div>`;
+
+  // 单条文本：点击复制
+  const copyHtml = (val, fallback = '暂无') =>
+    `<div class="u-copy-text" onclick="copyText(this.innerText).then(ok=>toast(ok?'📋 已复制':'复制失败'))">
+      ${val ? parseText(esc(val)) : `<span class="hint">${fallback}</span>`}
+    </div>`;
+
+  // ✅ 修复：带团模式下每条单独一个可复制块，而不是合并成一行
+  const copyListHtml = (arr, fallback = '暂无') => arr.length
+    ? arr.map(s =>
+        `<div class="u-copy-text" style="margin-bottom:4px;"
+          onclick="copyText(this.innerText).then(ok=>toast(ok?'📋 已复制':'复制失败'))">
+          ${s ? parseText(esc(s)) : '<span class="hint">（空）</span>'}
+        </div>`
+      ).join('')
+    : `<div class="hint" style="font-size:12px">${fallback}</div>`;
 
   mainEl.innerHTML = `
     <div class="u-panel">
@@ -277,13 +288,29 @@ export function renderBg() {
           </div>
           <div class="u-field"><label>技能/道具 ${isEdit ? `<button class="u-btn-sm" onclick="D.bg[${i}].skills.push('');save();renderBg()">+ 添加</button>` : ''}</label>
             ${isEdit 
-              ? b.skills.map((s, idx) => `<div class="u-row"><input class="u-input" value="${esc(s)}" onchange="D.bg[${i}].skills[${idx}]=this.value;save()"><button class="u-del-btn" onclick="D.bg[${i}].skills.splice(${idx},1);save();renderBg()">✕</button></div>`).join('')
+// 新的 —— textarea 支持换行
+? b.skills.map((s, idx) => `
+    <div class="u-row" style="align-items:flex-start;">
+      <textarea class="u-input" rows="2"
+        style="flex:1; resize:vertical; min-height:36px;"
+        oninput="D.bg[${i}].skills[${idx}]=this.value;save()"
+      >${esc(s)}</textarea>
+      <button class="u-del-btn" onclick="D.bg[${i}].skills.splice(${idx},1);save();renderBg()">✕</button>
+    </div>`).join('')
               : copyListHtml(b.skills)
             }
           </div>
           <div class="u-field"><label>角色目的 ${isEdit ? `<button class="u-btn-sm" onclick="D.bg[${i}].goals.push('');save();renderBg()">+ 添加</button>` : ''}</label>
             ${isEdit 
-              ? b.goals.map((g, idx) => `<div class="u-row"><input class="u-input" value="${esc(g)}" onchange="D.bg[${i}].goals[${idx}]=this.value;save()"><button class="u-del-btn" onclick="D.bg[${i}].goals.splice(${idx},1);save();renderBg()">✕</button></div>`).join('')
+// goals 也从 input 改成 textarea
+? b.goals.map((g, idx) => `
+    <div class="u-row" style="align-items:flex-start;">
+      <textarea class="u-input" rows="2"
+        style="flex:1; resize:vertical; min-height:36px;"
+        oninput="D.bg[${i}].goals[${idx}]=this.value;save()"
+      >${esc(g)}</textarea>
+      <button class="u-del-btn" onclick="D.bg[${i}].goals.splice(${idx},1);save();renderBg()">✕</button>
+    </div>`).join('')
               : copyListHtml(b.goals)
             }
           </div>
