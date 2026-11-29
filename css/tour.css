@@ -23,7 +23,7 @@
   flex: none;
 }
 
-/* 镂空区域：透明，但阻止点击穿透到下层（让用户只能点气泡按钮） */
+/* 镂空区域：透明，不拦截点击 */
 .tour-mask-hole {
   flex: none;
   pointer-events: none;
@@ -39,13 +39,26 @@
     0 0 0 6px rgba(216, 137, 58, 0.25),
     0 0 20px rgba(216, 137, 58, 0.4);
   pointer-events: none;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: left   0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              top    0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              width  0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   animation: tourPulse 1.8s ease-in-out infinite;
 }
 
 @keyframes tourPulse {
-  0%, 100% { box-shadow: 0 0 0 3px var(--accent, #d8893a), 0 0 0 6px rgba(216,137,58,0.25), 0 0 20px rgba(216,137,58,0.4); }
-  50%       { box-shadow: 0 0 0 3px var(--accent, #d8893a), 0 0 0 10px rgba(216,137,58,0.15), 0 0 32px rgba(216,137,58,0.6); }
+  0%, 100% {
+    box-shadow:
+      0 0 0 3px var(--accent, #d8893a),
+      0 0 0 6px rgba(216, 137, 58, 0.25),
+      0 0 20px rgba(216, 137, 58, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px var(--accent, #d8893a),
+      0 0 0 10px rgba(216, 137, 58, 0.15),
+      0 0 32px rgba(216, 137, 58, 0.6);
+  }
 }
 
 /* ── 气泡 ── */
@@ -57,7 +70,9 @@
   border: 1px solid var(--accent, #d8893a);
   border-radius: 10px;
   padding: 16px 18px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(216,137,58,0.2);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(216, 137, 58, 0.2);
   animation: tourFadeIn 0.25s ease;
 }
 
@@ -66,7 +81,7 @@
   to   { opacity: 1; transform: translateY(0)   scale(1); }
 }
 
-/* 箭头 */
+/* ── 箭头 ── */
 #tourBubble::before {
   content: '';
   position: absolute;
@@ -139,6 +154,20 @@
   margin-bottom: 14px;
 }
 
+/* 描述内的加粗关键词：用 accent 色突出 */
+.tour-desc b {
+  color: var(--accent, #d8893a);
+  font-weight: 600;
+}
+
+/* 描述内的分隔线 */
+.tour-desc hr {
+  border: none;
+  border-top: 1px solid var(--line, #2e3444);
+  margin: 8px 0;
+}
+
+/* ── 底部操作栏 ── */
 .tour-footer {
   display: flex;
   align-items: center;
@@ -148,6 +177,21 @@
 .tour-progress {
   font-size: 11px;
   color: var(--mute, #8b92a4);
+}
+
+/* 进度条（备用，启用时在 tour.js 的 bubble.innerHTML 里加对应 HTML） */
+.tour-progress-bar {
+  height: 2px;
+  background: var(--line, #2e3444);
+  border-radius: 2px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+.tour-progress-bar-fill {
+  height: 100%;
+  background: var(--accent, #d8893a);
+  border-radius: 2px;
+  transition: width 0.3s ease;
 }
 
 .tour-btns {
@@ -183,19 +227,61 @@
   cursor: pointer;
   font-weight: 600;
   transition: all 0.15s;
-  box-shadow: 0 2px 8px rgba(216,137,58,0.35);
+  box-shadow: 0 2px 8px rgba(216, 137, 58, 0.35);
 }
 .tour-btn-next:hover {
   filter: brightness(1.1);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(216,137,58,0.5);
+  box-shadow: 0 4px 12px rgba(216, 137, 58, 0.5);
 }
 
 .tour-btn-finish {
   background: var(--open, #4cc9a0);
   border-color: var(--open, #4cc9a0);
-  box-shadow: 0 2px 8px rgba(76,201,160,0.35);
+  box-shadow: 0 2px 8px rgba(76, 201, 160, 0.35);
 }
 .tour-btn-finish:hover {
-  box-shadow: 0 4px 12px rgba(76,201,160,0.5);
+  box-shadow: 0 4px 12px rgba(76, 201, 160, 0.5);
+}
+
+/* ── 键盘快捷键提示行 ── */
+.tour-hint-key {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line, #2e3444);
+  font-size: 11px;
+  color: var(--mute, #8b92a4);
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.tour-hint-key kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  margin: 0 1px;
+  border: 1px solid var(--line, #2e3444);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-family: monospace;
+  background: var(--card, #232732);
+  color: var(--text, #e1e4ea);
+  line-height: 1.6;
+}
+
+/* ── 浅色主题适配 ── */
+[data-theme="light"] #tourBubble {
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(189, 103, 23, 0.2);
+}
+
+[data-theme="light"] .tour-mask {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="light"] .tour-hint-key kbd {
+  background: #f0f0f0;
+  border-color: #ccc;
+  color: #333;
 }

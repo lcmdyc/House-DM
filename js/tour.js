@@ -5,6 +5,7 @@ import { uiState } from './core.js';
 // 1. 引导步骤定义
 // ════════════════════════════════════════════════════════════
 const STEPS = [
+
   // ── Step 0：欢迎 ──
   {
     target: null,
@@ -17,38 +18,125 @@ const STEPS = [
   {
     target: '#modeBtn',
     title: '✏️ 编辑模式 vs 👁️ 带团模式',
-    desc: '这是模式切换按钮。\n\n• 编辑模式：准备剧本时使用，可新增/删除/修改所有内容\n• 带团模式：正式开团时使用，界面更简洁，内容只读，点击即可复制台词',
+    desc: '这是最重要的切换按钮。\n\n• <b>编辑模式</b>：准备剧本时使用，可新增/删除/修改所有内容\n• <b>带团模式</b>：正式开团时使用，界面只读，点击文本块即可一键复制台词给玩家\n\n两种模式下界面行为差异较大，请根据场景切换。',
     position: 'bottom',
+    before: () => {
+      if (typeof window.switchTab === 'function') window.switchTab('workbench');
+    },
   },
 
   // ── Step 2：日程推进 ──
   {
     target: '#dayBtn',
     title: '📅 日程推进与事件表',
-    desc: '点击这里打开日程面板。\n\n这里存放模组背景、KP带团须知、每日事件表。\n开团前把剧情梳理成「Day N」的事件列表，带团时按天推进，勾选已完成的事件。',
+    desc: '点击这里打开日程面板。\n\n• 可按天（Day N）组织事件，勾选已完成事件\n• 支持拖拽排序，可顺延未完成事件到下一天\n• 「Day 结束 ▶」按钮一键推进到下一天\n\n建议开团前把剧情梳理成事件表，带团时按天推进。',
     position: 'bottom',
     before: () => {
-      // 确保在工作台页
       if (typeof window.switchTab === 'function') window.switchTab('workbench');
     },
   },
 
-  // ── Step 3：资料库入口 ──
+  // ── Step 3：玩家管理 ──
+  {
+    target: '#playersBtn',
+    title: '👥 玩家队伍设置',
+    desc: '点击这里管理玩家人数与颜色。\n\n• 可增减玩家数量，修改玩家名称\n• 每位玩家有独立的代表色，用于地图标记和日志区分\n• 玩家数据与车卡、背景、物资分配全部联动',
+    position: 'bottom',
+    before: () => {
+      if (typeof window.switchTab === 'function') window.switchTab('workbench');
+    },
+  },
+
+  // ── Step 4：物资总览 ──
+  {
+    target: 'button[onclick="openSummary()"]',
+    title: '🎒 物资总览池',
+    desc: '点击这里查看全局物资。\n\n• 所有房间的道具与线索汇总在此\n• 可搜索、筛选、修改物资，一键移动到指定房间\n• 点击玩家名字标签即可分配物资给该玩家\n• 支持「已消耗」状态标记',
+    position: 'bottom',
+    before: () => {
+      if (typeof window.switchTab === 'function') window.switchTab('workbench');
+    },
+  },
+
+  // ── Step 5：玩家属性快捷栏 ──
+  {
+    target: '#strip',
+    title: '👥 玩家属性快捷栏',
+    desc: '工作台最左侧是玩家快捷栏。\n\n• 每张卡片显示该玩家的关键数值（力量、理智等）\n• <b>鼠标滚轮悬停在数值上即可快速 ±1</b>，操作会自动记入日志\n• 下拉框可快速移动玩家到指定房间\n• 点击卡片跳转到该玩家的详细资料\n• 点击 ⚙ 可设置显示哪些属性列',
+    position: 'right',
+    before: () => {
+      if (typeof window.switchTab === 'function') window.switchTab('workbench');
+    },
+  },
+
+  // ── Step 6：NPC 快捷栏 ──
+  {
+    target: '#npcStrip',
+    title: '👾 NPC 属性快捷栏',
+    desc: '玩家栏右侧是 NPC 快捷栏。\n\n• 在资料库 NPC 详情中勾选「侧栏显示」后，NPC 才会出现在这里\n• 同样支持滚轮快速调整 HP 等数值\n• 下拉框可快速移动 NPC 到指定房间\n• 点击 ⚙ 管理显示的 NPC 列表',
+    position: 'right',
+    before: () => {
+      if (typeof window.switchTab === 'function') window.switchTab('workbench');
+    },
+  },
+
+  // ── Step 7：地图画布 ──
+  {
+    target: '#centerBtn',
+    title: '🗺️ 地图画布',
+    desc: '中央是地图画布，所有房间都在这里。\n\n• <b>编辑模式</b>下：悬停房间边缘出现「+」按钮，点击新建相邻房间\n• 拖拽画布空白处平移视角；滚轮上下滚动；Shift+滚轮左右移动\n• 点击房间卡片打开右侧详情栏\n• 房间卡片上会显示玩家头像、NPC 图标、物资数量\n• 点击「⌖ 视角居中」可一键回到地图中心',
+    position: 'top-center',
+    before: () => {
+      if (typeof window.switchTab === 'function') window.switchTab('workbench');
+    },
+  },
+
+  // ── Step 8：地图标记 ──
+  {
+    target: '#markerBar',
+    title: '📌 地图标记栏',
+    desc: '地图顶部中央是标记栏。\n\n• 点击预设按钮（镜子、陷阱、线索等）可在画布中央放置一个标记图钉\n• 标记可拖拽移动到任意位置，悬停显示名称\n• 悬停标记后点击右上角红色 ✕ 可删除\n• 点击「＋ 自定义」可创建自己的标记类型\n• 点击「✎ 管理」可删除不需要的标记类型（包括预设）',
+    position: 'bottom',
+    before: () => {
+      if (typeof window.switchTab === 'function') window.switchTab('workbench');
+    },
+  },
+
+  // ── Step 9：房间详情侧栏 ──
+  {
+    target: null,
+    title: '🚪 房间详情栏',
+    desc: '点击任意房间卡片后，右侧会弹出详情栏。\n\n• <b>📍 此处角色</b>：点击玩家/NPC 名字快速移入或移出该房间\n• <b>🎭 实体/遭遇</b>：放置 NPC、陷阱、交互物件，可配置触发行为\n• <b>🎒 物资池</b>：线索与道具，带团模式下点击即可复制描述\n• <b>🚪 门与通道</b>：配置房间之间的连接方式（门/锁/单向等）\n• <b>🔒 DM 专属内容</b>：只有 DM 能看到的备注',
+    position: 'center',
+    before: () => {
+      if (typeof window.switchTab === 'function') window.switchTab('workbench');
+      setTimeout(() => {
+        const rooms = Array.from(document.querySelectorAll('.room'));
+        const target = rooms.find(el => {
+          const stat = el.querySelector('.stat');
+          return stat && stat.textContent.trim() !== '—';
+        }) || rooms[0];
+        if (target) target.click();
+      }, 400);
+    },
+  },
+
+  // ── Step 10：资料库入口 ──
   {
     target: '#tabLibrary',
     title: '📖 资料库',
-    desc: '点击这里进入资料库。\n\n资料库包含三大板块：玩家背景/车卡、NPC/怪物档案、关系图谱。',
+    desc: '点击这里进入资料库。\n\n资料库包含三大板块：\n• <b>📜 玩家背景/车卡</b>：管理每位玩家的角色信息与数值\n• <b>👾 NPC/怪物档案</b>：管理所有 NPC 和怪物\n• <b>🕸 关系图谱</b>：可视化角色关系网络',
     position: 'bottom',
     before: () => {
       if (typeof window.switchTab === 'function') window.switchTab('workbench');
     },
   },
 
-  // ── Step 4：玩家背景/车卡 ──
+  // ── Step 11：玩家背景/车卡 ──
   {
     target: '#libTabBg',
     title: '📜 玩家背景 / 车卡',
-    desc: '这里管理每位玩家的角色信息。\n\n• 模组预设：身份背景、技能道具、角色目的（由KP填写，带团模式下玩家可点击复制）\n• 数值属性：力量、理智等数值，滚轮或点击±快速调整\n• 文本属性：自定义字段，如外貌、经历等',
+    desc: '这里管理每位玩家的角色信息。\n\n• <b>模组预设</b>：身份背景、技能道具、角色目的（由KP填写）\n• 带团模式下，每条内容都是独立的可点击复制块\n• <b>数值属性</b>：滚轮或点击 ± 快速调整，操作自动记录日志\n• <b>文本属性</b>：自定义字段，如外貌、经历、对话台词等\n• <b>🎒 线索/道具栏</b>：显示该玩家持有的所有物资',
     position: 'bottom',
     before: () => {
       if (typeof window.switchTab === 'function') window.switchTab('library');
@@ -56,11 +144,11 @@ const STEPS = [
     },
   },
 
-  // ── Step 5：NPC/怪物 ──
+  // ── Step 12：NPC/怪物 ──
   {
     target: '#libTabNpc',
     title: '👾 NPC / 怪物档案',
-    desc: '这里管理所有 NPC 和怪物。\n\n• 数值属性（HP/AC等）可在带团时用滚轮实时调整\n• 勾选「侧栏显示」后，NPC 会出现在工作台右侧快捷栏\n• 带团模式下点击台词/描述即可一键复制给玩家念',
+    desc: '这里管理所有 NPC 和怪物。\n\n• 左侧列表可搜索、筛选，支持拖拽排序\n• 右侧详情与玩家背景结构相同：数值属性、文本属性、DM备注\n• <b>数值属性</b>（HP/AC等）可在带团时用滚轮实时调整\n• 带团模式下，台词/描述点击即可一键复制\n• 点击 💀 可标记死亡状态，地图和侧栏同步显示',
     position: 'bottom',
     before: () => {
       if (typeof window.switchTab === 'function') window.switchTab('library');
@@ -68,11 +156,11 @@ const STEPS = [
     },
   },
 
-  // ── Step 6：关系图谱 ──
+  // ── Step 13：关系图谱 ──
   {
     target: '#libTabRelation',
     title: '🕸 关系图谱',
-    desc: '可视化角色关系网络。\n\n• 编辑模式下：从一个节点拖向另一个节点即可创建连线\n• 支持盟友、敌对、亲属、秘密等多种关系类型\n• 点击「✨ 自动布局」一键整理图谱',
+    desc: '可视化角色关系网络。\n\n• <b>编辑模式</b>下：从一个节点拖向另一个节点即可创建连线\n• 支持盟友、敌对、亲属、秘密等多种关系类型，可设置单向/双向\n• 点击连线可编辑关系描述\n• 点击「✨ 自动布局」一键整理图谱\n• 左侧可控制哪些角色显示在图谱中',
     position: 'bottom',
     before: () => {
       if (typeof window.switchTab === 'function') window.switchTab('library');
@@ -80,68 +168,11 @@ const STEPS = [
     },
   },
 
-  // ── Step 7：玩家属性快捷栏 ──
-  {
-    target: '#strip',
-    title: '👥 玩家属性快捷栏',
-    desc: '工作台左侧是玩家属性快捷栏。\n\n• 每张卡片显示该玩家的关键数值\n• 鼠标滚轮悬停在数值上即可快速 ±1\n• 点击卡片跳转到该玩家的详细资料\n• 点击 ⚙ 可设置显示哪些属性',
-    position: 'right',
-    before: () => {
-      if (typeof window.switchTab === 'function') window.switchTab('workbench');
-    },
-  },
-
-  // ── Step 8：NPC 快捷栏 ──
-  {
-    target: '#npcStrip',
-    title: '👾 NPC 属性快捷栏',
-    desc: '玩家栏右侧是 NPC 快捷栏。\n\n• 在资料库中勾选「侧栏显示」后 NPC 会出现在这里\n• 同样支持滚轮快速调整 HP 等数值\n• 点击 ⚙ 管理显示的 NPC 列表',
-    position: 'right',
-    before: () => {
-      if (typeof window.switchTab === 'function') window.switchTab('workbench');
-    },
-  },
-
-// ── Step 9：地图画布 ──
-{
-  target: '#centerBtn',
-  title: '🗺️ 地图画布',
-  desc: '中央是地图画布。\n\n• 编辑模式下：悬停房间边缘出现「+」按钮，点击新建相邻房间\n• 拖拽画布空白处平移视角，滚轮缩放\n• 点击房间卡片打开右侧详情栏\n• 点击左下角「⌖ 视角居中」可一键回到地图中心',
-  position: 'center',   // 👈 直接居中，彻底避免溢出
-  before: () => {
-    if (typeof window.switchTab === 'function') window.switchTab('workbench');
-  },
-},
-
-
-// ── Step 10：房间详情（侧栏） ──
-{
-  target: null,          // 👈 不高亮任何元素
-  title: '🚪 房间详情栏',
-  desc: '点击任意房间卡片后，右侧会弹出详情栏。\n\n• 📍 此处角色：快速移动玩家/NPC 到该房间\n• 🎭 实体/遭遇：放置 NPC、陷阱、交互物件\n• 🎒 物资池：线索与道具，带团模式下点击即可复制描述\n• 🚪 门与通道：配置房间之间的连接方式',
-  position: 'center',    // 👈 居中，彻底绕开坐标问题
-  before: () => {
-    if (typeof window.switchTab === 'function') window.switchTab('workbench');
-    setTimeout(() => {
-      const rooms = document.querySelectorAll('.room');
-      let found = null;
-      rooms.forEach(el => {
-        const nameEl = el.querySelector('.rname, .room-name, [class*="name"]');
-        if (nameEl && nameEl.textContent.includes('餐厅')) found = el;
-      });
-      if (found) found.click();
-      else { const first = document.querySelector('.room'); if (first) first.click(); }
-    }, 400);
-  },
-},
-
-
-
-  // ── Step 11：完成 ──
+  // ── Step 14：完成 ──
   {
     target: null,
     title: '🎉 引导完成！',
-    desc: '你已经了解了 DM 工具的核心功能。\n\n💡 小提示：\n• 数据自动保存在浏览器本地，建议定期点「💾 导出备份」\n• 点「📦 模组库」可一键载入预制模组\n• 随时可从顶栏「❓ 使用引导」重新查看本引导',
+    desc: '你已经了解了 DM 工具的全部核心功能。\n\n💡 <b>几个小提示</b>：\n• 数据自动保存在浏览器本地，建议定期点「💾 导出备份」\n• 点「📦 模组库」可一键载入预制模组，无需从零开始\n• 日志系统会自动记录所有属性变化和移动操作\n• 随时可从顶栏「❓ 使用引导」重新查看本引导\n\n祝带团顺利！🎲',
     position: 'center',
   },
 ];
@@ -159,7 +190,6 @@ let isRunning = false;
 // 3. DOM 构建
 // ════════════════════════════════════════════════════════════
 function buildDOM() {
-  // 遮罩层（四块拼成镂空效果）
   overlay = document.createElement('div');
   overlay.id = 'tourOverlay';
   overlay.innerHTML = `
@@ -173,12 +203,10 @@ function buildDOM() {
   `;
   document.body.appendChild(overlay);
 
-  // 高亮边框
   highlight = document.createElement('div');
   highlight.id = 'tourHighlight';
   document.body.appendChild(highlight);
 
-  // 气泡
   bubble = document.createElement('div');
   bubble.id = 'tourBubble';
   document.body.appendChild(bubble);
@@ -199,39 +227,37 @@ function renderStep(idx) {
   const isFirst = idx === 0;
   const isLast  = idx === total - 1;
 
-  // 执行前置动作（切换页签等）
   if (step.before) {
     step.before();
-    // 等待 DOM 更新后再定位
     setTimeout(() => positionStep(idx), 120);
   } else {
     positionStep(idx);
   }
 
-  // 气泡内容
-  bubble.innerHTML = `
-    <div class="tour-bubble-header">
-      <span class="tour-title">${step.title}</span>
-      <button class="tour-skip" onclick="window.tourSkip()">跳过引导</button>
+bubble.innerHTML = `
+  <div class="tour-bubble-header">
+    <span class="tour-title">${step.title}</span>
+    <button class="tour-skip" onclick="window.tourSkip()">跳过引导</button>
+  </div>
+  <div class="tour-desc">${step.desc.replace(/\n/g, '<br>')}</div>
+  <div class="tour-footer">
+    <span class="tour-progress">${idx + 1} / ${total}</span>
+    <div class="tour-btns">
+      ${!isFirst ? `<button class="tour-btn-prev" onclick="window.tourPrev()">← 上一步</button>` : ''}
+      <button class="tour-btn-next ${isLast ? 'tour-btn-finish' : ''}" onclick="window.tourNext()">
+        ${isLast ? '✅ 完成' : '下一步 →'}
+      </button>
     </div>
-    <div class="tour-desc">${step.desc.replace(/\n/g, '<br>')}</div>
-    <div class="tour-footer">
-      <span class="tour-progress">${idx + 1} / ${total}</span>
-      <div class="tour-btns">
-        ${!isFirst ? `<button class="tour-btn-prev" onclick="window.tourPrev()">← 上一步</button>` : ''}
-        <button class="tour-btn-next ${isLast ? 'tour-btn-finish' : ''}" onclick="window.tourNext()">
-          ${isLast ? '✅ 完成' : '下一步 →'}
-        </button>
-      </div>
-    </div>
-  `;
+  </div>
+`;
+
 }
+
 function positionStep(idx) {
   const step = STEPS[idx];
   const el = step.target ? document.querySelector(step.target) : null;
 
   if (!el || step.position === 'center') {
-    // 居中显示，无高亮
     setMaskFull();
     highlight.style.display = 'none';
     centerBubble();
@@ -240,14 +266,12 @@ function positionStep(idx) {
 
   const rect = el.getBoundingClientRect();
 
-  // 目标元素还没渲染好（宽高为0），最多重试 6 次，每次等 150ms
   if (rect.width === 0 || rect.height === 0) {
     positionStep._retry = (positionStep._retry || 0) + 1;
     if (positionStep._retry <= 6) {
       setTimeout(() => positionStep(idx), 150);
       return;
     }
-    // 超过重试次数，降级为居中显示
     positionStep._retry = 0;
     setMaskFull();
     highlight.style.display = 'none';
@@ -255,25 +279,19 @@ function positionStep(idx) {
     return;
   }
 
-  // 渲染正常，重置重试计数
   positionStep._retry = 0;
 
   const pad = 6;
 
-  // 高亮框
   highlight.style.display = 'block';
   highlight.style.left   = (rect.left - pad) + 'px';
   highlight.style.top    = (rect.top  - pad) + 'px';
   highlight.style.width  = (rect.width  + pad * 2) + 'px';
   highlight.style.height = (rect.height + pad * 2) + 'px';
 
-  // 遮罩镂空
   setMaskAround(rect, pad);
-
-  // 气泡定位
   placeBubble(rect, step.position);
 }
-
 
 function setMaskFull() {
   const W = window.innerWidth, H = window.innerHeight;
@@ -316,7 +334,7 @@ function centerBubble() {
 }
 
 function placeBubble(rect, position) {
-  const bW = 340, bH = 200; // 气泡预估尺寸
+  const bW = 340, bH = 220;
   const W = window.innerWidth, H = window.innerHeight;
   const pad = 12;
   let left, top, arrow;
@@ -324,30 +342,43 @@ function placeBubble(rect, position) {
   bubble.style.transform = 'none';
 
   switch (position) {
+
+    // 固定在屏幕顶部居中，不跟随目标元素，避免地图区气泡乱跑
+    case 'top-center':
+      bubble.style.left      = '50%';
+      bubble.style.top       = '80px';
+      bubble.style.transform = 'translateX(-50%)';
+      bubble.dataset.arrow   = 'none';
+      return;
+
     case 'bottom':
       left  = Math.min(Math.max(rect.left, pad), W - bW - pad);
       top   = rect.bottom + 14;
       arrow = 'top';
       if (top + bH > H - pad) { top = rect.top - bH - 14; arrow = 'bottom'; }
       break;
+
     case 'top':
       left  = Math.min(Math.max(rect.left, pad), W - bW - pad);
       top   = rect.top - bH - 14;
       arrow = 'bottom';
       if (top < pad) { top = rect.bottom + 14; arrow = 'top'; }
       break;
+
     case 'right':
       left  = rect.right + 14;
       top   = Math.min(Math.max(rect.top, pad), H - bH - pad);
       arrow = 'left';
       if (left + bW > W - pad) { left = rect.left - bW - 14; arrow = 'right'; }
       break;
+
     case 'left':
       left  = rect.left - bW - 14;
       top   = Math.min(Math.max(rect.top, pad), H - bH - pad);
       arrow = 'right';
       if (left < pad) { left = rect.right + 14; arrow = 'left'; }
       break;
+
     default:
       return centerBubble();
   }
@@ -366,9 +397,11 @@ export function tourStart() {
   currentStep = 0;
   buildDOM();
   renderStep(0);
+  bindKeyboard();   // 👈 启动时绑定键盘
 }
 
 export function tourNext() {
+  if (!isRunning) return;
   if (currentStep < STEPS.length - 1) {
     currentStep++;
     renderStep(currentStep);
@@ -378,6 +411,7 @@ export function tourNext() {
 }
 
 export function tourPrev() {
+  if (!isRunning) return;
   if (currentStep > 0) {
     currentStep--;
     renderStep(currentStep);
@@ -391,13 +425,47 @@ export function tourSkip() {
 function tourEnd() {
   isRunning = false;
   removeDOM();
+  unbindKeyboard(); // 👈 结束时解绑键盘
   localStorage.setItem('trpg_tour_done', '1');
-  // 回到工作台
   if (typeof window.switchTab === 'function') window.switchTab('workbench');
 }
 
 // ════════════════════════════════════════════════════════════
-// 6. 自动触发（首次访问）
+// 6. 键盘快捷键
+// ════════════════════════════════════════════════════════════
+function onKeyDown(e) {
+  if (!isRunning) return;
+
+  // 输入框/文本域内不触发，避免干扰正常输入
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  switch (e.key.toLowerCase()) {
+    case 'n':
+      e.preventDefault();
+      tourNext();
+      break;
+    case 'p':
+      e.preventDefault();
+      tourPrev();
+      break;
+    case 'escape':
+      e.preventDefault();
+      tourSkip();
+      break;
+  }
+}
+
+function bindKeyboard() {
+  document.addEventListener('keydown', onKeyDown);
+}
+
+function unbindKeyboard() {
+  document.removeEventListener('keydown', onKeyDown);
+}
+
+// ════════════════════════════════════════════════════════════
+// 7. 自动触发（首次访问）
 // ════════════════════════════════════════════════════════════
 window.addEventListener('trpg-data-loaded', () => {
   const done = localStorage.getItem('trpg_tour_done');
@@ -407,6 +475,6 @@ window.addEventListener('trpg-data-loaded', () => {
 });
 
 // ════════════════════════════════════════════════════════════
-// 7. 挂载全局
+// 8. 挂载全局
 // ════════════════════════════════════════════════════════════
 Object.assign(window, { tourStart, tourNext, tourPrev, tourSkip });
