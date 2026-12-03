@@ -47,12 +47,16 @@ window.addEventListener('DOMContentLoaded', () => {
   // 3. 初始渲染
   ['loadData','init','renderMap','renderSide','renderStrip',
    'renderNpcStrip','renderDays','renderPool','renderModule'].forEach(fn => {
-    if (typeof window[fn] === 'function') window[fn]();
+    if (typeof window[fn] === 'function') {
+      try { window[fn](); }
+      catch (e) { console.warn(`⚠️ ${fn}:`, e); }
+    }
   });
+
+  // ★ 4. 显示默认页（工作台）并高亮页签，不依赖 index.html 的初始样式
+  try { core.switchTab('workbench'); }
+  catch (e) { console.warn('⚠️ switchTab:', e); }
 
   window.dispatchEvent(new CustomEvent('trpg-data-loaded'));
   window.dispatchEvent(new CustomEvent('trpg-ui-update'));
-
-  // ✅ 已删除：原来重复的 Mouse Events 地图拖拽兜底
-  // map.js 的 initMapEvents() 已用 Pointer Events 完整实现
 });
