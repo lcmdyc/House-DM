@@ -1,4 +1,4 @@
-// js/npc.js — NPC侧栏 + NPC资料库 + NPC详情 (ES6 Module)
+// js/npc.js — NPC侧栏 + NPC对象库 + NPC详情 (ES6 Module)
 import { D, uid, esc, rname, pname } from './data.js';
 import { uiState, save, toast, copyText, addLog, roomSel,
          switchTab, switchLibTab, getAllItems, toggleItemOwner,
@@ -79,7 +79,7 @@ export function openNpcStripCfg() {
           <input type="checkbox" ${D.ui.npcVisible.includes(n.id)?'checked':''} onchange="npcVisToggle('${n.id}',this.checked)" class="npc-vis-chk">
           <span class="npc-vis-label" style="border-left-color:${n.color||'#b27cd8'}">${esc(n.name)}<small class="npc-vis-type">${n.category==='monster'?'怪物':'NPC'}</small></span>
         </label>`).join('')
-    : '<p class="hint npc-cfg-empty">还没有NPC，请先在资料库中新增。</p>';
+    : '<p class="hint npc-cfg-empty">还没有NPC，请先在对象库中新增。</p>';
   document.getElementById('npcStripDlg').showModal();
 }
 
@@ -91,7 +91,7 @@ export function npcVisToggle(id, checked) {
 export function npcStripCheckAll(val) { D.ui.npcVisible = val ? D.npcs.map(n => n.id) : []; save(); openNpcStripCfg(); }
 
 // ════════════════════════════════════════════════════════════
-// NPC 资料库列表
+// NPC 对象库列表
 // ════════════════════════════════════════════════════════════
 export function renderNpcLib() {
   const q      = document.getElementById('npcLibQ')?.value  || '';

@@ -16,7 +16,8 @@ export const uiState = {
   dragSourceId: null,
   pan: { x: 0, y: 0 },
   lastMin: null,
-  hbMode: 'dm'
+  hbMode: 'dm',
+  modSec: 'intro'   // 「模组事项」页当前板块：intro | rules | truth | endings
 };
 
 export function save() {
@@ -205,16 +206,23 @@ export function clearLog() {
 }
 
 // ════════════════════════════════════════════════════════════
-// 6. 页签导航
+// 6. 页签导航（工作台 / 模组事项 / 对象库）
 // ════════════════════════════════════════════════════════════
 export function switchTab(tab) {
-  document.getElementById('pageWorkbench').style.display = tab === 'workbench' ? 'flex' : 'none';
-  document.getElementById('pageLibrary').style.display   = tab === 'library'   ? 'flex' : 'none';
-  document.getElementById('tabWorkbench').classList.toggle('on', tab === 'workbench');
-  document.getElementById('tabLibrary').classList.toggle('on',   tab === 'library');
+  const pages = { workbench: 'pageWorkbench', module: 'pageModule', library: 'pageLibrary' };
+  const tabs  = { workbench: 'tabWorkbench',  module: 'tabModule',  library: 'tabLibrary'  };
+  Object.keys(pages).forEach(k => {
+    const pg = document.getElementById(pages[k]);
+    const tb = document.getElementById(tabs[k]);
+    if (pg) pg.style.display = k === tab ? 'flex' : 'none';
+    if (tb) tb.classList.toggle('on', k === tab);
+  });
   if (tab === 'library') {
     const active = document.querySelector('.lib-tab.on');
     switchLibTab(active ? active.id.replace('libTab', '').toLowerCase() : 'bg');
+  }
+  if (tab === 'module') {
+    window.dispatchEvent(new CustomEvent('trpg-module-tab-shown'));
   }
 }
 

@@ -23,6 +23,14 @@ export const INFO_FIELDS = [
   ['job','职业'],['religion','宗教'],['zodiac','星座']
 ];
 
+// 「模组事项」页的四个板块（key, 显示名）
+export const MOD_SECTIONS = [
+  ['intro',   '模组简介'],
+  ['rules',   '模组规则'],
+  ['truth',   '模组真相'],
+  ['endings', '结局线路'],
+];
+
 export const SIDES   = [['N','北',0,-1],['E','东',1,0],['S','南',0,1],['W','西',-1,0]];
 export const OPP     = { N:'S', S:'N', E:'W', W:'E' };
 export const DOOR_T  = { door:'双向门', open:'敞开通道', lock:'锁住的门', out:'单向门·只能出', in:'单向门·只能进' };
@@ -50,7 +58,10 @@ export const blankBg = (i=0) => ({
 });
 
 export const newEvent = () => ({ id:uid(), text:'', type:'normal', done:false, detail:'' });
-export const newDay   = (idx=0) => ({ id:uid(), title:`Day ${idx+1}`, ended:false, events:[] });
+
+// section: '' = 仅日程时间线；'intro'|'rules'|'truth'|'endings' = 同时归属「模组事项」对应板块
+export const newDay   = (idx=0, section='') =>
+  ({ id:uid(), title:`Day ${idx+1}`, ended:false, events:[], section });
 
 export const defaultCfg = () => ({
   points: 40,
@@ -154,7 +165,17 @@ function migrateItems(d) {
   d.pool.forEach(fixItem);
 }
 
-/** 迁移 days：补全 id / type / done / detail 字段 */
+/** 旧存档首次迁移：按标题关键字猜测所属板块（之后可手动修改） */
+function guessSection(title) {
+  const t = title || '';
+  if (/真相/.test(t))      return 'truth';
+  if (/规则|须知/.test(t)) return 'rules';
+  if (/简介/.test(t))      return 'intro';
+  if (/结局/.test(t))      return 'endings';
+  return '';
+}
+
+/** 迁移 days：补全 id / type / done / detail / section 字段 */
 function migrateDays(d) {
   if (!Array.isArray(d.days) || !d.days.length) { d.days = [newDay(0)]; return; }
   d.days.forEach((x, idx) => {
@@ -162,6 +183,9 @@ function migrateDays(d) {
     if (typeof x.title !== 'string' || !x.title.trim()) x.title = `Day ${idx+1}`;
     if (typeof x.ended !== 'boolean')            x.ended = false;
     if (!Array.isArray(x.events))                x.events = [];
+    // 板块归属：旧存档无此字段时按标题猜测；非法值清空
+    if (typeof x.section !== 'string')           x.section = guessSection(x.title);
+    if (x.section && !MOD_SECTIONS.some(s => s[0] === x.section)) x.section = '';
     x.events.forEach(ev => {
       if (!ev.id)                    ev.id     = uid();
       if (!ev.type)                  ev.type   = 'normal';

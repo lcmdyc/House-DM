@@ -10,7 +10,7 @@ const STEPS = [
   {
     target: null,
     title: '👋 欢迎使用 DM 工具！',
-    desc: '这是一个为 TRPG 桌游主持人（KP/DM）设计的带团辅助工具。\n\n接下来用约 1 分钟带你了解核心功能，随时可以点「跳过」退出。',
+    desc: '这是一个为 TRPG 桌游主持人（KP/DM）设计的带团辅助工具。请注意，这个网页**不要**共享给你的PL。\n\n接下来用约 1 分钟带你了解核心功能，随时可以点「跳过」退出。',
     position: 'center',
   },
 
@@ -29,7 +29,7 @@ const STEPS = [
   {
     target: '#dayBtn',
     title: '📅 日程推进与事件表',
-    desc: '点击这里打开日程面板。\n\n• 可按天（Day N）组织事件，勾选已完成事件\n• 支持拖拽排序，可顺延未完成事件到下一天\n• 「Day 结束 ▶」按钮一键推进到下一天\n\n建议开团前把剧情梳理成事件表，带团时按天推进。',
+    desc: '点击这里打开日程面板。\n\n• 可按天（Day N）组织事件，勾选已完成事件\n• 支持拖拽排序，可顺延未完成事件到下一天\n• 「Day 结束 ▶」按钮一键推进到下一天\n• 每个 Day 可归属到「模组事项」的某个板块，两边数据实时同步\n\n建议开团前把剧情梳理成事件表，带团时按天推进。',
     position: 'bottom',
     before: () => {
       if (typeof window.switchTab === 'function') window.switchTab('workbench');
@@ -73,7 +73,7 @@ const STEPS = [
   {
     target: '#npcStrip',
     title: '👾 NPC 属性快捷栏',
-    desc: '玩家栏右侧是 NPC 快捷栏。\n\n• 在资料库 NPC 详情中勾选「侧栏显示」后，NPC 才会出现在这里\n• 同样支持滚轮快速调整 HP 等数值\n• 下拉框可快速移动 NPC 到指定房间\n• 点击 ⚙ 管理显示的 NPC 列表',
+    desc: '玩家栏右侧是 NPC 快捷栏。\n\n• 在对象库 NPC 详情中勾选「侧栏显示」后，NPC 才会出现在这里\n• 同样支持滚轮快速调整 HP 等数值\n• 下拉框可快速移动 NPC 到指定房间\n• 点击 ⚙ 管理显示的 NPC 列表',
     position: 'right',
     before: () => {
       if (typeof window.switchTab === 'function') window.switchTab('workbench');
@@ -121,18 +121,29 @@ const STEPS = [
     },
   },
 
-  // ── Step 10：资料库入口 ──
+  // ── Step 10：模组事项 ──
   {
-    target: '#tabLibrary',
-    title: '📖 资料库',
-    desc: '点击这里进入资料库。\n\n资料库包含三大板块：\n• <b>📜 玩家背景/车卡</b>：管理每位玩家的角色信息与数值\n• <b>👾 NPC/怪物档案</b>：管理所有 NPC 和怪物\n• <b>🕸 关系图谱</b>：可视化角色关系网络',
+    target: '#tabModule',
+    title: '📑 模组事项',
+    desc: '这里集中管理模组本身的内容，分为四个板块：\n\n• <b>模组简介</b> / <b>模组规则</b> / <b>模组真相</b> / <b>结局线路</b>\n• 每个板块由若干「条目组」组成，条目组里是事件\n• <b>与工作台「日程推进与事件表」共用同一份数据</b>，任意一边修改，另一边立即同步\n• 在日程弹窗里也可以把某个 Day 归属到这些板块',
     position: 'bottom',
     before: () => {
       if (typeof window.switchTab === 'function') window.switchTab('workbench');
     },
   },
 
-  // ── Step 11：玩家背景/车卡 ──
+  // ── Step 11：对象库入口 ──
+  {
+    target: '#tabLibrary',
+    title: '🗃️ 对象库',
+    desc: '点击这里进入对象库。\n\n对象库包含三大板块：\n• <b>📜 玩家背景/车卡</b>：管理每位玩家的角色信息与数值\n• <b>👾 NPC/怪物档案</b>：管理所有 NPC 和怪物\n• <b>🕸 关系图谱</b>：可视化角色关系网络',
+    position: 'bottom',
+    before: () => {
+      if (typeof window.switchTab === 'function') window.switchTab('workbench');
+    },
+  },
+
+  // ── Step 12：玩家背景/车卡 ──
   {
     target: '#libTabBg',
     title: '📜 玩家背景 / 车卡',
@@ -144,7 +155,7 @@ const STEPS = [
     },
   },
 
-  // ── Step 12：NPC/怪物 ──
+  // ── Step 13：NPC/怪物 ──
   {
     target: '#libTabNpc',
     title: '👾 NPC / 怪物档案',
@@ -156,7 +167,7 @@ const STEPS = [
     },
   },
 
-  // ── Step 13：关系图谱 ──
+  // ── Step 14：关系图谱 ──
   {
     target: '#libTabRelation',
     title: '🕸 关系图谱',
@@ -168,7 +179,7 @@ const STEPS = [
     },
   },
 
-  // ── Step 14：完成 ──
+  // ── Step 15：完成 ──
   {
     target: null,
     title: '🎉 引导完成！',

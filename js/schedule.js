@@ -1,6 +1,8 @@
 // js/schedule.js — 日程系统 (ES6 Module)
-import { D, uid, esc, newDay, dayLabel } from './data.js';
+import { D, uid, esc, newDay, dayLabel, MOD_SECTIONS } from './data.js';
 import { uiState, save, toast, addLog, copyText } from './core.js';
+
+const secLabel = k => MOD_SECTIONS.find(s => s[0] === k)?.[1] || '';
 
 window.addEventListener('trpg-ui-update', () => {
   updateDayBar();
@@ -57,6 +59,7 @@ export function renderDays() {
               onclick="event.stopPropagation()">⠿</span>`
           : ''}
         <b style="font-size:13.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(dayLabel(i))}</b>
+        ${d.section ? `<span class="badge2" style="font-size:10px;padding:1px 6px">${esc(secLabel(d.section))}</span>` : ''}
         <span style="font-size:12px;color:var(--mute)">${i===D.curDay?'🚩':d.ended?'✔':''}${n?` ${dn}/${n}`:''}</span>
       </div>
     </div>`;
@@ -73,6 +76,14 @@ export function renderDays() {
     ? d.events.map(e => uiState.edit ? evEditHtml(e) : evCompactHtml(e)).join('')
     : '<p class="hint" style="text-align:center;margin-top:40px;color:var(--mute)">这一天还没有事件</p>';
 
+  const secCtrl = uiState.edit
+    ? `<select onchange="setDaySection(${uiState.dayView},this.value)" title="归属「模组事项」板块">
+         <option value="">📅 仅日程时间线</option>
+         ${MOD_SECTIONS.map(([k, l]) =>
+           `<option value="${k}" ${d.section === k ? 'selected' : ''}>📑 ${l}</option>`).join('')}
+       </select>`
+    : (d.section ? `<span class="badge2">📑 ${esc(secLabel(d.section))}</span>` : '');
+
   mainEl.innerHTML = `
     <div class="dayhead">
       ${uiState.edit
@@ -88,6 +99,7 @@ export function renderDays() {
           ? '<span class="badge2" style="background:var(--mute);color:#fff;padding:2px 8px;border-radius:12px;font-size:12px">已结束</span>'
           : '<span class="badge2" style="background:var(--card);color:var(--text);padding:2px 8px;border-radius:12px;font-size:12px">未开始</span>'
       }
+      ${secCtrl}
       <div style="flex:1"></div>
       ${isCur
         ? `<button class="primary" onclick="endDay()">${esc(dayLabel(uiState.dayView))} 结束 ▶</button>`
@@ -171,6 +183,15 @@ export function setDayTitle(i, val) {
   if (b) b.textContent = dayLabel(i);
 }
 
+/** 设置某个 Day 归属的「模组事项」板块（'' = 仅日程时间线） */
+export function setDaySection(i, v) {
+  const d = D.days[i];
+  if (!d) return;
+  d.section = v;
+  save();
+  renderDays();
+}
+
 export function addDay()  { D.days.push(newDay(D.days.length)); uiState.dayView = D.days.length - 1; save(); renderDays(); }
 
 export function delDay() {
@@ -204,15 +225,18 @@ export function endDay() {
 // ════════════════════════════════════════════════════════════
 // 事件操作
 // ════════════════════════════════════════════════════════════
-const evGet = id => D.days[uiState.dayView].events.find(e => e.id === id);
+// 先在当前查看的 Day 里找；找不到（例如数据被「模组事项」页改动）再全局找
+const evGet = id =>
+  D.days[uiState.dayView]?.events.find(e => e.id === id) ||
+  D.days.flatMap(d => d.events).find(e => e.id === id);
 
 // ✅ 模块级 timer，不挂在函数属性上
 let evUpdTimer = null;
 
 export function evAdd()       { D.days[uiState.dayView].events.push({ id: uid(), time: '', title: '', detail: '', done: false }); save(); renderDays(); }
 export function evDel(id)     { D.days[uiState.dayView].events = D.days[uiState.dayView].events.filter(e => e.id !== id); save(); renderDays(); }
-export function evUpd(id,k,v) { evGet(id)[k] = v; clearTimeout(evUpdTimer); evUpdTimer = setTimeout(() => save(), 800); }
-export function evDone(id, v) { evGet(id).done = v; save(); renderDays(); }
+export function evUpd(id,k,v) { const e = evGet(id); if (!e) return; e[k] = v; clearTimeout(evUpdTimer); evUpdTimer = setTimeout(() => save(), 800); }
+export function evDone(id, v) { const e = evGet(id); if (!e) return; e.done = v; save(); renderDays(); }
 
 // ════════════════════════════════════════════════════════════
 // 拖拽处理
@@ -242,7 +266,7 @@ export function handleScheduleDrop(e, type, targetId, isTop) {
 
 Object.assign(window, {
   openDays, renderDays, updateDayBar,
-  setDayTitle, addDay, delDay, setCur, endDay,
+  setDayTitle, setDaySection, addDay, delDay, setCur, endDay,
   evAdd, evDel, evUpd, evDone, copyEventDetail,
   handleScheduleDrop
 });

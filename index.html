@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/library.css">
   <link rel="stylesheet" href="css/dialogs.css">
   <link rel="stylesheet" href="css/misc.css">
+  <link rel="stylesheet" href="css/module.css">
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 </head>
 <body class="edit">
@@ -36,7 +37,8 @@
 
   <nav id="tabBar">
     <button id="tabWorkbench" class="tab-btn on" onclick="switchTab('workbench')">🎲 工作台</button>
-    <button id="tabLibrary"   class="tab-btn"    onclick="switchTab('library')">📖 资料库</button>
+    <button id="tabModule"    class="tab-btn"    onclick="switchTab('module')">📑 模组事项</button>
+    <button id="tabLibrary"   class="tab-btn"    onclick="switchTab('library')">🗃️ 对象库</button>
   </nav>
 
   <!-- 工作台页 -->
@@ -70,7 +72,13 @@
     </main>
   </div>
 
-  <!-- 资料库页 -->
+  <!-- 模组事项页 -->
+  <div id="pageModule" class="tab-page" style="display:none">
+    <div id="modTabs"></div>
+    <div id="modBody"></div>
+  </div>
+
+  <!-- 对象库页 -->
   <div id="pageLibrary" class="tab-page" style="display:none">
     <div id="libToolbar">
       <button id="libTabBg"       class="lib-tab on" onclick="switchLibTab('bg')">📜 玩家背景／车卡</button>

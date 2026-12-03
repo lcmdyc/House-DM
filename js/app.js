@@ -1,25 +1,26 @@
 // js/app.js — 模块入口与全局绑定
 
-import * as data     from './data.js';
-import * as core     from './core.js';
-import * as theme    from './theme.js';
-import * as p2p      from './p2p.js';
-import * as map      from './map.js';
-import * as side     from './side.js';
-import * as npc      from './npc.js';
-import * as players  from './players.js';
-import * as schedule from './schedule.js';
-import * as pool     from './pool.js';
-import * as relation from './relation.js';
-import * as handbook from './handbook.js';
-import * as wheel    from './wheel.js';
-import * as tour     from './tour.js';
-import * as marker   from './marker.js';
+import * as data        from './data.js';
+import * as core        from './core.js';
+import * as theme       from './theme.js';
+import * as p2p         from './p2p.js';
+import * as map         from './map.js';
+import * as side        from './side.js';
+import * as npc         from './npc.js';
+import * as players     from './players.js';
+import * as schedule    from './schedule.js';
+import * as pool        from './pool.js';
+import * as relation    from './relation.js';
+import * as handbook    from './handbook.js';
+import * as wheel       from './wheel.js';
+import * as tour        from './tour.js';
+import * as marker      from './marker.js';
+import * as moduleItems from './moduleItems.js';
 
 const allModules = {
   data, core, theme, p2p, map, side, npc,
   players, schedule, pool, relation, handbook,
-  wheel, tour, marker
+  wheel, tour, marker, moduleItems
 };
 
 // 1. 批量挂载所有模块导出到 window
@@ -45,7 +46,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // 3. 初始渲染
   ['loadData','init','renderMap','renderSide','renderStrip',
-   'renderNpcStrip','renderDays','renderPool'].forEach(fn => {
+   'renderNpcStrip','renderDays','renderPool','renderModule'].forEach(fn => {
     if (typeof window[fn] === 'function') window[fn]();
   });
 

@@ -1716,7 +1716,8 @@
           "done": false,
           "type": "normal"
         }
-      ]
+      ],
+      "section": ""
     },
     {
       "id": "yrmxh61",
@@ -1755,7 +1756,8 @@
           "done": false,
           "type": "normal"
         }
-      ]
+      ],
+      "section": ""
     },
     {
       "id": "gwsaavp",
@@ -1778,7 +1780,8 @@
           "type": "normal"
         }
       ],
-      "title": "模组真相与往事"
+      "title": "模组真相与往事",
+      "section": "truth"
     },
     {
       "id": "b40h4kf",
@@ -1809,61 +1812,129 @@
           "done": false,
           "type": "normal"
         }
-      ]
+      ],
+      "section": "rules"
     },
     {
       "id": "xj71if7",
       "title": "Day 0",
       "ended": false,
-      "events": []
+      "events": [],
+      "section": ""
     },
     {
       "id": "5ynyeob",
       "title": "Day 1",
       "ended": false,
-      "events": []
+      "events": [],
+      "section": ""
     },
     {
       "id": "tm11u78",
       "title": "Day 2",
       "ended": false,
-      "events": []
+      "events": [],
+      "section": ""
     },
     {
       "id": "ucpvwre",
       "title": "Day 3",
       "ended": false,
-      "events": []
+      "events": [],
+      "section": ""
     },
     {
       "id": "zdik4g7",
       "title": "Day 4",
       "ended": false,
-      "events": []
+      "events": [],
+      "section": ""
     },
     {
       "id": "vqqfb3x",
       "title": "Day 5",
       "ended": false,
-      "events": []
+      "events": [],
+      "section": ""
     },
     {
       "id": "b7h9p4y",
       "title": "Day 6",
       "ended": false,
-      "events": []
+      "events": [],
+      "section": ""
     },
     {
       "id": "bfpmxsp",
       "title": "Day 7",
       "ended": false,
-      "events": []
+      "events": [],
+      "section": ""
     },
     {
       "id": "ik86q0q",
       "title": "Day 8",
       "ended": false,
-      "events": []
+      "events": [],
+      "section": ""
+    },
+    {
+      "id": "j620w0q",
+      "title": "个人目标及结局总览",
+      "ended": false,
+      "events": [
+        {
+          "id": "5woyne3",
+          "time": "",
+          "title": "",
+          "detail": "",
+          "done": false
+        }
+      ],
+      "section": "endings"
+    },
+    {
+      "id": "g5wce8f",
+      "title": "大宅结局",
+      "ended": false,
+      "events": [
+        {
+          "id": "jba8gfv",
+          "time": "",
+          "title": "报应结局",
+          "detail": "维持约克的名字，将PC约克杀死或固定在房间中，献给邪神",
+          "done": false
+        },
+        {
+          "id": "1svfufs",
+          "time": "",
+          "title": "易主结局",
+          "detail": "另一个富有野心的PC以白蜡（需持有圣杯）将约克的名字划去，用血写下自己的名字。他将获得大宅的主导权，也将承受与约克一样的命运。",
+          "done": false
+        },
+        {
+          "id": "u4tqrju",
+          "time": "",
+          "title": "末日结局",
+          "detail": "划去名字但不写，神获得了自由",
+          "done": false
+        },
+        {
+          "id": "vn8g8g1",
+          "time": "",
+          "title": "真结局",
+          "detail": "——削弱五角星阵后晚上来到墓园或进入真实地图，若疯子还活着，安奈林会告诉PC以白蜡代替血抹走窥伺者契约上的名字后写他的名字。假如好感度高，安奈林将为PC们带路自行写上自己名字，留下对恋人的眷恋消失于世。随着他的死亡，邪神失去了锚点回到衪原本的维度中，地球从此得救了。\n*PC也可以自我献祭取代安奈林结局，成为本作的英雄。\n\n*隐藏彩蛋\n将安奈林的灵魂用回魂阵封入红宝石供养-你可以带走他啦！",
+          "done": false
+        },
+        {
+          "id": "mu4m66d",
+          "time": "",
+          "title": "离开大宅",
+          "detail": "敏捷检定成功后，用【开启阵】解开真实地图的大门离开。",
+          "done": false
+        }
+      ],
+      "section": "endings"
     }
   ],
   "curDay": 0,
@@ -1925,6 +1996,26 @@
       "n_r7bowcb": {
         "x": 314.68557599305905,
         "y": 281.30185889646765
+      },
+      "n_p61npi4": {
+        "x": 652.0099137122969,
+        "y": 419.25933186993825
+      },
+      "n_wizsfbu": {
+        "x": 833.8155663735434,
+        "y": 608.4406540647514
+      },
+      "n_cspnllx": {
+        "x": 818.5230839728348,
+        "y": 447.54897431948433
+      },
+      "n_a75057q": {
+        "x": 856.8904411037083,
+        "y": 230.14280530324888
+      },
+      "n_r9arszp": {
+        "x": 694.6425947155227,
+        "y": 352.3962016301349
       }
     },
     "relHidden": {
