@@ -1,7 +1,7 @@
-/* module.css — 模组事项页（思维导图 + 阅读面板） */
+/* module.css — 模组事项页（思维导图 + 阅读面板 + 编辑视图 + 条件/结果条目） */
 #pageModule { flex-direction: column; flex: 1; min-height: 0; position: relative; }
 
-/* ── 顶部板块页签 ── */
+/* ══════════ 顶部板块页签 ══════════ */
 #modTabs {
   display: flex; align-items: center; gap: 8px; padding: 12px 16px; flex: none;
   background: var(--panel); border-bottom: 1px solid var(--line);
@@ -23,27 +23,27 @@
 #modBody { flex: 1; min-height: 0; overflow: auto; padding: 16px 24px 40px; transition: padding-right .2s; }
 #pageModule.reader-open #modBody { padding-right: 560px; }
 
-/* ── 导图工具条 ── */
+/* ══════════ 导图工具条 ══════════ */
 .mm-bar {
   display: flex; align-items: center; gap: 8px; margin-bottom: 20px;
   position: sticky; left: 0; top: 0; width: calc(100vw - 80px); max-width: 100%;
 }
 
-/* ── 导图主体 ── */
+/* ══════════ 导图主体 ══════════ */
 .mm { width: max-content; min-width: 100%; padding: 8px 0; }
 .mm-row { display: flex; align-items: center; }
 .mm-children { position: relative; margin-left: 22px; }
-.mm-children::before {            /* 父节点 → 竖线 的横线 */
+.mm-children::before {
   content: ''; position: absolute; left: -22px; top: 50%; width: 22px;
   border-top: 2px solid var(--line);
 }
 .mm-children > ul { list-style: none; margin: 0 0 0 22px; padding: 0; }
 .mm-children > ul > li { position: relative; padding: 6px 0 6px 22px; }
-.mm-children > ul > li::before {  /* 横向分支线 */
+.mm-children > ul > li::before {
   content: ''; position: absolute; left: 0; top: 50%; width: 22px;
   border-top: 2px solid var(--line);
 }
-.mm-children > ul > li::after {   /* 竖线 */
+.mm-children > ul > li::after {
   content: ''; position: absolute; left: 0; top: 0; bottom: 0;
   border-left: 2px solid var(--line);
 }
@@ -80,7 +80,7 @@
 }
 .mm-group:hover .mm-edit { opacity: 1; }
 
-/* 事件节点：固定宽度，标题 + 2 行摘要 */
+/* 事件节点 */
 .mm-event {
   width: 260px; padding: 9px 12px; cursor: pointer; transition: .15s;
   background: var(--panel);
@@ -103,7 +103,47 @@
 }
 .mm-empty { padding: 12px 16px; color: var(--mute); font-size: 13px; border-style: dashed; }
 
-/* ── 阅读面板 ── */
+.mm-ev-caret {
+  flex: none; font-size: 11px; color: var(--accent); cursor: pointer;
+  padding: 0 4px; border-radius: 6px; border: 1px solid var(--line);
+}
+.mm-ev-caret:hover { border-color: var(--accent); }
+.mm-excl-tag {
+  flex: none; font-size: 10px; padding: 1px 6px; border-radius: 8px;
+  border: 1px dashed var(--accent); color: var(--accent); font-weight: normal;
+}
+.mm-lost-tag {
+  flex: none; font-size: 10px; padding: 1px 6px; border-radius: 8px;
+  background: var(--danger); color: #fff; font-weight: normal;
+}
+.mm-ent-tag {
+  flex: none; font-size: 10px; padding: 1px 6px; border-radius: 8px;
+  border: 1px solid var(--line); color: var(--mute); font-weight: normal;
+}
+
+/* 已失去 */
+.mm-event.lost { opacity: .5; border-style: dashed; background: transparent; }
+.mm-event.lost .mm-dot { background: var(--danger); }
+.mm-event.lost .mm-ev-title { color: var(--mute); text-decoration: line-through; }
+
+/* ══════════ 拖拽排序 / 归属分配 ══════════ */
+.mm-group[draggable="true"],
+.mm-event[draggable="true"] { cursor: grab; }
+.mm-group[draggable="true"]:active,
+.mm-event[draggable="true"]:active { cursor: grabbing; }
+.mm-node.dragging, .mm-dragging { opacity: .4; outline: 2px dashed var(--accent); }
+.mm-node.drop-before { box-shadow: 0 -4px 0 0 var(--accent); }
+.mm-node.drop-after  { box-shadow: 0 4px 0 0 var(--accent); }
+.mm-node.drop-into {
+  outline: 2px dashed var(--accent); outline-offset: 2px;
+  background: rgba(var(--accent-rgb), .15);
+}
+.mod-tab.drop-tab {
+  color: var(--accent); border: 1px dashed var(--accent);
+  background: rgba(var(--accent-rgb), .15);
+}
+
+/* ══════════ 阅读面板 ══════════ */
 #modReader {
   position: absolute; top: 0; right: 0; bottom: 0; width: 540px; max-width: 92%;
   display: flex; flex-direction: column; z-index: 20;
@@ -125,10 +165,11 @@
 .rd-titlebar h2 { margin: 0; font-size: 21px; line-height: 1.4; color: var(--text); }
 .rd-titlebar h2.done { color: var(--mute); text-decoration: line-through; }
 .rd-time {
-  display: inline-block; margin-top: 8px; font-size: 12px; padding: 2px 10px; border-radius: 10px;
+  display: inline-block; margin-top: 8px; margin-right: 6px; font-size: 12px; padding: 2px 10px; border-radius: 10px;
   border: 1px solid var(--accent); color: var(--accent);
 }
 
+/* 只读正文 */
 .rd-body {
   flex: 1; min-height: 0; overflow-y: auto; padding: 4px 28px 28px;
   font-size: 15px; line-height: 1.95; color: var(--text);
@@ -142,10 +183,90 @@
 }
 .rd-foot button { font-size: 12.5px; padding: 5px 10px; }
 .rd-foot button:disabled { opacity: .4; cursor: not-allowed; }
+.rd-foot button.on { border-color: var(--accent); color: var(--accent); }
 .rd-pos { font-size: 12px; color: var(--mute); }
 
-/* ── 编辑视图 ── */
+/* ── 阅读面板：编辑态（纵向换行排列） ── */
+.rd-titlebar-edit { display: flex; flex-direction: column; gap: 8px; padding: 14px 20px 10px; }
+.rd-in-title {
+  width: 100%; font-size: 18px; font-weight: 700; padding: 8px 10px;
+  background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 6px;
+}
+.rd-edit-row { display: flex; align-items: center; gap: 8px; }
+.rd-in-time { flex: 1; font-size: 13px; padding: 6px 10px; }
+.rd-in-title:focus, .rd-textarea:focus { border-color: var(--accent); outline: none; }
+
+#modReader .rd-body.rd-body-edit {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 8px;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  padding: 4px 20px 20px;
+  font-size: 14px; line-height: 1.6;
+}
+#modReader .rd-body-edit > * { width: 100%; max-width: 100%; flex: none; }
+#modReader .rd-textarea {
+  display: block;
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.8;
+  font-size: 14px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+/* ══════════ 条目：条件 / 结果（编辑） ══════════ */
+.ent-list {
+  display: flex !important; flex-direction: column !important;
+  gap: 10px; margin-top: 4px; width: 100%;
+}
+.ent-card {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important;
+  gap: 6px; width: 100%; padding: 10px 12px; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+}
+.ent-head { display: flex; align-items: center; justify-content: space-between; }
+.ent-no   { font-size: 12px; color: var(--mute); font-weight: 700; }
+.ent-lab  { display: block; font-size: 12px; font-weight: 700; color: var(--mute); margin: 4px 0 0; }
+.ent-lab.cond   { color: var(--accent); }
+.ent-lab.result { color: var(--open); }
+.ent-ta {
+  display: block; width: 100% !important; min-height: 64px; resize: vertical;
+  line-height: 1.7; padding: 8px 10px; box-sizing: border-box;
+}
+
+/* ══════════ 条目：条件 → 结果（只读，点击复制结果） ══════════ */
+.rd-entries { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.rd-entry {
+  display: flex; gap: 10px; padding: 10px 12px; cursor: pointer; transition: .15s;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+}
+.rd-entry:hover { border-color: var(--accent); transform: translateX(2px); }
+.rd-entry-no {
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent); color: #fff; font-size: 12px;
+  display: flex; align-items: center; justify-content: center; margin-top: 2px;
+}
+.rd-entry-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; line-height: 1.8; font-size: 14px; }
+.rd-ent-row { display: flex; gap: 8px; align-items: flex-start; }
+.rd-ent-row > div { min-width: 0; word-break: break-word; }
+.rd-ent-tag {
+  flex: none; font-size: 11px; font-weight: 700; padding: 1px 8px;
+  border-radius: 8px; margin-top: 3px; color: #fff;
+}
+.rd-ent-tag.cond   { background: var(--accent); }
+.rd-ent-tag.result { background: var(--open); }
+
+/* ══════════ 编辑视图 ══════════ */
 .mod-list { display: flex; flex-direction: column; gap: 16px; }
+.mod-list-bar { display: flex; align-items: center; gap: 8px; }
 .mod-group {
   background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent);
   border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;
@@ -155,77 +276,11 @@
 .mod-events { display: flex; flex-direction: column; gap: 10px; }
 .mod-events textarea { resize: vertical; }
 
-/* 窄屏：面板全宽覆盖，不再给导图留空 */
-@media (max-width: 900px) {
-  #pageModule.reader-open #modBody { padding-right: 24px; }
-  #modReader { width: 100%; max-width: 100%; }
-}
-
-/* ★ ── 拖拽排序 / 分配归属（仅编辑模式的导图） ── */
-.mm-node[draggable="true"] { cursor: grab; }
-.mm-node[draggable="true"]:active { cursor: grabbing; }
-.mm-node.dragging          { opacity: .4; }
-.mm-node.drop-before       { box-shadow: 0 -3px 0 0 var(--accent); }
-.mm-node.drop-after        { box-shadow: 0 3px 0 0 var(--accent); }
-.mm-node.drop-into         { outline: 2px dashed var(--accent); outline-offset: 2px; }
-.mod-tab.drop-tab          { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--card); color: var(--accent); }
-
-/* ── 拖拽排序 / 归属分配（配合 js/moduleDrag.js）── */
-.mm-group[draggable="true"],
-.mm-event[draggable="true"] { cursor: grab; }
-.mm-group[draggable="true"]:active,
-.mm-event[draggable="true"]:active { cursor: grabbing; }
-
-/* 正在被拖动的节点 */
-.mm-dragging { opacity: .4; outline: 2px dashed var(--accent); }
-
-/* 插入位置：节点上方 / 下方一条高亮线 */
-.mm-node.drop-before { box-shadow: 0 -4px 0 0 var(--accent); }
-.mm-node.drop-after  { box-shadow: 0 4px 0 0 var(--accent); }
-
-/* 事件拖到条目组上：追加到该组末尾 */
-.mm-group.drop-into {
-  outline: 2px dashed var(--accent);
-  background: rgba(var(--accent-rgb), .15);
-}
-
-/* 条目组拖到上方板块页签：移动到该板块 */
-.mod-tab.drop-tab {
-  color: var(--accent);
-  border-color: var(--accent);
-  border-style: dashed;
-  background: rgba(var(--accent-rgb), .15);
-}
-/* ── 多级事件 / 互斥分支 ── */
-.mm-node.drop-into {
-  outline: 2px dashed var(--accent);
-  background: rgba(var(--accent-rgb), .15);
-}
-.mm-ev-caret {
-  flex: none; font-size: 11px; color: var(--accent); cursor: pointer;
-  padding: 0 4px; border-radius: 6px; border: 1px solid var(--line);
-}
-.mm-ev-caret:hover { border-color: var(--accent); }
-
-.mm-excl-tag {
-  flex: none; font-size: 10px; padding: 1px 6px; border-radius: 8px;
-  border: 1px dashed var(--accent); color: var(--accent); font-weight: normal;
-}
-.mm-lost-tag {
-  flex: none; font-size: 10px; padding: 1px 6px; border-radius: 8px;
-  background: var(--danger); color: #fff; font-weight: normal;
-}
-
-/* 已失去：整体变灰、虚线、划掉标题 */
-.mm-event.lost { opacity: .5; border-style: dashed; background: transparent; }
-.mm-event.lost .mm-dot { background: var(--danger); }
-.mm-event.lost .mm-ev-title { color: var(--mute); text-decoration: line-through; }
-
-/* 编辑视图里的子事件缩进线 */
 .mod-ev-wrap { display: flex; flex-direction: column; gap: 10px; }
 .mod-ev-wrap > .mod-ev-wrap { padding-left: 10px; border-left: 2px solid var(--line); }
 .item.lost { opacity: .55; border-style: dashed; }
-/* ── 编辑视图：折叠 ── */
+
+/* 折叠 */
 .efold-btn {
   flex: none; width: 26px; height: 26px; padding: 0; font-size: 13px;
   background: transparent; border: 1px solid var(--line); box-shadow: none; color: var(--accent);
@@ -237,20 +292,9 @@
 }
 .mod-group > .ev-sum { margin-left: 0; }
 .item.folded { cursor: default; }
-.mod-list-bar { display: flex; align-items: center; gap: 8px; }
 
-/* ── 阅读面板：编辑态 ── */
-.rd-titlebar-edit { display: flex; flex-direction: column; gap: 8px; padding: 14px 20px 10px; }
-.rd-in-title {
-  width: 100%; font-size: 18px; font-weight: 700; padding: 8px 10px;
-  background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 6px;
+/* ══════════ 窄屏 ══════════ */
+@media (max-width: 900px) {
+  #pageModule.reader-open #modBody { padding-right: 24px; }
+  #modReader { width: 100%; max-width: 100%; }
 }
-.rd-edit-row { display: flex; align-items: center; gap: 8px; }
-.rd-in-time { flex: 1; font-size: 13px; padding: 6px 10px; }
-.rd-body-edit { display: flex; padding: 4px 20px 16px; overflow: hidden; }
-.rd-textarea {
-  flex: 1; width: 100%; resize: none; line-height: 1.9; font-size: 14.5px; padding: 12px;
-  background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 6px;
-}
-.rd-textarea:focus, .rd-in-title:focus { border-color: var(--accent); outline: none; }
-.rd-foot button.on { border-color: var(--accent); color: var(--accent); }

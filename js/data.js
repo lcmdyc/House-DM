@@ -43,10 +43,14 @@ export const doorSym = (t, s)   => t==='door'?'门':t==='open'?'通':t==='lock'?
 // ════════════════════════════════════════════════════════════
 // 3. 数据工厂
 // ════════════════════════════════════════════════════════════
+/** 触发行为的一个条目：条件 + 结果 */
+export const newOutcome = (cond = '', result = '') => ({ id: uid(), cond, result });
+
 export const newEntity = () => ({
   id: uid(), name:'新实体/遭遇', category:'npc', disposition:'中立',
   desc:'', attrs:[{name:'HP',val:'10'},{name:'AC/护甲',val:'10'}],
-  actions:[{trigger:'遭遇/搭话时',effect:'提供线索或发起攻击'}], dmNote:''
+  actions:[{ trigger:'遭遇/搭话时', outcomes:[ newOutcome('', '提供线索或发起攻击') ] }],
+  dmNote:''
 });
 
 export const blankCard = () => ({ info: { name: '' }, vals: {} });
@@ -59,7 +63,7 @@ export const blankBg = (i=0) => ({
 
 export const newEvent = () => ({
   id:uid(), text:'', type:'normal', done:false, detail:'',
-  children:[], exclusive:false
+  children:[], exclusive:false, entries:[]
 });
 
 // section: '' = 仅日程时间线；'intro'|'rules'|'truth'|'endings' = 同时归属「模组事项」对应板块
@@ -96,6 +100,25 @@ function fixItem(i) {
   delete i.obtained;
 }
 
+/** 补全单个条目（条件/结果） */
+function fixOutcome(o) {
+  if (!o.id) o.id = uid();
+  if (typeof o.cond   !== 'string') o.cond   = '';
+  if (typeof o.result !== 'string') o.result = '';
+}
+
+/** 触发行为：旧的 effect 文本迁移为第一个条目的【结果】 */
+function fixAction(a) {
+  if (typeof a.trigger !== 'string') a.trigger = '';
+  if (!Array.isArray(a.outcomes)) {
+    a.outcomes = (typeof a.effect === 'string' && a.effect.trim())
+      ? [{ id: uid(), cond: '', result: a.effect }]
+      : [];
+  }
+  delete a.effect;
+  a.outcomes.forEach(fixOutcome);
+}
+
 /** 迁移 rooms：补全 doors / entities 字段 */
 function migrateRooms(d) {
   d.rooms.forEach(r => {
@@ -111,6 +134,7 @@ function migrateRooms(d) {
       if (!Array.isArray(en.actions)) en.actions = [];
       if (!en.category)    en.category    = 'npc';
       if (!en.disposition) en.disposition = '中立';
+      en.actions.forEach(fixAction);
     });
   });
 }
@@ -185,16 +209,19 @@ function fixEvent(ev) {
   if (!ev.type)                  ev.type   = 'normal';
   if (ev.done === undefined)     ev.done   = false;
   if (ev.detail === undefined)   ev.detail = '';
-  // 日程页和模组事项页使用 title / time；旧事件只有 text 时补齐，避免导图里显示「未命名事件」
+  // 日程页和模组事项页使用 title / time；旧事件只有 text 时补齐
   if (typeof ev.title !== 'string') ev.title = typeof ev.text === 'string' ? ev.text : '';
   if (typeof ev.time  !== 'string') ev.time  = '';
   // 多级事件 + 互斥分支
   if (!Array.isArray(ev.children))       ev.children  = [];
   if (typeof ev.exclusive !== 'boolean') ev.exclusive = false;
+  // 条目：每条含【条件】和【结果】
+  if (!Array.isArray(ev.entries)) ev.entries = [];
+  ev.entries.forEach(fixOutcome);
   ev.children.forEach(fixEvent);
 }
 
-/** 迁移 days：补全 id / type / done / detail / section / exclusive / children 字段 */
+/** 迁移 days */
 function migrateDays(d) {
   if (!Array.isArray(d.days) || !d.days.length) { d.days = [newDay(0)]; return; }
   d.days.forEach((x, idx) => {

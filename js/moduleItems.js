@@ -1,4 +1,4 @@
-// js/moduleItems.js — 模组事项页（多级导图 + 互斥分支 + 可编辑阅读面板 + 可折叠编辑视图，与日程共用 D.days）
+// js/moduleItems.js — 模组事项页（多级导图 + 互斥分支 + 条件/结果条目 + 可编辑阅读面板 + 可折叠编辑视图）
 import { D, uid, esc, newDay, MOD_SECTIONS } from './data.js';
 import { uiState, save, toast, parseText, copyText } from './core.js';
 
@@ -7,7 +7,7 @@ const folded  = new Set();                     // 导图中已折叠的条目组
 const efold   = new Set();                     // 编辑视图中已折叠的条目组 / 事件 id
 let reader = null;                             // { did, eid }
 let lostMap = new Map();                       // dayId -> Set(已失去的事件 id)
-let readerDirty = false;                       // 阅读面板里输入过内容，导图还没完整重绘
+let readerDirty = false;
 
 const dayById  = id => D.days.find(d => d.id === id);
 const isActive = () => document.getElementById('tabModule')?.classList.contains('on');
@@ -25,7 +25,6 @@ const excerpt = (t, n = 60) => {
 // ════════════════════════════════════════════════════════════
 // 树工具
 // ════════════════════════════════════════════════════════════
-/** 在某个 Day 内递归查找事件，返回 { ev, parent, list, path(标题), anc(祖先事件id) } */
 export function modFindEv(did, eid) {
   const d = dayById(did); if (!d) return null;
   const rec = (list, parent, path, anc) => {
@@ -66,10 +65,17 @@ function stats(list, lost) {
   return { n, dn };
 }
 
-/** 递归收集某个事件列表下所有带子事件或有内容的事件 id */
 function allEvIds(list, out = []) {
   list.forEach(e => { out.push(e.id); allEvIds(e.children || [], out); });
   return out;
+}
+
+/** 导图节点摘要：优先用描述，没有则取第一个有内容的条目 */
+function nodeExcerpt(e) {
+  if (String(e.detail || '').trim()) return excerpt(e.detail);
+  const en = (e.entries || []).find(x => x.cond || x.result);
+  if (!en) return '';
+  return excerpt((en.cond ? '【条件】' + en.cond + ' ' : '') + (en.result ? '【结果】' + en.result : ''));
 }
 
 export function modUnfold(id) { folded.delete(id); }
@@ -179,7 +185,8 @@ function eventNode(did, e, edit) {
   const sel  = reader && reader.eid === e.id;
   const lost = lostMap.get(did)?.has(e.id);
   const kids = e.children || [];
-  const ex   = excerpt(e.detail);
+  const ex   = nodeExcerpt(e);
+  const nEnt = (e.entries || []).length;
   const dragAttr = edit ? `draggable="true" data-drag="event" data-did="${did}" data-eid="${e.id}"` : '';
   return `<div class="mm-node mm-event${e.done ? ' done' : ''}${lost ? ' lost' : ''}${sel ? ' sel' : ''}" ${dragAttr}
       onclick="modOpenReader('${did}','${e.id}')">
@@ -188,6 +195,7 @@ function eventNode(did, e, edit) {
       <span class="mm-ev-title">${esc(e.title) || '（未命名事件）'}</span>
       ${lost ? '<span class="mm-lost-tag">已失去</span>' : ''}
       ${e.exclusive ? '<span class="mm-excl-tag" title="子分支互斥">⑂ 择一</span>' : ''}
+      ${nEnt ? `<span class="mm-ent-tag" title="${nEnt} 个条目">☰${nEnt}</span>` : ''}
       ${e.time ? `<span class="mm-ev-time">${esc(e.time)}</span>` : ''}
       ${kids.length ? `<span class="mm-ev-caret" title="折叠/展开子事件" onclick="event.stopPropagation();modToggleFold('${e.id}')">${folded.has(e.id) ? '▸' : '▾'}${kids.length}</span>` : ''}
     </div>
@@ -196,7 +204,7 @@ function eventNode(did, e, edit) {
 }
 
 // ════════════════════════════════════════════════════════════
-// 阅读面板（编辑模式下可直接编辑）
+// 条目（条件 / 结果）
 // ════════════════════════════════════════════════════════════
 function paragraphs(text) {
   const lines = String(text || '').split(/\r?\n/);
@@ -206,9 +214,46 @@ function paragraphs(text) {
     if (t) out.push(`<p>${parseText(esc(t))}</p>`);
     else if (out.length && out[out.length - 1] !== '<div class="rd-gap"></div>') out.push('<div class="rd-gap"></div>');
   });
-  return out.join('') || '<p class="hint">（这个事件还没有详情）</p>';
+  return out.join('');
 }
 
+/** 只读：条件 → 结果，每条结果可点击复制 */
+function entriesRead(did, e) {
+  const list = (e.entries || []).map((x, i) => ({ x, i })).filter(({ x }) => x.cond || x.result);
+  if (!list.length) return '';
+  const inl = t => parseText(esc(t)).replace(/\n/g, '<br>');
+  return `<div class="rd-entries">` + list.map(({ x, i }, n) => `
+    <div class="rd-entry" onclick="modEntryCopy('${did}','${e.id}','${x.id}')" title="点击复制结果">
+      <div class="rd-entry-no">${n + 1}</div>
+      <div class="rd-entry-main">
+        ${x.cond   ? `<div class="rd-ent-row"><span class="rd-ent-tag cond">条件</span><div>${inl(x.cond)}</div></div>` : ''}
+        ${x.result ? `<div class="rd-ent-row"><span class="rd-ent-tag result">结果</span><div>${inl(x.result)}</div></div>` : ''}
+      </div>
+    </div>`).join('') + `</div>`;
+}
+
+/** 可编辑：条目列表（阅读面板和编辑视图共用） */
+function entriesEdit(did, e) {
+  const cards = (e.entries || []).map((x, i) => `
+    <div class="ent-card">
+      <div class="ent-head">
+        <span class="ent-no">条目 ${i + 1}</span>
+        <button class="danger" title="删除此条目" onclick="modEntryDel('${did}','${e.id}','${x.id}')">✕</button>
+      </div>
+      <label class="ent-lab cond">条件</label>
+      <textarea class="ent-ta" placeholder="什么情况下触发…"
+        oninput="modEntryUpd('${did}','${e.id}','${x.id}','cond',this.value)">${esc(x.cond)}</textarea>
+      <label class="ent-lab result">结果</label>
+      <textarea class="ent-ta" placeholder="会发生什么…"
+        oninput="modEntryUpd('${did}','${e.id}','${x.id}','result',this.value)">${esc(x.result)}</textarea>
+    </div>`).join('');
+  return `<div class="ent-list">${cards}
+    <button onclick="modEntryAdd('${did}','${e.id}')">＋ 添加条目（条件 / 结果）</button></div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// 阅读面板（编辑模式下可直接编辑）
+// ════════════════════════════════════════════════════════════
 function flatEvents() {
   const out = [];
   curGroups().forEach(d => {
@@ -240,7 +285,7 @@ function renderReader() {
     el.id = 'modReader';
     page.appendChild(el);
   }
-  const keep = el.querySelector('.rd-body, .rd-body-edit')?.scrollTop || 0;
+  const keep = el.querySelector('.rd-body')?.scrollTop || 0;
   const crumb = [secName(uiState.modSec), d.title, ...f.path].map(esc).join(' › ');
 
   const titleBar = edit
@@ -261,12 +306,18 @@ function renderReader() {
          ${e.time ? `<span class="rd-time">🕐 ${esc(e.time)}</span>` : ''}
        </div>`;
 
+  const hasDetail = String(e.detail || '').trim();
+  const readInner = (hasDetail ? paragraphs(e.detail) : '') + entriesRead(d.id, e);
+
   const bodyHtml = edit
     ? `<div class="rd-body rd-body-edit">
-         <textarea class="rd-textarea" placeholder="事件详情…（空行分段）"
+         <label class="ent-lab">描述</label>
+         <textarea class="rd-textarea" placeholder="事件描述…（空行分段）"
            oninput="modEvLive('${d.id}','${e.id}','detail',this.value)">${esc(e.detail)}</textarea>
+         <label class="ent-lab">条目</label>
+         ${entriesEdit(d.id, e)}
        </div>`
-    : `<div class="rd-body">${paragraphs(e.detail)}</div>`;
+    : `<div class="rd-body">${readInner || '<p class="hint">（这个事件还没有详情）</p>'}</div>`;
 
   el.innerHTML = `
     <div class="rd-head">
@@ -367,10 +418,11 @@ function evEditHtml(did, e, depth, lost) {
 
   if (fold) {
     const ex = excerpt(e.detail, 80);
+    const nEnt = (e.entries || []).length;
     return `<div class="mod-ev-wrap" style="margin-left:${depth ? 22 : 0}px">
       <div class="item folded${e.done ? ' done' : ''}${isLost ? ' lost' : ''}" style="padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px">
         ${head}
-        <div class="ev-sum">${ex ? esc(ex) : '（无详情）'}${kidsArr.length ? ` · 含 ${kidsArr.length} 个子事件` : ''}</div>
+        <div class="ev-sum">${ex ? esc(ex) : '（无描述）'}${nEnt ? ` · ${nEnt} 个条目` : ''}${kidsArr.length ? ` · 含 ${kidsArr.length} 个子事件` : ''}</div>
       </div>
     </div>`;
   }
@@ -379,8 +431,9 @@ function evEditHtml(did, e, depth, lost) {
   return `<div class="mod-ev-wrap" style="margin-left:${depth ? 22 : 0}px">
     <div class="item${e.done ? ' done' : ''}${isLost ? ' lost' : ''}" style="padding:12px;background:var(--card);border:1px solid var(--line);border-radius:8px">
       ${head}
-      <textarea style="width:100%;min-height:90px;box-sizing:border-box;line-height:1.7" placeholder="事件详情..."
+      <textarea style="width:100%;min-height:90px;box-sizing:border-box;line-height:1.7" placeholder="事件描述..."
         oninput="modEvUpd('${did}','${e.id}','detail',this.value)">${esc(e.detail)}</textarea>
+      ${entriesEdit(did, e)}
       <label class="chkrow" style="padding:6px 0 0">
         <input type="checkbox" ${e.exclusive ? 'checked' : ''} onchange="modExclusive('${did}','${e.id}',this.checked)">
         <span>⑂ 子分支择一（完成其中一个子事件后，其余子分支变为已失去）</span>
@@ -450,8 +503,23 @@ export function modReaderStep(step) {
 
 export function modCopyEvent(did, eid) {
   const ev = evById(did, eid); if (!ev) return;
-  const txt = [ev.title || '（未命名）', ev.time ? `时间：${ev.time}` : '', ev.detail ? `\n${ev.detail}` : ''].filter(Boolean).join('\n');
+  const ents = (ev.entries || []).filter(x => x.cond || x.result)
+    .map((x, i) => `${i + 1}. ${x.cond ? '【条件】' + x.cond : ''}${x.cond && x.result ? '\n   ' : ''}${x.result ? '【结果】' + x.result : ''}`);
+  const txt = [
+    ev.title || '（未命名）',
+    ev.time ? `时间：${ev.time}` : '',
+    ev.detail ? `\n${ev.detail}` : '',
+    ents.length ? '\n' + ents.join('\n') : ''
+  ].filter(Boolean).join('\n');
   copyText(txt).then(ok => toast(ok ? '📋 已复制事件内容' : '复制失败'));
+}
+
+/** 带团模式：点击单个条目，复制其【结果】 */
+export function modEntryCopy(did, eid, nid) {
+  const n = evById(did, eid)?.entries?.find(x => x.id === nid); if (!n) return;
+  const txt = (n.result || n.cond || '').trim();
+  if (!txt) { toast('该条目没有内容'); return; }
+  copyText(txt).then(ok => toast(ok ? '📋 已复制结果' : '复制失败'));
 }
 
 export function modGroupAdd() {
@@ -487,7 +555,7 @@ export function modGroupDel(id) {
 /** 添加事件；parentEid 有值时添加为其子事件 */
 export function modEvAdd(did, parentEid) {
   const d = dayById(did); if (!d) return;
-  const ne = { id: uid(), time: '', title: '', detail: '', done: false, children: [], exclusive: false };
+  const ne = { id: uid(), time: '', title: '', detail: '', done: false, children: [], exclusive: false, entries: [] };
   if (parentEid) {
     const p = evById(did, parentEid); if (!p) return;
     (p.children = p.children || []).push(ne);
@@ -544,6 +612,24 @@ export function modEvLive(did, eid, k, v) {
   }
 }
 
+// ── 条目操作 ──
+export function modEntryAdd(did, eid) {
+  const e = evById(did, eid); if (!e) return;
+  (e.entries = e.entries || []).push({ id: uid(), cond: '', result: '' });
+  save(); renderModule();
+}
+export function modEntryDel(did, eid, nid) {
+  const e = evById(did, eid); if (!e) return;
+  const n = (e.entries || []).find(x => x.id === nid); if (!n) return;
+  if ((n.cond || n.result) && !confirm('删除这个条目？')) return;
+  e.entries = e.entries.filter(x => x.id !== nid);
+  save(); renderModule();
+}
+export function modEntryUpd(did, eid, nid, k, v) {
+  const n = evById(did, eid)?.entries?.find(x => x.id === nid); if (!n) return;
+  n[k] = v; lazySave();
+}
+
 /** eid 为空表示条目组本身 */
 export function modExclusive(did, eid, v) {
   const t = eid ? evById(did, eid) : dayById(did);
@@ -556,7 +642,6 @@ export function modExclusive(did, eid, v) {
 window.addEventListener('trpg-ui-update', () => {
   if (!isActive()) return;
   const a = document.activeElement;
-  // 正在编辑列表或阅读面板时不重绘，避免打断输入
   if (document.getElementById('modBody')?.contains(a)) return;
   if (document.getElementById('modReader')?.contains(a)) return;
   renderModule();
@@ -564,10 +649,9 @@ window.addEventListener('trpg-ui-update', () => {
 window.addEventListener('trpg-data-loaded',      renderModule);
 window.addEventListener('trpg-module-tab-shown', renderModule);
 
-// 阅读面板输入完成、焦点移到空白处时，补一次完整重绘（例如时间标签、完成统计）
 document.addEventListener('focusout', e => {
   if (!readerDirty || !e.target.closest?.('#modReader')) return;
-  if (e.relatedTarget) return;        // 点到了按钮/其它输入框，由它们自己的操作触发重绘
+  if (e.relatedTarget) return;
   setTimeout(() => { if (readerDirty && isActive()) renderModule(); }, 50);
 });
 
@@ -582,7 +666,8 @@ Object.assign(window, {
   renderModule, switchModTab, setModView, modGoEdit,
   modToggleFold, modFoldAll, modUnfold,
   modEfold, modEfoldGroup, modEfoldAll,
-  modOpenReader, modCloseReader, modReaderStep, modCopyEvent,
+  modOpenReader, modCloseReader, modReaderStep, modCopyEvent, modEntryCopy,
   modGroupAdd, modGroupTitle, modGroupMove, modGroupDel,
-  modEvAdd, modEvDel, modEvDone, modEvUpd, modEvLive, modExclusive
+  modEvAdd, modEvDel, modEvDone, modEvUpd, modEvLive, modExclusive,
+  modEntryAdd, modEntryDel, modEntryUpd
 });

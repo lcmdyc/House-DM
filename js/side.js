@@ -1,5 +1,5 @@
 // js/side.js — 房间侧栏 + 实体侧栏 + 物资卡片 + 拖拽重排 (ES6 Module)
-import { D, room, rname, pname, pcolor, esc, newEntity } from './data.js';
+import { D, room, rname, pname, pcolor, esc, newEntity, uid } from './data.js';
 import { uiState, save, toast, copyText, addLog, newItem, findItem, getItem } from './core.js';
 
 // ════════════════════════════════════════════════════════════
@@ -19,12 +19,13 @@ export function copyEntityDesc() {
   if (!uiState.selEntity || !uiState.selEntity.desc.trim()) { toast('该实体还没有外观与台词'); return; }
   copyText(uiState.selEntity.desc).then(ok => toast(ok ? '📋 已复制外观台词' : '复制失败'));
 }
-export function copyEntityAction(idx) {
-  if (!uiState.selEntity || !uiState.selEntity.actions[idx]) return;
-  const act = uiState.selEntity.actions[idx];
-  const txt = act.effect.trim() || act.trigger.trim();
-  if (!txt) { toast('该行为没有可复制的后果'); return; }
-  copyText(txt).then(ok => toast(ok ? `📋 已复制触发 #${idx + 1} 后果` : '复制失败'));
+/** 复制某个触发行为下某个条目的【结果】（无结果则复制条件） */
+export function copyEntityOutcome(ai, oi) {
+  const o = uiState.selEntity?.actions?.[ai]?.outcomes?.[oi];
+  if (!o) return;
+  const txt = (o.result || '').trim() || (o.cond || '').trim();
+  if (!txt) { toast('该条目没有内容'); return; }
+  copyText(txt).then(ok => toast(ok ? `📋 已复制触发 #${ai + 1} · 条目 ${oi + 1}` : '复制失败'));
 }
 
 // ════════════════════════════════════════════════════════════
@@ -71,7 +72,7 @@ export function handleCardDrop(e, type, targetId) {
   document.querySelectorAll('.item').forEach(c =>
     c.classList.remove('drag-over-top', 'drag-over-bottom', 'dragging'));
   targetId = String(targetId);
-  
+
   if (uiState.dragType !== type || !uiState.dragSourceId || uiState.dragSourceId === targetId) return;
 
   if (type === 'day' || type === 'event') {
@@ -83,12 +84,12 @@ export function handleCardDrop(e, type, targetId) {
   const list = type === 'item' ? r.items : r.entities;
   const fromIdx = list.findIndex(x => String(x.id) === uiState.dragSourceId);
   if (fromIdx === -1) return;
-  
+
   const [moved] = list.splice(fromIdx, 1);
   let toIdx = list.findIndex(x => String(x.id) === targetId);
   if (toIdx === -1) list.push(moved);
   else { if (!isTop) toIdx++; list.splice(toIdx, 0, moved); }
-  
+
   save();
   renderSide();
 }
@@ -126,11 +127,10 @@ export function setPlayerRoomFromRoom(pIdx, rid) {
     D.bg[pIdx].roomId = rid;
     addLog('move', `${pname(pIdx)}：${rname(old)} → ${rname(rid)}`, pcolor(pIdx));
   }
-  save(); 
+  save();
   renderSide();
 }
 
-// 新增：NPC 快捷移动逻辑
 export function setNpcRoomFromRoom(npcId, rid) {
   const npc = D.npcs.find(n => n.id === npcId);
   if (!npc) return;
@@ -142,13 +142,13 @@ export function setNpcRoomFromRoom(npcId, rid) {
     npc.roomId = rid;
     addLog('move', `${npc.name}：${rname(old)} → ${rname(rid)}`, npc.color || '#b27cd8');
   }
-  save(); 
+  save();
   renderSide();
 }
 
 export function togglePlayerDead(i) {
   D.bg[i].dead = !D.bg[i].dead;
-  save(); 
+  save();
   renderSide();
   toast(D.bg[i].dead ? `💀 ${pname(i)} 已标记死亡` : `✅ ${pname(i)} 已取消死亡标记`);
 }
@@ -233,7 +233,7 @@ export function renderSide() {
   const listItems = uiState.edit
     ? r.items
     : [...r.items.filter(i => !i.consumed), ...r.items.filter(i => i.consumed)];
-  
+
   s.innerHTML = `
     <div class="sidehead">
       <input type="text" value="${esc(r.name)}" placeholder="房间名" oninput="upd('name',this.value)">
@@ -260,7 +260,7 @@ export function renderSide() {
 export function closeSide() {
   uiState.sel = null;
   renderSide();
-  save(); // 触发地图取消选中高亮
+  save();
 }
 
 export function upd(k, v) {
@@ -367,27 +367,86 @@ function entityDescBox(en) {
       </div><span class="copyi">📋</span></div></div>`;
 }
 
+// ── 触发行为：每个行为含多个条目（条件 / 结果） ──
+export function entActAdd() {
+  const en = uiState.selEntity; if (!en) return;
+  en.actions.push({ trigger: '', outcomes: [{ id: uid(), cond: '', result: '' }] });
+  save(); renderEntitySide();
+}
+export function entActDel(ai) {
+  const en = uiState.selEntity; if (!en) return;
+  const a = en.actions[ai]; if (!a) return;
+  const has = a.trigger || (a.outcomes || []).some(o => o.cond || o.result);
+  if (has && !confirm('删除这个触发行为及其全部条目？')) return;
+  en.actions.splice(ai, 1);
+  save(); renderEntitySide();
+}
+export function entActUpd(ai, v) {
+  const a = uiState.selEntity?.actions?.[ai]; if (!a) return;
+  a.trigger = v; save();
+}
+export function entOutAdd(ai) {
+  const a = uiState.selEntity?.actions?.[ai]; if (!a) return;
+  (a.outcomes = a.outcomes || []).push({ id: uid(), cond: '', result: '' });
+  save(); renderEntitySide();
+}
+export function entOutDel(ai, oi) {
+  const a = uiState.selEntity?.actions?.[ai]; if (!a) return;
+  const o = a.outcomes?.[oi]; if (!o) return;
+  if ((o.cond || o.result) && !confirm('删除这个条目？')) return;
+  a.outcomes.splice(oi, 1);
+  save(); renderEntitySide();
+}
+export function entOutUpd(ai, oi, k, v) {
+  const o = uiState.selEntity?.actions?.[ai]?.outcomes?.[oi]; if (!o) return;
+  o[k] = v; save();
+}
+
 function entityActionsBox(en) {
   if (uiState.edit) {
-    const actsHtml = (en.actions || []).map((act, idx) => `
-      <div class="act-item"><div class="act-head">
-        <span class="act-idx">触发 #${idx + 1}</span>
-        <input type="text" value="${esc(act.trigger)}" placeholder="触发时机" oninput="uiState.selEntity.actions[${idx}].trigger=this.value;save()">
-        <button class="danger act-del" onclick="uiState.selEntity.actions.splice(${idx},1);save();renderEntitySide()">✕</button>
+    const actsHtml = (en.actions || []).map((act, ai) => {
+      const outs = (act.outcomes || []).map((o, oi) => `
+        <div class="out-card">
+          <div class="out-head">
+            <span class="out-no">条目 ${oi + 1}</span>
+            <button class="danger act-del" title="删除此条目" onclick="entOutDel(${ai},${oi})">✕</button>
+          </div>
+          <label class="out-lab cond">条件</label>
+          <textarea class="out-ta" placeholder="如：敏捷检定成功 / 持有钥匙…"
+            oninput="entOutUpd(${ai},${oi},'cond',this.value)">${esc(o.cond)}</textarea>
+          <label class="out-lab result">结果</label>
+          <textarea class="out-ta" placeholder="会发生什么…"
+            oninput="entOutUpd(${ai},${oi},'result',this.value)">${esc(o.result)}</textarea>
+        </div>`).join('');
+      return `<div class="act-item"><div class="act-head">
+        <span class="act-idx">触发 #${ai + 1}</span>
+        <input type="text" value="${esc(act.trigger)}" placeholder="触发时机" oninput="entActUpd(${ai},this.value)">
+        <button class="danger act-del" onclick="entActDel(${ai})">✕</button>
       </div>
-      <label class="s">后果：</label>
-      <textarea class="act-effect" oninput="uiState.selEntity.actions[${idx}].effect=this.value;save()">${esc(act.effect)}</textarea></div>`).join('');
+      ${outs || '<p class="hint">暂无条目</p>'}
+      <button onclick="entOutAdd(${ai})">＋ 添加条目（条件 / 结果）</button></div>`;
+    }).join('');
     return `<div class="card"><h3>⚡ 触发行为
-      <button class="primary" onclick="uiState.selEntity.actions.push({trigger:'',effect:''});save();renderEntitySide()">＋ 添加行为</button></h3>
+      <button class="primary" onclick="entActAdd()">＋ 添加行为</button></h3>
       ${actsHtml || '<p class="hint">暂未配置</p>'}</div>`;
   }
-  const actsCompact = (en.actions || []).map((act, idx) => `
-    <div class="item compact en-copy act" onclick="copyEntityAction(${idx})">
-      <div class="row"><span class="tag static act-tag">触发 #${idx + 1}</span>
-        <div class="memo"><b>${esc(act.trigger) || '（未设定）'}</b>
-          <span class="cd ${act.effect.trim() ? '' : 'emp'}">${act.effect.trim() ? esc(act.effect) : '（暂无后果）'}</span>
-        </div><span class="copyi">📋</span></div></div>`).join('');
-  return `<div class="card entity-actions-card"><h3>⚡ 触发后果</h3>${actsCompact || '<p class="hint">未配置</p>'}</div>`;
+
+  const actsCompact = (en.actions || []).map((act, ai) => {
+    const outs = (act.outcomes || []).map((o, oi) => (o.cond || o.result) ? `
+      <div class="item compact en-copy act" onclick="copyEntityOutcome(${ai},${oi})">
+        <div class="row">
+          <div class="memo">
+            ${o.cond ? `<span class="cd"><b class="oc-tag cond">条件</b>${esc(o.cond)}</span>` : ''}
+            ${o.result ? `<span class="cd"><b class="oc-tag result">结果</b>${esc(o.result)}</span>` : ''}
+          </div><span class="copyi">📋</span>
+        </div>
+      </div>` : '').join('');
+    return `<div class="act-group">
+      <div class="act-group-head"><span class="tag static act-tag">触发 #${ai + 1}</span><b>${esc(act.trigger) || '（未设定）'}</b></div>
+      ${outs || '<p class="hint">（暂无后果）</p>'}
+    </div>`;
+  }).join('');
+  return `<div class="card entity-actions-card"><h3>⚡ 触发后果 <span class="hint">点击条目复制结果</span></h3>${actsCompact || '<p class="hint">未配置</p>'}</div>`;
 }
 
 export function renderEntitySide() {
@@ -435,10 +494,11 @@ export function renderEntitySide() {
 // 7. 挂载全局方法 (供 HTML 内联事件调用)
 // ════════════════════════════════════════════════════════════
 Object.assign(window, {
-  copyDesc, copyRoomDesc, copyEntityDesc, copyEntityAction,
+  copyDesc, copyRoomDesc, copyEntityDesc, copyEntityOutcome,
   handleHandleDragStart, handleCardDragOver, handleCardDragLeave, handleCardDragEnd, handleCardDrop,
   setPlayerRoomFromRoom, setNpcRoomFromRoom, togglePlayerDead,
   upd, addItem, delItem, itemType, itemUpd, toggleOwner, toggleConsumed,
   openEntity, closeEntitySide, createEntity, deleteCurEntity,
+  entActAdd, entActDel, entActUpd, entOutAdd, entOutDel, entOutUpd,
   renderSide, renderEntitySide, closeSide, uiState
 });
