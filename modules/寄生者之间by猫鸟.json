@@ -1893,7 +1893,8 @@
           "done": false,
           "children": [],
           "exclusive": false,
-          "entries": []
+          "entries": [],
+          "type": "normal"
         }
       ],
       "section": "intro",
@@ -1906,14 +1907,20 @@
       "events": [
         {
           "id": "x4ryd8d",
-          "time": "设定冲突时以角色卡为准合理化",
+          "time": "",
           "title": "选HO",
-          "detail": "A-过去的从未过去，它仍然日日夜夜煎熬著你\nB-你亲自为自己掘墓，但在躺进去前总得拉个垫背的\nC-为达目的无所不用其极，就别管是不是脑子一热了\nD-那个人一直在等你，这也是你的幻想吗？\nE-多奢侈啊，你只想平平淡淡地活著罢了\nF-人生有许多条分岔路，在你脚下这条是要往星星上去的\nG-从一个笼牢到另一个笼牢，你缺的只是一把钥匙，或者一把刀",
+          "detail": "KP可见：\n养子-过去的从未过去，它仍然日日夜夜煎熬著你\n逃犯-你亲自为自己掘墓，但在躺进去前总得拉个垫背的\n警察-为达目的无所不用其极，就别管是不是脑子一热了\n疯子-那个人一直在等你，这也是你的幻想吗？\n祭品-多奢侈啊，你只想平平淡淡地活著罢了\n神秘学家-人生有许多条分岔路，在你脚下这条是要往星星上去的\n小偷-从一个笼牢到另一个笼牢，你缺的只是一把钥匙，或者一把刀",
           "done": false,
           "type": "normal",
           "children": [],
           "exclusive": false,
-          "entries": []
+          "entries": [
+            {
+              "id": "fi7phio",
+              "cond": "此条发给PL。设定冲突时以角色卡为准合理化",
+              "result": "HO1-过去的从未过去，它仍然日日夜夜煎熬著你\nHO2-你亲自为自己掘墓，但在躺进去前总得拉个垫背的\nHO3-为达目的无所不用其极，就别管是不是脑子一热了\nHO4-那个人一直在等你，这也是你的幻想吗？\nHO5-多奢侈啊，你只想平平淡淡地活著罢了\nHO6-人生有许多条分岔路，在你脚下这条是要往星星上去的\nHO7-从一个笼牢到另一个笼牢，你缺的只是一把钥匙，或者一把刀"
+            }
+          ]
         },
         {
           "id": "xv2epht",
@@ -1943,7 +1950,8 @@
           "done": false,
           "children": [],
           "exclusive": false,
-          "entries": []
+          "entries": [],
+          "type": "normal"
         },
         {
           "id": "tz8767m",
@@ -1990,21 +1998,27 @@
           "type": "normal",
           "children": [
             {
-              "id": "ylx5xnu",
-              "time": "位于圆圈中的眼睛。",
-              "title": "安眠-窥视阵",
-              "detail": "正位：封闭视野\n逆位：召来邪神的窥视，不好的事要发生了",
-              "done": false,
-              "type": "normal",
-              "children": [],
-              "exclusive": false,
-              "entries": []
-            },
-            {
               "id": "rz4thar",
               "time": "带匙孔的倒三角形",
               "title": "封锁-开启阵",
               "detail": "正位：锁门/封锁力量\n逆位：开启",
+              "done": false,
+              "type": "normal",
+              "children": [],
+              "exclusive": false,
+              "entries": [
+                {
+                  "id": "0vmgnxj",
+                  "cond": "哪里有？",
+                  "result": "大门、雕塑走廊至天井之间的门"
+                }
+              ]
+            },
+            {
+              "id": "ylx5xnu",
+              "time": "位于圆圈中的眼睛。",
+              "title": "安眠-窥视阵",
+              "detail": "正位：封闭视野\n逆位：召来邪神的窥视，不好的事要发生了",
               "done": false,
               "type": "normal",
               "children": [],
@@ -2018,6 +2032,16 @@
               "detail": "正位：露天+叫名字可令茧复生（限1次）\n逆位：黑暗中可使人离魂",
               "done": false,
               "type": "normal",
+              "children": [],
+              "exclusive": false,
+              "entries": []
+            },
+            {
+              "id": "v8rtuqa",
+              "time": "",
+              "title": "【祭祀室】五芒星阵",
+              "detail": "",
+              "done": false,
               "children": [],
               "exclusive": false,
               "entries": []
@@ -2373,7 +2397,8 @@
             }
           ],
           "exclusive": false,
-          "entries": []
+          "entries": [],
+          "type": "normal"
         }
       ],
       "section": "endings",
