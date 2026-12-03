@@ -57,11 +57,15 @@ export const blankBg = (i=0) => ({
   gender:'', disposition:'中立', textAttrs:[]
 });
 
-export const newEvent = () => ({ id:uid(), text:'', type:'normal', done:false, detail:'' });
+export const newEvent = () => ({
+  id:uid(), text:'', type:'normal', done:false, detail:'',
+  children:[], exclusive:false
+});
 
 // section: '' = 仅日程时间线；'intro'|'rules'|'truth'|'endings' = 同时归属「模组事项」对应板块
+// exclusive: true = 顶层事件互斥（完成其一，其余变为「已失去」）
 export const newDay   = (idx=0, section='') =>
-  ({ id:uid(), title:`Day ${idx+1}`, ended:false, events:[], section });
+  ({ id:uid(), title:`Day ${idx+1}`, ended:false, events:[], section, exclusive:false });
 
 export const defaultCfg = () => ({
   points: 40,
@@ -175,7 +179,22 @@ function guessSection(title) {
   return '';
 }
 
-/** 迁移 days：补全 id / type / done / detail / section 字段 */
+/** 补全单个事件（递归处理子事件） */
+function fixEvent(ev) {
+  if (!ev.id)                    ev.id     = uid();
+  if (!ev.type)                  ev.type   = 'normal';
+  if (ev.done === undefined)     ev.done   = false;
+  if (ev.detail === undefined)   ev.detail = '';
+  // 日程页和模组事项页使用 title / time；旧事件只有 text 时补齐，避免导图里显示「未命名事件」
+  if (typeof ev.title !== 'string') ev.title = typeof ev.text === 'string' ? ev.text : '';
+  if (typeof ev.time  !== 'string') ev.time  = '';
+  // 多级事件 + 互斥分支
+  if (!Array.isArray(ev.children))       ev.children  = [];
+  if (typeof ev.exclusive !== 'boolean') ev.exclusive = false;
+  ev.children.forEach(fixEvent);
+}
+
+/** 迁移 days：补全 id / type / done / detail / section / exclusive / children 字段 */
 function migrateDays(d) {
   if (!Array.isArray(d.days) || !d.days.length) { d.days = [newDay(0)]; return; }
   d.days.forEach((x, idx) => {
@@ -186,12 +205,8 @@ function migrateDays(d) {
     // 板块归属：旧存档无此字段时按标题猜测；非法值清空
     if (typeof x.section !== 'string')           x.section = guessSection(x.title);
     if (x.section && !MOD_SECTIONS.some(s => s[0] === x.section)) x.section = '';
-    x.events.forEach(ev => {
-      if (!ev.id)                    ev.id     = uid();
-      if (!ev.type)                  ev.type   = 'normal';
-      if (ev.done === undefined)     ev.done   = false;
-      if (ev.detail === undefined)   ev.detail = '';
-    });
+    if (typeof x.exclusive !== 'boolean')        x.exclusive = false;
+    x.events.forEach(fixEvent);
   });
   if (!(d.curDay >= 0 && d.curDay < d.days.length)) d.curDay = 0;
 }

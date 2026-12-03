@@ -237,6 +237,12 @@ export function switchLibTab(sub) {
 // ════════════════════════════════════════════════════════════
 // 7. 数据导入、导出与重置
 // ════════════════════════════════════════════════════════════
+
+// ★ ① 备份格式校验：必须是对象，且含 rooms / players 数组
+const isValidBackup = obj =>
+  !!obj && typeof obj === 'object' && !Array.isArray(obj) &&
+  Array.isArray(obj.rooms) && Array.isArray(obj.players);
+
 export function exportData() {
   const safeName = (D.title || '未命名模组').replace(/[\\/:*?"<>|]/g, '_');
   const now      = new Date();
@@ -258,12 +264,15 @@ export function importData(e) {
   const reader = new FileReader();
   reader.onload = ev => {
     try {
-      saveData(JSON.parse(ev.target.result));
+      const obj = JSON.parse(ev.target.result);
+      // ★ ② 校验不通过则不写入，原数据保持不变
+      if (!isValidBackup(obj)) throw new Error('不是有效的备份文件（缺少 rooms / players）');
+      saveData(obj);
       toast('✅ 数据已导入，正在刷新...');
       setTimeout(() => location.reload(), 500);
     } catch (err) {
       console.error('导入解析失败:', err);
-      alert('导入失败：文件格式不正确');
+      alert('导入失败：文件格式不正确\n' + err.message);
     }
   };
   reader.readAsText(file);
@@ -351,7 +360,9 @@ export async function loadModuleFromLib(fileUrl) {
     toast('🔄 正在下载模组数据...');
     const res = await fetch(fileUrl);
     if (!res.ok) throw new Error('无法下载模组文件');
-    saveData(await res.json());
+    const obj = await res.json();
+    if (!isValidBackup(obj)) throw new Error('模组文件格式不正确（缺少 rooms / players）');   // ★ ② 同样校验
+    saveData(obj);
     toast('✅ 模组载入成功，正在刷新...');
     setTimeout(() => location.reload(), 500);
   } catch (err) {

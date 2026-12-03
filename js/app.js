@@ -16,6 +16,7 @@ import * as wheel       from './wheel.js';
 import * as tour        from './tour.js';
 import * as marker      from './marker.js';
 import * as moduleItems from './moduleItems.js';
+import './moduleDrag.js';   // ★ 拖拽排序（副作用导入，无需放进 allModules）
 
 const allModules = {
   data, core, theme, p2p, map, side, npc,
@@ -53,7 +54,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ★ 4. 显示默认页（工作台）并高亮页签，不依赖 index.html 的初始样式
+  // 4. 显示默认页（工作台）并高亮页签
   try { core.switchTab('workbench'); }
   catch (e) { console.warn('⚠️ switchTab:', e); }
 
