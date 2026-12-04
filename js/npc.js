@@ -1,3 +1,4 @@
+import { syncNpcGlobalAttrs } from './shared/npcAttributes.js';
 // js/npc.js — NPC 快捷栏、对象库与详情
 import { D, uid, esc, rname } from './data.js';
 import {
@@ -56,7 +57,7 @@ function validIndex(list, value) {
 // ── NPC 工厂、复制与删除 ───────────────────────────────────
 
 export function newNpc() {
-  return {
+  const npc = {
     id: uid(),
     name: '新NPC',
     category: 'npc',
@@ -76,6 +77,7 @@ export function newNpc() {
       { id: uid(), name: 'AC', val: '10', show: true }
     ]
   };
+  return syncNpcGlobalAttrs(npc, npcGlobalDefinitions());
 }
 
 function nextCopyName(sourceName) {
@@ -384,19 +386,7 @@ export function renderNpcDetail() {
 
   const edit = uiState.edit;
 
-  const numAttrsHtml = renderNumAttrRows({
-    type: 'npc',
-    entityId: npc.id,
-    attrs: npc.attrs || [],
-    isEdit: edit,
-    updateFn: 'npcAttrEdit',
-    deleteFn: 'npcAttrDel',
-    showVisibility: true,
-    onStructureChange: 'renderNpcDetail',
-    emptyText: '暂无数值属性'
-  }) + (edit ? `
-    <button type="button" class="u-btn-sm"
-      data-npc-attr-add="${esc(npc.id)}">＋ 添加属性</button>` : '');
+  const numAttrsHtml = renderNpcScopedAttrs(npc, edit);
 
   element.innerHTML = renderEntityDetailHtml({
     entityType: 'npc',
@@ -428,6 +418,9 @@ export function npcAttrEdit(id, value, field, input) {
   const index = validIndex(npc.attrs || [], value);
   if (index === null) return;
   const attr = npc.attrs[index];
+  if (attr.globalId != null && field !== 'val')
+    return npcGlobalAttrEdit(id, value, field, input);
+  if (field !== 'val' && !uiState.edit) return;
 
   // 旧调用仍可传 val，但数值必须经过统一校验和日志逻辑。
   if (field === 'val') {
@@ -440,6 +433,7 @@ export function npcAttrEdit(id, value, field, input) {
 }
 
 export function npcAttrAdd(id) {
+  if (!uiState.edit) return;
   const npc = getNpc(id);
   if (!npc) return;
 
@@ -450,12 +444,15 @@ export function npcAttrAdd(id) {
 }
 
 export function npcAttrDel(id, value) {
+  if (!uiState.edit) return;
   const npc = getNpc(id);
   if (!npc) return;
 
   const index = validIndex(npc.attrs || [], value);
   if (index === null) return;
 
+  if (npc.attrs[index].globalId != null)
+    return npcGlobalAttrDel(id, value);
   npc.attrs.splice(index, 1);
   save();
   // attr.js 删除回调之后调用 renderNpcDetail，避免重复重绘。
@@ -613,6 +610,128 @@ Object.assign(window, {
   renderNpcLib, selectNpc, addNpcToLib, deleteNpc,
   renderNpcDetail, npcEdit, npcSetRoom,
   npcAttrEdit, npcAttrAdd, npcAttrDel,
+  npcGlobalAttrAdd, npcGlobalAttrEdit, npcGlobalAttrDel,
   npcDialogueAdd, npcDialogueEdit, npcDialogueDel,
   toggleNpcDead
+});
+
+// HOUSE_DM_MODE_SYNC_V1
+window.addEventListener('trpg-mode-changed', () => {
+  if (byId('libTabNpc')?.classList.contains('on')) {
+    renderNpcLib();
+    // 明确强制刷新，不沿用 renderNpcLib 的焦点保护。
+    renderNpcDetail();
+  }
+  if (byId('npcStripDlg')?.open) renderNpcStripCfg();
+});
+
+// HOUSE_DM_NPC_ATTRIBUTE_SCOPES_V1
+function npcGlobalDefinitions() {
+  D.npcAttrCfg ??= { attrs: [] };
+  return D.npcAttrCfg.attrs;
+}
+
+function syncAllNpcGlobals() {
+  const definitions = npcGlobalDefinitions();
+  D.npcs.forEach(npc => syncNpcGlobalAttrs(npc, definitions));
+}
+
+function npcScopeRows(npc, global, edit) {
+  const indexed = (npc.attrs || []).map((attr, index) => ({ attr, index }))
+    .filter(({attr}) => global
+      ? attr.globalId != null
+      : attr.globalId == null);
+
+  return renderNumAttrRows({
+    type: 'npc',
+    entityId: npc.id,
+    attrs: indexed.map(row => row.attr),
+    sourceIndices: indexed.map(row => row.index),
+    isEdit: edit,
+    updateFn: global ? 'npcGlobalAttrEdit' : 'npcAttrEdit',
+    deleteFn: global ? 'npcGlobalAttrDel' : 'npcAttrDel',
+    showVisibility: true,
+    onStructureChange: 'renderNpcDetail',
+    emptyText: global ? '暂无 NPC 全局属性' : '暂无 NPC 专属属性'
+  });
+}
+
+function renderNpcScopedAttrs(npc, edit) {
+  return `
+    <div class="hint">
+      NPC 全局属性 · 名称与侧栏显示统一，数值各自独立
+    </div>
+    ${npcScopeRows(npc, true, edit)}
+    <div class="hint" style="margin-top:10px">NPC 专属属性</div>
+    ${npcScopeRows(npc, false, edit)}
+    ${edit ? `
+      <div class="u-row" style="flex-wrap:wrap;margin-top:8px">
+        <button type="button" class="u-btn-sm"
+          data-npc-global-add>＋ 添加 NPC 全局属性</button>
+        <button type="button" class="u-btn-sm"
+          data-npc-attr-add="${esc(npc.id)}">＋ 添加专属属性</button>
+      </div>` : ''}
+  `;
+}
+
+export function npcGlobalAttrAdd() {
+  if (!uiState.edit) return;
+  npcGlobalDefinitions().push({
+    id: uid(), name: '新全局属性', show: true
+  });
+  syncAllNpcGlobals();
+  save();
+  redrawLibrary();
+  renderNpcDetail();
+}
+
+export function npcGlobalAttrEdit(id, value, field, input) {
+  if (!uiState.edit || !['name','show'].includes(field)) return;
+  const npc = getNpc(id);
+  const index = validIndex(npc?.attrs || [], value);
+  const instance = index === null ? null : npc.attrs[index];
+  if (instance?.globalId == null) return;
+  const definition = npcGlobalDefinitions().find(attr =>
+    sameId(attr.id, instance.globalId)
+  );
+  if (!definition) return;
+  definition[field] = field === 'show' ? !!input : String(input);
+  syncAllNpcGlobals();
+  save();
+}
+
+export function npcGlobalAttrDel(id, value) {
+  if (!uiState.edit) return;
+  const npc = getNpc(id);
+  const index = validIndex(npc?.attrs || [], value);
+  const instance = index === null ? null : npc.attrs[index];
+  if (instance?.globalId == null) return;
+  const definitions = npcGlobalDefinitions();
+  const position = definitions.findIndex(attr =>
+    sameId(attr.id, instance.globalId)
+  );
+  if (position < 0) return;
+  const definition = definitions[position];
+  if (!confirm(
+    `删除 NPC 全局属性「${definition.name || '未命名属性'}」？\n` +
+    '将删除所有 NPC／怪物的该属性及当前数值，不影响玩家属性。'
+  )) return;
+
+  definitions.splice(position, 1);
+  D.npcs.forEach(character => {
+    character.attrs = (character.attrs || []).filter(attr =>
+      attr.globalId == null || !sameId(attr.globalId, definition.id)
+    );
+  });
+  save();
+  // 公共属性组件随后强制刷新详情。
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest?.(
+    '#npcLibDetail [data-npc-global-add]'
+  );
+  if (!button) return;
+  event.preventDefault();
+  if (uiState.edit) npcGlobalAttrAdd();
 });

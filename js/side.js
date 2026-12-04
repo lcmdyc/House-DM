@@ -274,7 +274,7 @@ function entityListCard(value) {
 
 function descCard(value) {
   if (uiState.edit) return `<div class="card"><h3>📖 房间描述</h3>
-    ${textarea('data-side-room-field="desc"', value.desc, 'placeholder="写下对这个房间的描述…')}
+    ${textarea('data-side-room-field="desc"', value.desc, 'placeholder="写下对这个房间的描述…"')}
   </div>`;
 
   return `<div class="item compact rd" data-side-action="room-copy">
@@ -353,6 +353,7 @@ export function renderSide(force = false) {
   }
 
   currentEntity();
+  const sameTarget = sameId(side.dataset.roomId, value.id);
   const sameView = sameId(side.dataset.roomId, value.id) &&
     side.dataset.editMode === String(uiState.edit);
 
@@ -394,7 +395,7 @@ export function renderSide(force = false) {
           '<p class="hint">暂无物资</p>'}
       </div>
     </div>`;
-  side.scrollTop = sameView ? scroll : 0;
+  side.scrollTop = sameTarget ? scroll : 0;
 }
 
 export function closeSide() {
@@ -689,6 +690,8 @@ export function renderEntitySide(force = false) {
     return;
   }
 
+  const sameTarget = sameId(side.dataset.entityId, entity.id) &&
+    sameId(side.dataset.roomId, value.id);
   const sameView = sameId(side.dataset.entityId, entity.id) &&
     sameId(side.dataset.roomId, value.id) &&
     side.dataset.editMode === String(uiState.edit);
@@ -742,7 +745,7 @@ export function renderEntitySide(force = false) {
       ${textarea('data-side-entity-field="dmNote"', entity.dmNote,
         'placeholder="战术策略、动机…"')}
     </div>`;
-  side.scrollTop = sameView ? scroll : 0;
+  side.scrollTop = sameTarget ? scroll : 0;
 }
 
 // ── 拖拽：保留旧入口，同时支持新的 data-* 委托 ─────────────
@@ -1115,4 +1118,10 @@ Object.assign(window, {
   openEntity, closeEntitySide, createEntity, deleteCurEntity,
   entActAdd, entActDel, entActUpd, entOutAdd, entOutDel, entOutUpd,
   renderSide, renderEntitySide, closeSide
+});
+
+// HOUSE_DM_MODE_SYNC_V1
+window.addEventListener('trpg-mode-changed', () => {
+  handleCardDragEnd();
+  refreshPanels(true);
 });

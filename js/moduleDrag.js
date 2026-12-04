@@ -407,3 +407,6 @@ document.addEventListener('keydown', event => {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') finishDrag();
 });
+
+// HOUSE_DM_MODE_SYNC_V1
+window.addEventListener('trpg-mode-changed', finishDrag);

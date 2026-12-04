@@ -3,22 +3,54 @@ import { toast } from './core.js';
 
 export const THEMES = {
   dark: {
-    '--bg': '#14161b', '--panel': '#1c1f26', '--card': '#232732',
-    '--card-hover': '#2a2f3d', '--line': '#2e3444', '--text': '#e1e4ea',
-    '--mute': '#8b92a4', '--accent': '#d8893a', '--accent-rgb': '216,137,58',
-    '--danger': '#d9534f', '--item': '#4aa8d8', '--clue': '#e8a13a',
-    '--npc': '#b27cd8', '--door': '#c8955a', '--open': '#4cc9a0',
-    '--lock': '#e0605e', '--out': '#9b8b7a', '--in': '#6c7be0',
-    '--map-grid': 'rgba(255,255,255,0.03)'
+    '--bg': '#171c1a',
+    '--panel': '#1c221f',
+    '--card': '#232b26',
+    '--card-hover': '#2a352e',
+    '--line': '#354139',
+    '--text': '#e1e8df',
+    '--mute': '#a0ad9d',
+
+    '--accent': '#9bbca5',
+    '--accent-rgb': '155,188,165',
+
+    '--danger': '#e2978b',
+    '--item': '#8abbd0',
+    '--clue': '#d8b477',
+    '--npc': '#bba5ce',
+
+    '--door': '#c8ae82',
+    '--open': '#97c5a2',
+    '--lock': '#e2978b',
+    '--out': '#b8aa97',
+    '--in': '#a0afd5',
+
+    '--map-grid': 'rgba(155,188,165,0.045)'
   },
   light: {
-    '--bg': '#f2f4f7', '--panel': '#ffffff', '--card': '#e4e7ee',
-    '--card-hover': '#d8dce6', '--line': '#b8c0cc', '--text': '#1a1e26',
-    '--mute': '#545c6e', '--accent': '#bd6717', '--accent-rgb': '189,103,23',
-    '--danger': '#c73430', '--item': '#1b73a3', '--clue': '#b36b10',
-    '--npc': '#8342af', '--door': '#925f29', '--open': '#1e8a65',
-    '--lock': '#b33230', '--out': '#6f6254', '--in': '#3e4da9',
-    '--map-grid': 'rgba(0,0,0,0.07)'
+    '--bg': '#f5f5f3',
+    '--panel': '#fafaf8',
+    '--card': '#ffffff',
+    '--card-hover': '#f0f4ec',
+    '--line': '#e0e6dc',
+    '--text': '#29372f',
+    '--mute': '#6f7c69',
+
+    '--accent': '#416958',
+    '--accent-rgb': '65,105,88',
+
+    '--danger': '#ad514a',
+    '--item': '#287b9b',
+    '--clue': '#986b2f',
+    '--npc': '#806397',
+
+    '--door': '#947344',
+    '--open': '#397653',
+    '--lock': '#ad514a',
+    '--out': '#796d5c',
+    '--in': '#596fa1',
+
+    '--map-grid': 'rgba(65,105,88,0.045)'
   }
 };
 

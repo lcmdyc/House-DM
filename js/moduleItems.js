@@ -990,3 +990,10 @@ Object.assign(window, {
   modEvAdd, modEvDel, modEvDone, modEvUpd, modEvLive, modExclusive,
   modEntryAdd, modEntryDel, modEntryUpd
 });
+
+// HOUSE_DM_MODE_SYNC_V1
+window.addEventListener('trpg-mode-changed', () => {
+  // renderModule 内部保留 folded / efold / 当前 reader。
+  // 不调用 modOpenReader，因此不会重置当前事件。
+  renderModule();
+});

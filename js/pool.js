@@ -334,3 +334,8 @@ Object.assign(window, {
   openSummary, renderPool, initPoolSearch,
   addPoolItem, moveItem, poolUpd, poolType, poolDel
 });
+
+// HOUSE_DM_MODE_SYNC_V1
+window.addEventListener('trpg-mode-changed', () => {
+  if (byId('sumDlg')?.open) renderPool(true);
+});

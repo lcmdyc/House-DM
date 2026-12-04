@@ -1,3 +1,4 @@
+// HOUSE_DM_ATTR_SUM_SCROLL_V2
 // js/handbook.js — 手册生成、内容范围控制与打印导出
 import {
   D, esc, pname, pcolor, characterName,
@@ -159,9 +160,7 @@ function cardBlock(index, filled) {
         ? pairedRows(textAttrs, filled, attr => attr.label, attr => attr.val)
         : '<tr><td class="k">文本属性</td><td class="v" colspan="3"></td></tr>'}
     </table>
-    <div class="lb">可分配属性点数：${esc(cfg.points)} 点
-      ${filled ? `（已用 ${esc(used)}，剩余 ${esc(cfg.points - used)}）` : ''}
-    </div>
+    <div class="lb">全局属性${filled ? ` · 合计 ${esc(used)} 点` : ' · 合计：________ 点'}</div>
     <table class="sheet">
       ${pairedRows(array(cfg.attrs), filled, attr => attr.name,
         attr => finite(card.vals?.[attr.id])) ||

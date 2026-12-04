@@ -749,3 +749,11 @@ Object.assign(window, {
   evAdd, evDel, evUpd, evDone, copyEventDetail,
   handleScheduleDrop
 });
+
+// HOUSE_DM_MODE_SYNC_V1
+window.addEventListener('trpg-mode-changed', () => {
+  finishDrag();
+  updateDayBar();
+  // 不调用 openDays，避免把 dayView 重置为当前日。
+  if (byId('dayDlg')?.open) renderDays();
+});

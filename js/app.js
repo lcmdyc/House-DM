@@ -19,7 +19,7 @@ import * as moduleItems from './moduleItems.js';
 // 拖拽模块通过事件委托工作，无需额外初始化。
 import './moduleDrag.js';
 // HOUSE_DM_REPLAY_V1
-import './replay.js';
+import { initReplay } from './replay.js';
 
 // attr.js、card.js 已由 players.js / npc.js 静态导入，
 // 浏览器会确保同一个 ES Module 只执行一次。
@@ -68,10 +68,6 @@ function exposeModules() {
 
 exposeModules();
 
-// 当前 pool.js 同时在自身 DOMContentLoaded 回调中初始化。
-// 移除这一个已知回调，交由入口统一调用；不影响其他事件监听。
-document.removeEventListener('DOMContentLoaded', pool.initPoolSearch);
-
 // ── 启动任务执行与错误记录 ────────────────────────────────
 
 let started = false;
@@ -114,6 +110,7 @@ function startApp() {
   // 此处不能再次读取，也不调用不存在的 loadData / init。
   runTasks([
     ['初始化核心界面', core.initCore],
+    ['初始化回放工作室', initReplay],
     ['恢复主题按钮', restoreTheme],
     ['绑定地图交互', map.initMapEvents],
     ['绑定物资搜索', pool.initPoolSearch]

@@ -1,0 +1,121 @@
+
+/* 宽屏工作台约束。桌面和平板横屏优先，不提供手机堆叠布局。 */
+html {
+  min-width: 960px;
+  height: 100%;
+  overflow-x: auto;
+}
+
+body {
+  min-width: 960px;
+  height: 100vh;
+  height: 100dvh;
+}
+
+main,
+.tab-page,
+.bgwrap,
+#npcLibBody {
+  min-height: 0;
+}
+
+#bgMain,
+#npcLibDetail,
+.rel-canvas-wrap {
+  min-width: 0;
+}
+
+/* 详情保持一行三列，每列独立滚动。 */
+.detail-3col {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.detail-col:nth-child(3) {
+  grid-column: auto;
+  border-top: none;
+}
+
+.detail-col:not(:last-child) {
+  border-right: 1px solid var(--line);
+}
+
+/* 长字段在列内收缩，不推宽整个详情。 */
+.u-field,
+.u-text-attr-row,
+.u-row,
+.npc-dialog-inner {
+  min-width: 0;
+}
+
+.u-text-attr-row textarea,
+.skill-row input,
+.goal-row input,
+.cf-val {
+  min-width: 0;
+}
+
+#libToolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: none;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.hbopts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.hbopts label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#markerBarBtns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 方向定位与悬停缩放必须同时保留。 */
+.dr.N:hover,
+.dr.S:hover {
+  transform: translateX(-50%) scale(1.1);
+}
+
+.dr.W:hover,
+.dr.E:hover {
+  transform: translateY(-50%) scale(1.1);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  transform: none;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+/* 支持滚轮增减的数值使用斜体 */
+
+/* 详情中的数值输入框 */
+input[data-attr-wheel] {
+  font-style: italic;
+}
+
+/* 玩家 / NPC 快捷栏中的数值，仅修改 b，不修改名称 i */
+:is(.pc, .nc) .as span[data-attr-wheel] > b {
+  font-style: italic;
+}

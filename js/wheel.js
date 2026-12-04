@@ -1,5 +1,8 @@
+// HOUSE_DM_ATTR_SUM_SCROLL_V2
+import { sameId } from './shared/utils.js';
+
 // js/wheel.js — 玩家、NPC、专属属性的统一数值调整
-import { D, pname, pcolor, cardUsed } from './data.js';
+import { D, pname, pcolor } from './data.js';
 import { save, toast, addAttrLog } from './core.js';
 
 // ════════════════════════════════════════════════════════════
@@ -10,7 +13,7 @@ function resolveAttr(type, entityId, attrId) {
   if (type === 'player') {
     const index = Number(entityId);
     const bg = D.bg[index];
-    const attr = D.cardCfg.attrs.find(value => value.id === attrId);
+    const attr = D.cardCfg.attrs.find(value => sameId(value.id, attrId));
     if (!bg?.card?.vals || !attr) return null;
 
     return {
@@ -20,16 +23,13 @@ function resolveAttr(type, entityId, attrId) {
       owner: pname(index),
       color: pcolor(index),
       read: () => bg.card.vals[attrId],
-      write: value => { bg.card.vals[attrId] = value; },
-      allowed: (current, next) =>
-        next <= current ||
-        cardUsed(bg.card) - current + next <= D.cardCfg.points
+      write: value => { bg.card.vals[attrId] = value; }
     };
   }
 
   if (type === 'preset') {
     const index = Number(entityId);
-    const attr = D.bg[index]?.presetAttrs?.find(value => value.id === attrId);
+    const attr = D.bg[index]?.presetAttrs?.find(value => sameId(value.id, attrId));
     if (!attr) return null;
 
     return {
@@ -46,7 +46,7 @@ function resolveAttr(type, entityId, attrId) {
   if (type === 'npc') {
     // 兼容旧存档中数值型 NPC ID，以及内联事件传入的字符串 ID。
     const npc = D.npcs.find(value => String(value.id) === String(entityId));
-    const attr = npc?.attrs?.find(value => value.id === attrId);
+    const attr = npc?.attrs?.find(value => sameId(value.id, attrId));
     if (!attr) return null;
 
     return {
@@ -103,7 +103,7 @@ export function syncAttrInputs(type, entityId, attrId, value) {
     if (
       binding?.type === type &&
       String(binding.entityId) === String(entityId) &&
-      binding.attrId === attrId
+      sameId(binding.attrId, attrId)
     ) {
       input.value = String(value);
     }
@@ -131,12 +131,6 @@ export function setAttrValue(type, entityId, attrId, value) {
   const next = Math.max(0, parsed);
 
   if (next === current) {
-    syncAttrInputs(type, entityId, attrId, current);
-    return false;
-  }
-
-  if (attr.allowed && !attr.allowed(current, next)) {
-    toast('点数不足');
     syncAttrInputs(type, entityId, attrId, current);
     return false;
   }

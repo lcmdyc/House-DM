@@ -1,3 +1,10 @@
+import { uiState } from './state/ui.js';
+export { uiState } from './state/ui.js';
+import { toast, copyText, showDialog } from './shared/dom.js';
+export { toast, copyText } from './shared/dom.js';
+import { configureTimeline, clampIndex, dayById, withDayIndexFix, flattenEvents, findEvent, findEventAnywhere, lostEventIds, eventStats, setEventDone } from './state/timeline.js';
+export { dayById, withDayIndexFix, flattenEvents, findEvent, findEventAnywhere, lostEventIds, eventStats, setEventDone } from './state/timeline.js';
+
 // js/core.js — UI 状态、公共保存、事件树、引用重映射与通用业务
 // HOUSE_DM_REPLAY_BASELINE_V2
 import { ensureReplayBaseline } from './replayRecord.js';
@@ -11,35 +18,7 @@ const sameId = (a, b) => String(a) === String(b);
 const own = (object, key) =>
   Object.prototype.hasOwnProperty.call(object, key);
 
-export const uiState = {
-  sel: null,
-  selEntity: null,
-  selNpcId: null,
-  edit: true,
-  bgSel: 0,
-  dayView: D.curDay,
-  logF: 'all',
-  dragType: null,
-  dragSourceId: null,
-  pan: { x: 0, y: 0 },
-  lastMin: null,
-  hbMode: 'dm',
-  modSec: 'intro',
-  modView: 'map'
-};
-
 // ── 保存与提示 ────────────────────────────────────────────
-
-let toastTimer = null;
-
-export function toast(message) {
-  const element = byId('toast');
-  if (!element) return;
-  element.textContent = String(message ?? '');
-  element.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => element.classList.remove('show'), 1800);
-}
 
 export function save() {
   try {
@@ -57,6 +36,40 @@ export function save() {
  * 防抖保存：调用函数安排保存；flush 立即保存；cancel 放弃待执行任务。
  * 定时保存失败不会覆盖原存档，并保留 pending，允许之后重试。
  */
+// HOUSE_DM_MODE_SYNC_V1
+// 所有 createLazySave 实例共享切换时的任务清理入口。
+const modeLazySaves = new Set();
+let modeSwitching = false;
+
+function captureModeScroll() {
+  const selectors = [
+    '#side', '#entitySide',
+    '#bgNav', '#bgMain .detail-col',
+    '#npcLibList', '#npcLibDetail .detail-col',
+    '#modBody', '#modReader .rd-body',
+    '#dayNav', '#dayMain', '#poolList',
+    '#relLeftList', '#relList'
+  ];
+  return selectors.map(selector => ({
+    selector,
+    positions: Array.from(document.querySelectorAll(selector), element => ({
+      x: element.scrollLeft,
+      y: element.scrollTop
+    }))
+  }));
+}
+
+function restoreModeScroll(snapshot) {
+  for (const { selector, positions } of snapshot) {
+    document.querySelectorAll(selector).forEach((element, index) => {
+      const position = positions[index];
+      if (!position) return;
+      element.scrollLeft = position.x;
+      element.scrollTop = position.y;
+    });
+  }
+}
+
 export function createLazySave(delay = 500) {
   let timer = null;
   let pending = false;
@@ -97,12 +110,8 @@ export function createLazySave(delay = 500) {
     pending = false;
   };
 
+  modeLazySaves.add(schedule);
   return schedule;
-}
-
-function showDialog(id) {
-  const dialog = byId(id);
-  if (dialog && !dialog.open) dialog.showModal();
 }
 
 function safeColor(value, fallback = '#888888') {
@@ -112,41 +121,6 @@ function safeColor(value, fallback = '#888888') {
 }
 
 // ── 复制与文本呈现 ────────────────────────────────────────
-
-export async function copyText(value) {
-  const text = String(value ?? '');
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch (error) {
-    console.warn('Clipboard API 失败，尝试兼容方式：', error);
-  }
-
-  // 弹窗打开时，把 textarea 放在弹窗内，避免焦点受模态限制。
-  const parent = document.querySelector('dialog[open]') || document.body;
-  const previousFocus = document.activeElement;
-  const textarea = document.createElement('textarea');
-  textarea.value = text;
-  textarea.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
-  parent.appendChild(textarea);
-  textarea.focus();
-  textarea.select();
-
-  let ok = false;
-  try {
-    ok = document.execCommand('copy');
-  } catch (error) {
-    console.warn('兼容复制失败：', error);
-  } finally {
-    textarea.remove();
-    if (previousFocus?.isConnected) {
-      previousFocus.focus?.({ preventScroll: true });
-    }
-  }
-  return ok;
-}
 
 /**
  * 输入按旧接口约定为已经 esc() 的文本。
@@ -328,175 +302,6 @@ export function remapPlayerReferences(mapping) {
 
   uiState.dragType = null;
   uiState.dragSourceId = null;
-}
-
-// ── 日程索引与事件树 ──────────────────────────────────────
-
-export const dayById = id =>
-  D.days.find(day => sameId(day.id, id));
-
-function clampIndex(value, length) {
-  const number = Number(value);
-  const index = Number.isFinite(number) ? Math.trunc(number) : 0;
-  return Math.min(Math.max(0, index), Math.max(0, length - 1));
-}
-
-export function withDayIndexFix(callback) {
-  const oldCurrent = clampIndex(D.curDay, D.days.length);
-  const oldView = clampIndex(uiState.dayView, D.days.length);
-  const currentId = D.days[oldCurrent]?.id;
-  const viewId = D.days[oldView]?.id;
-
-  try {
-    return callback();
-  } finally {
-    const current = currentId == null ? -1 :
-      D.days.findIndex(day => sameId(day.id, currentId));
-    const view = viewId == null ? -1 :
-      D.days.findIndex(day => sameId(day.id, viewId));
-
-    D.curDay = current >= 0 ? current : clampIndex(oldCurrent, D.days.length);
-    uiState.dayView = view >= 0 ? view : clampIndex(oldView, D.days.length);
-  }
-}
-
-/**
- * 先序展平：父事件在前，子事件在后。
- * 返回 e / depth / list / parent / anc / path。
- * anc、path 仅包含祖先，不包含当前事件。
- */
-export function flattenEvents(events = []) {
-  const result = [];
-  const visited = new Set();
-
-  function walk(list, parent = null, anc = [], path = []) {
-    if (!Array.isArray(list)) return;
-    list.forEach(event => {
-      if (!event || typeof event !== 'object' || visited.has(event)) return;
-      visited.add(event);
-      result.push({
-        e: event, depth: anc.length, list, parent,
-        anc: [...anc], path: [...path]
-      });
-      walk(
-        event.children, event,
-        [...anc, event.id],
-        [...path, event.title || '未命名事件']
-      );
-    });
-  }
-
-  walk(events);
-  return result;
-}
-
-export function findEvent(did, eid) {
-  const day = dayById(did);
-  if (!day) return null;
-  const found = flattenEvents(day.events)
-    .find(({ e }) => sameId(e.id, eid));
-  if (!found) return null;
-
-  return {
-    day, ev: found.e, list: found.list,
-    parent: found.parent, depth: found.depth,
-    anc: found.anc, path: found.path
-  };
-}
-
-export function findEventAnywhere(eid) {
-  for (const day of D.days) {
-    const found = findEvent(day.id, eid);
-    if (found) return found;
-  }
-  return null;
-}
-
-function branchHasDone(event) {
-  return !!event.done ||
-    flattenEvents(event.children).some(({ e }) => !!e.done);
-}
-
-/**
- * 互斥容器的直接分支中，第一条含完成状态的分支为当前分支。
- * 旧数据已有多个分支完成时，仅计算显示状态，不静默删除存档状态。
- */
-export function lostEventIds(day) {
-  const lost = new Set();
-  const visited = new Set();
-
-  function walk(container, list, inheritedLost = false) {
-    if (!Array.isArray(list)) return;
-    const selected = !inheritedLost && container.exclusive
-      ? list.find(branchHasDone)
-      : null;
-
-    list.forEach(event => {
-      if (!event || visited.has(event)) return;
-      visited.add(event);
-
-      const excluded = inheritedLost || !!(selected && selected !== event);
-      if (excluded) lost.add(event.id);
-      walk(event, event.children, excluded);
-    });
-  }
-
-  if (day) walk(day, day.events);
-  return lost;
-}
-
-export function eventStats(day) {
-  const lost = lostEventIds(day);
-  const available = flattenEvents(day?.events)
-    .filter(({ e }) => !lost.has(e.id));
-
-  return {
-    n: available.length,
-    dn: available.filter(({ e }) => !!e.done).length,
-    lost
-  };
-}
-
-/**
- * 只修改完成状态，不保存、不重绘。
- * 日程和模组事项调用后自行 save()。
- */
-export function setEventDone(did, eid, value) {
-  const found = findEvent(did, eid);
-  if (!found) return false;
-  const next = !!value;
-  const { day, ev: event } = found;
-
-  if (next && lostEventIds(day).has(event.id)) {
-    toast('该事件属于已失去的分支，请先取消当前分支的完成状态');
-    return false;
-  }
-  if (!!event.done === next) return false;
-
-  if (next) {
-    // 在整条祖先路径上保证互斥容器只保留当前分支的完成状态。
-    const chain = [
-      ...found.anc.map(id => findEvent(day.id, id)?.ev),
-      event
-    ].filter(Boolean);
-
-    chain.forEach((branch, index) => {
-      const container = index === 0 ? day : chain[index - 1];
-      const siblings = index === 0 ? day.events : container.children;
-      if (!container.exclusive) return;
-
-      (siblings || []).forEach(sibling => {
-        if (sibling === branch) return;
-        sibling.done = false;
-        flattenEvents(sibling.children).forEach(({ e }) => { e.done = false; });
-      });
-    });
-  }
-
-  event.done = next;
-  addLog('day',
-    `「${day.title || '未命名日程'}」·「${event.title || '未命名事件'}」${next ? '已完成' : '取消完成'}`);
-  return true;
 }
 
 // ── 日志 ──────────────────────────────────────────────────
@@ -724,9 +529,55 @@ function updateModeButton() {
 }
 
 export function toggleMode() {
-  uiState.edit = !uiState.edit;
-  updateModeButton();
-  save();
+  if (modeSwitching) return false;
+  modeSwitching = true;
+  const scroll = captureModeScroll();
+
+  try {
+    // 先在旧模式下失焦，让原生 change 处理当前输入。
+    // 不对全部输入框伪造 change，避免触发无关操作。
+    const focused = document.activeElement;
+    if (focused?.matches?.(
+      'input, textarea, select, [contenteditable="true"]'
+    )) {
+      focused.blur();
+    }
+
+    // 各业务 input 已更新 D。
+    // 直接保存一次，不先发普通 UI 刷新来拆掉旧面板。
+    try {
+      saveData(D);
+    } catch (error) {
+      console.error('[mode] 切换前保存失败：', error);
+      toast('保存失败，已取消模式切换；请先导出备份');
+      return false;
+    }
+
+    // 保存成功后才能清除待执行任务。
+    // 避免旧防抖任务在切换后又重绘一次面板。
+    for (const lazySave of modeLazySaves) lazySave.cancel();
+
+    const previousEdit = uiState.edit;
+    uiState.edit = !previousEdit;
+    updateModeButton();
+    breakAttrLogMerge();
+
+    // 普通更新维持地图、图钉、快捷栏等现有联动。
+    window.dispatchEvent(new CustomEvent('trpg-ui-update'));
+
+    // 模式更新明确绕过“保护编辑焦点”的普通刷新限制。
+    window.dispatchEvent(new CustomEvent('trpg-mode-changed', {
+      detail: {
+        edit: uiState.edit,
+        previousEdit
+      }
+    }));
+
+    restoreModeScroll(scroll);
+    return true;
+  } finally {
+    modeSwitching = false;
+  }
 }
 
 // ── 导入、导出与重置 ──────────────────────────────────────
@@ -1036,3 +887,5 @@ Object.assign(window, {
   exportData, importData, resetData,
   openModLib, loadModuleFromLib, initCore
 });
+// 纯业务模块不再反向导入 core.js。
+configureTimeline({ toast, addLog });

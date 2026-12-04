@@ -491,13 +491,6 @@ Object.assign(window, {
   initP2PSync, broadcastP2P, handleP2PAction
 });
 
-// 仅负责绑定按钮；Peer 初始化由 app.js 明确调用。
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bindButton, { once: true });
-} else {
-  bindButton();
-}
-
 window.addEventListener('pagehide', event => {
   // BFCache 页面暂存不主动销毁，恢复后检查连接状态。
   if (event.persisted) return;

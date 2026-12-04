@@ -1,28 +1,18 @@
+import { validate, cleanEntry, cleanAction, convertOps, apply, scan } from './features/replay/model.js';
+
 // HOUSE_DM_REPLAY_STUDIO_V3
 // Independent editable replay draft. Never calls saveData/save/broadcastP2P.
 import { D, esc } from './data.js';
-import { toast, switchTab, breakAttrLogMerge } from './core.js';
+import { toast } from './shared/dom.js';
 
 const $ = id => document.getElementById(id);
 const clone = v => JSON.parse(JSON.stringify(v));
 const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
-const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
 const obj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
-const groups = ['rooms','chars','items','markers','meta'];
-const fields = {
-  rooms:['name','x','y','doors'],
-  chars:['kind','name','label','color','roomId','dead'],
-  items:['name','type','roomId','consumed','owners'],
-  markers:['label','text','color','x','y'],
-  meta:['dayId','title']
-};
 const KEY = 'house_dm_replay_draft_v3';
 const uid = () => globalThis.crypto?.randomUUID?.() ??
   `rp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 const safeColor = v => /^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(String(v)) ? v : '#8b92a4';
-const put = (o,k,v) => Object.defineProperty(o,k,{
-  value:v,enumerable:true,writable:true,configurable:true
-});
 const text = v => String(v ?? '');
 const filename = v => text(v).replace(/[\\/:*?"<>|]/g,'_').slice(0,90) || '回放';
 const emptyScene = () => ({rooms:{},chars:{},items:{},markers:{},meta:{}});
@@ -33,192 +23,6 @@ let warnings = [], recording = null, filter = '', mounted = false;
 let storageBlocked = false;
 const W = 1280, H = 720;
 
-function id(v) {
-  if(typeof v !== 'string' || !v || v.length > 200 ||
-     ['__proto__','prototype','constructor'].includes(v)) throw Error('对象 ID 无效');
-  return v;
-}
-function string(v,max=10000) {
-  if(typeof v !== 'string' || v.length > max) throw Error('文本字段无效或过长');
-  return v;
-}
-function number(v) {
-  if(typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v)>1000000)
-    throw Error('数值无效或超出范围');
-  return v;
-}
-function attr(v) {
-  if(!obj(v)) throw Error('属性必须是对象');
-  const val = typeof v.val === 'number' ? number(v.val) : string(v.val);
-  return {id:id(v.id),name:string(v.name ?? '',500),val};
-}
-function fieldValue(g,f,v) {
-  if(!fields[g]?.includes(f)) throw Error('不支持的状态字段');
-  if(f==='x'||f==='y') return number(v);
-  if(f==='dead'||f==='consumed') {
-    if(typeof v!=='boolean') throw Error(`${f} 必须是 true 或 false`);
-    return v;
-  }
-  if(f==='owners') {
-    if(!Array.isArray(v)||v.length>1000) throw Error('owners 必须是角色 ID 数组');
-    return [...new Set(v.map(id))];
-  }
-  if(f==='doors') {
-    if(!obj(v)) throw Error('doors 必须是对象');
-    const out={};
-    for(const side of ['N','E','S','W']) {
-      if(!own(v,side)) continue;
-      const d=v[side];
-      if(!obj(d)||!['door','open','lock','out','in'].includes(d.t))
-        throw Error('门类型无效');
-      out[side]={t:d.t};
-    }
-    return out;
-  }
-  return string(v);
-}
-function cleanRecord(g,k,v) {
-  if(!obj(v)) throw Error(`${g}/${k} 必须是对象`);
-  const defaults={
-    name:'',label:'',kind:'other',color:'#8b92a4',roomId:'',dead:false,
-    type:'item',consumed:false,owners:[],x:0,y:0,doors:{},text:'',dayId:'',title:''
-  };
-  const out=g==='meta'?{}:{id:k};
-  for(const f of fields[g]) out[f]=fieldValue(g,f,v[f] ?? defaults[f]);
-  if(g==='chars') {
-    if(!Array.isArray(v.attrs || [])||(v.attrs || []).length>500)
-      throw Error('属性列表无效');
-    out.attrs=(v.attrs || []).map(attr);
-    if(new Set(out.attrs.map(a=>a.id)).size!==out.attrs.length)
-      throw Error('角色内属性 ID 重复');
-  }
-  return out;
-}
-function cleanScene(v) {
-  if(!obj(v)) throw Error('缺少初始快照');
-  const out=emptyScene();
-  for(const g of groups) {
-    if(!obj(v[g])) throw Error(`初始快照缺少 ${g}`);
-    const entries=Object.entries(v[g]);
-    if(entries.length>(g==='rooms'?2500:10000)) throw Error('初始快照过大');
-    for(const [k,r] of entries) put(out[g],id(k),cleanRecord(g,k,r));
-  }
-  return out;
-}
-function cleanAction(a) {
-  if(!obj(a)||!groups.includes(a.group)) throw Error('状态操作分组无效');
-  const k=id(a.id), out={kind:a.kind,group:a.group,id:k};
-  if(a.kind==='add') out.value=cleanRecord(a.group,k,a.value);
-  else if(a.kind==='remove') {}
-  else if(a.kind==='set') {
-    out.field=string(a.field,100);
-    out.value=fieldValue(a.group,out.field,a.value);
-  } else if(a.kind==='attr') {
-    if(a.group!=='chars') throw Error('属性操作只能针对角色');
-    out.attrId=id(a.attrId);
-    out.value=a.value===null?null:attr(a.value);
-    if(out.value && out.value.id!==out.attrId) throw Error('属性 ID 不一致');
-  } else throw Error('操作 kind 必须为 add/remove/set/attr');
-  return out;
-}
-function cleanEntry(e) {
-  if(!obj(e)||!Array.isArray(e.actions)||e.actions.length>5000)
-    throw Error('日志条目或操作列表无效');
-  const duration=number(e.duration ?? 1200);
-  if(duration<200||duration>60000) throw Error('条目时长应为 200～60000 毫秒');
-  const day=number(e.day ?? 1);
-  if(day<1||!Number.isInteger(day)) throw Error('Day 必须是正整数');
-  return {
-    id:id(e.id),text:string(e.text ?? ''),type:string(e.type ?? 'text',100),
-    color:safeColor(e.color),day,ts:numberTimestamp(e.ts ?? Date.now()),
-    duration,actor:e.actor? id(e.actor):null,historical:e.historical!==false,
-    baseline:e.baseline===true,actions:e.actions.map(cleanAction)
-  };
-}
-function numberTimestamp(v) {
-  if(typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>8640000000000000)
-    throw Error('时间戳无效');
-  return v;
-}
-function validate(v) {
-  if(!obj(v)||v.format!=='house-dm-replay'||v.version!==3)
-    throw Error('不是本版回放存档；请勿导入模组备份');
-  if(!Array.isArray(v.entries)||v.entries.length>10000) throw Error('日志数量无效');
-  const entries=v.entries.map(cleanEntry);
-  if(new Set(entries.map(e=>e.id)).size!==entries.length) throw Error('日志 ID 重复');
-  if(entries.filter(e=>e.baseline).length>1) throw Error('初始状态条目重复');
-  const settings=v.settings || {};
-  const speed=[.5,1,2,4].includes(settings.speed)?settings.speed:1;
-  return {
-    format:'house-dm-replay',version:3,id:id(v.id),name:string(v.name ?? '回放',500),
-    base:cleanScene(v.base),entries,settings:{speed,follow:settings.follow!==false}
-  };
-}
-
-// Whole-record history is converted into field-level changes.
-// A later movement must not accidentally restore an earlier HP value.
-function convertOps(ops) {
-  const out=[];
-  for(const o of ops || []) {
-    if(!groups.includes(o.group)) continue;
-    const g=o.group,k=id(String(o.id));
-    const a=o.before==null?null:cleanRecord(g,k,o.before);
-    const b=o.after==null?null:cleanRecord(g,k,o.after);
-    if(!a&&!b) continue;
-    if(!a) {out.push({kind:'add',group:g,id:k,value:b});continue;}
-    if(!b) {out.push({kind:'remove',group:g,id:k});continue;}
-    for(const f of fields[g]) if(!same(a[f],b[f]))
-      out.push({kind:'set',group:g,id:k,field:f,value:clone(b[f])});
-    if(g==='chars') {
-      const old=new Map(a.attrs.map(v=>[v.id,v]));
-      const next=new Map(b.attrs.map(v=>[v.id,v]));
-      for(const aid of new Set([...old.keys(),...next.keys()])) {
-        if(!same(old.get(aid) ?? null,next.get(aid) ?? null))
-          out.push({kind:'attr',group:g,id:k,attrId:aid,value:clone(next.get(aid) ?? null)});
-      }
-    }
-  }
-  return out;
-}
-function apply(s,actions,issues) {
-  for(const a of actions) {
-    const list=s[a.group], exists=own(list,a.id);
-    if(a.kind==='add') {
-      if(exists) {issues?.push(`对象已存在，跳过新增：${a.id}`);continue;}
-      put(list,a.id,clone(a.value));
-    } else if(a.kind==='remove') {
-      if(!exists) issues?.push(`删除目标不存在：${a.id}`);
-      delete list[a.id];
-    } else {
-      if(!exists) {issues?.push(`目标不存在，已跳过：${a.id}`);continue;}
-      if(a.kind==='set') list[a.id][a.field]=clone(a.value);
-      else {
-        const attrs=list[a.id].attrs;
-        const index=attrs.findIndex(v=>v.id===a.attrId);
-        if(a.value===null) {if(index>=0) attrs.splice(index,1);}
-        else if(index<0) attrs.push(clone(a.value));
-        else attrs[index]=clone(a.value);
-      }
-    }
-  }
-}
-function references(s,out) {
-  for(const c of Object.values(s.chars))
-    if(c.roomId&&!own(s.rooms,c.roomId)) out.push(`${c.label} 指向不存在的房间`);
-  for(const i of Object.values(s.items)) {
-    if(i.roomId&&!own(s.rooms,i.roomId)) out.push(`${i.name} 指向不存在的房间`);
-    for(const k of i.owners) if(!own(s.chars,k)) out.push(`${i.name} 的持有人不存在`);
-  }
-}
-function scan(v) {
-  const s=clone(v.base), issues=[];
-  references(s,issues);
-  v.entries.forEach((e,i)=>{
-    const current=[];apply(s,e.actions,current);references(s,current);
-    for(const w of current) if(issues.length<100) issues.push(`第 ${i+1} 条：${w}`);
-  });
-  return [...new Set(issues)];
-}
 function stateBefore(n) {
   const s=clone(draft.base);
   for(let i=0;i<n;i++) apply(s,draft.entries[i].actions);
@@ -699,18 +503,97 @@ function lines(ctx,t,max,count) {
   if(line) result.push(line);
   return result.slice(0,count);
 }
+// HOUSE_DM_REPLAY_THEME_V1
+// 读取回放页面实际继承的主题变量，而非猜测主题类名。
+// 每帧检查变量签名，仅在配色变化时重新解析颜色。
+let replayThemeCache = null;
+let replayThemeSignature = null;
+let replayThemeProbe = null;
+
+function replayTheme() {
+  const host = $('pageReplay');
+  const style = getComputedStyle(host);
+  const variables = [
+    '--bg', '--panel', '--line', '--text', '--mute', '--accent'
+  ];
+  const signature = JSON.stringify(
+    variables.map(name => style.getPropertyValue(name).trim())
+  );
+
+  if (replayThemeCache && signature === replayThemeSignature)
+    return replayThemeCache;
+
+  if (!replayThemeProbe?.isConnected) {
+    replayThemeProbe = document.createElement('span');
+    replayThemeProbe.setAttribute('aria-hidden', 'true');
+    replayThemeProbe.style.cssText =
+      'position:absolute;visibility:hidden;pointer-events:none;' +
+      'width:0;height:0;overflow:hidden;';
+    host.append(replayThemeProbe);
+  }
+
+  const resolve = (name, fallback) => {
+    replayThemeProbe.style.color = `var(${name}, ${fallback})`;
+    return getComputedStyle(replayThemeProbe).color;
+  };
+
+  const palette = {
+    bg: resolve('--bg', '#14161b'),
+    panel: resolve('--panel', '#232732'),
+    line: resolve('--line', '#3a4050'),
+    text: resolve('--text', '#e1e4ea'),
+    mute: resolve('--mute', '#8b92a4'),
+    accent: resolve('--accent', '#d8893a')
+  };
+
+  // RGB 由浏览器解析，支持十六进制、rgb() 与嵌套 var()。
+  const rgb = palette.bg.match(/[\d.]+/g)?.map(Number) || [20,22,27];
+  const light = (
+    rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722
+  ) > 145;
+
+  Object.assign(palette, {
+    loss: light ? '#b42318' : '#ff9290',
+    gain: light ? '#087f5b' : '#4cc9a0',
+    move: light ? '#096a9e' : '#4aa8d8',
+    door: light ? '#94601e' : '#c8955a',
+    lock: light ? '#b42318' : '#e0605e',
+    shadow: light ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,0.85)'
+  });
+
+  replayThemeSignature = signature;
+  replayThemeCache = palette;
+  return palette;
+}
+
+// 角色/图钉的颜色属于数据，不随主题覆盖。
+// 只调整圆点上的文字，避免浅色字落在浅色圆点上。
+function replayTokenText(value) {
+  let hex = safeColor(value).slice(1);
+  if (hex.length === 3)
+    hex = [...hex].map(c => c + c).join('');
+  const rgb = [0,2,4].map(i => parseInt(hex.slice(i,i+2),16) / 255);
+  const linear = rgb.map(v =>
+    v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  );
+  const luminance =
+    linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+  return luminance > 0.179 ? '#101217' : '#ffffff';
+}
+
 function draw(dt) {
   const canvas=$('rsCanvas');if(!canvas) return;
   const ctx=canvas.getContext('2d');
+  const palette=replayTheme();
   ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
   ctx.globalAlpha=1;ctx.lineWidth=1;ctx.textAlign='left';ctx.textBaseline='middle';
-  ctx.fillStyle='#14161b';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=palette.bg;ctx.fillRect(0,0,W,H);
   const p=focus?animated(focus):null;
   if(draft?.settings.follow&&p) {
     const factor=1-Math.exp(-dt/160);
     camera.x+=(W*.45-p.x-camera.x)*factor;camera.y+=(H*.46-p.y-camera.y)*factor;
   }
-  ctx.strokeStyle='#20242c';ctx.beginPath();
+  ctx.strokeStyle=palette.line;ctx.beginPath();
   for(let x=((camera.x%20)+20)%20;x<W;x+=20) {ctx.moveTo(x,0);ctx.lineTo(x,H);}
   for(let y=((camera.y%20)+20)%20;y<H;y+=20) {ctx.moveTo(0,y);ctx.lineTo(W,y);}
   ctx.stroke();
@@ -730,14 +613,14 @@ function draw(dt) {
     for(const r of Object.values(scene.rooms)) {
       const q=pointRoom(scene,r.id);
       if(q.x+camera.x>W||q.x+camera.x+140<0||q.y+camera.y>H||q.y+camera.y+110<0) continue;
-      box(ctx,q.x,q.y,140,110,'#232732','#3a4050');
-      ctx.fillStyle='#e1e4ea';ctx.fillText(short(ctx,r.name,120),q.x+10,q.y+20);
-      ctx.fillStyle='#8b92a4';ctx.font='11px "Microsoft YaHei",sans-serif';
+      box(ctx,q.x,q.y,140,110,palette.panel,palette.line);
+      ctx.fillStyle=palette.text;ctx.fillText(short(ctx,r.name,120),q.x+10,q.y+20);
+      ctx.fillStyle=palette.mute;ctx.font='11px "Microsoft YaHei",sans-serif';
       const c=counts.get(r.id);ctx.fillText(c?`物资 ${c[1]}/${c[0]}`:'—',q.x+10,q.y+96);
       const offsets={N:[62,-2],S:[62,108],W:[-4,50],E:[134,50]};
       for(const [side,d] of Object.entries(r.doors)) {
         const o=offsets[side];if(!o) continue;
-        ctx.fillStyle=d.t==='lock'?'#e0605e':'#c8955a';
+        ctx.fillStyle=d.t==='lock'?palette.lock:palette.door;
         ctx.fillText(({lock:'锁',open:'通',out:'出',in:'入'})[d.t]||'门',q.x+o[0],q.y+o[1]);
       }
       ctx.font='14px "Microsoft YaHei",sans-serif';
@@ -746,35 +629,35 @@ function draw(dt) {
       const q=animated(a.id);if(!q) continue;
       ctx.globalAlpha=a.dead?.5:1;ctx.fillStyle=safeColor(a.color);
       ctx.beginPath();ctx.arc(q.x,q.y,10,0,Math.PI*2);ctx.fill();
-      if(a.id===focus) {ctx.strokeStyle='#d8893a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,15,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;}
-      ctx.fillStyle='#101217';ctx.textAlign='center';ctx.font='bold 11px "Microsoft YaHei",sans-serif';
+      if(a.id===focus) {ctx.strokeStyle=palette.accent;ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,15,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;}
+      ctx.fillStyle=replayTokenText(a.color);ctx.textAlign='center';ctx.font='bold 11px "Microsoft YaHei",sans-serif';
       ctx.fillText([...text(a.label || '?')][0],q.x,q.y);
     }
     ctx.globalAlpha=1;ctx.textAlign='center';
     for(const m of Object.values(scene.markers)) {
       ctx.fillStyle=safeColor(m.color);ctx.beginPath();ctx.arc(m.x+13,m.y+13,13,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#fff';ctx.fillText(m.text || [...text(m.label || '?')][0],m.x+13,m.y+13);
+      ctx.fillStyle=replayTokenText(m.color);ctx.fillText(m.text || [...text(m.label || '?')][0],m.x+13,m.y+13);
     }
     ctx.restore();ctx.textAlign='left';
   } else {
-    ctx.fillStyle='#8b92a4';ctx.fillText(draft?'旧日志没有历史快照，此阶段只显示文字提示。':'请生成或导入回放版本',390,350);
+    ctx.fillStyle=palette.mute;ctx.fillText(draft?'旧日志没有历史快照，此阶段只显示文字提示。':'请生成或导入回放版本',390,350);
   }
-  box(ctx,12,12,Math.min(650,W-24),34,'#1c1f26');
-  ctx.font='14px "Microsoft YaHei",sans-serif';ctx.fillStyle='#d8893a';
+  box(ctx,12,12,Math.min(650,W-24),34,palette.panel);
+  ctx.font='14px "Microsoft YaHei",sans-serif';ctx.fillStyle=palette.accent;
   ctx.fillText(short(ctx,draft?.name || '独立回放',620),24,29);
-  ctx.fillStyle='#8b92a4';ctx.textAlign='right';
+  ctx.fillStyle=palette.mute;ctx.textAlign='right';
   ctx.fillText(`${cursor} / ${draft?.entries.length || 0}`,W-20,29);ctx.textAlign='left';
   const actor=available&&scene.chars[focus];
   if(actor) {
-    box(ctx,12,H-142,380,130,'#1c1f26','#2e3444');
+    box(ctx,12,H-142,380,130,palette.panel,palette.line);
     ctx.fillStyle=safeColor(actor.color);ctx.font='bold 15px "Microsoft YaHei",sans-serif';
     ctx.fillText(short(ctx,actor.label,355),24,H-120);
-    ctx.font='12px "Microsoft YaHei",sans-serif';ctx.fillStyle='#e1e4ea';
+    ctx.font='12px "Microsoft YaHei",sans-serif';ctx.fillStyle=palette.text;
     const a=actor.attrs.map(a=>`${a.name} ${a.val}`).join('   ');
     lines(ctx,a,352,2).forEach((t,i)=>ctx.fillText(t,24,H-94+i*20));
     const items=Object.values(scene.items).filter(i=>i.owners.includes(actor.id))
       .map(i=>`${i.name}${i.consumed?'（已消耗）':''}`).join('、') || '暂无持有物资';
-    ctx.fillStyle='#8b92a4';
+    ctx.fillStyle=palette.mute;
     lines(ctx,items,352,2).forEach((t,i)=>ctx.fillText(t,24,H-50+i*18));
   }
 bubbles=bubbles.filter(b=>clock-b.born<b.life);
@@ -807,19 +690,19 @@ const bw=230,bh=28,gap=6;
   if(placed.some(overlap)) return;
   placed.push({x,y});
   ctx.globalAlpha=Math.max(0,Math.min(1,age/120,(b.life-age)/300));
-  const tone=b.tone==='loss'?'#d9534f':
-    b.tone==='gain'?'#4cc9a0':
-    b.tone==='move'?'#4aa8d8':'#d8893a';
-  box(ctx,x,y,bw,bh,'rgba(20,22,27,0.55)',
-    'rgba(139,146,164,0.22)',5);
+  const tone=b.tone==='loss'?palette.loss:
+    b.tone==='gain'?palette.gain:
+    b.tone==='move'?palette.move:palette.accent;
+  box(ctx,x,y,bw,bh,palette.panel,
+    palette.line,5);
   ctx.fillStyle=tone;
   ctx.fillRect(x,y+6,2,16);
-  ctx.fillStyle=b.tone==='loss'?'#ff9290':'#eef0f5';
+  ctx.fillStyle=b.tone==='loss'?palette.loss:palette.text;
   ctx.font='11px "Microsoft YaHei",sans-serif';
   ctx.textAlign='left';
   ctx.textBaseline='middle';
   ctx.save();
-  ctx.shadowColor='rgba(0,0,0,0.85)';
+  ctx.shadowColor=palette.shadow;
   ctx.shadowBlur=3;
   ctx.shadowOffsetY=1;
   ctx.fillText(short(ctx,b.text.replace(/\s+/g,' '),bw-20),x+9,y+14);
@@ -1104,25 +987,40 @@ function mount() {
   });
   window.addEventListener('pagehide',()=>finishRecording(true));
   // Real data changes deliberately do not replace the independent draft.
-  const stored=localStorage.getItem(KEY);
-  if(stored) {
-    try {
-      draft=validate(JSON.parse(stored));warnings=scan(draft);
-      $('rsName').value=draft.name;$('rsSpeed').value=String(draft.settings.speed);
-      $('rsFollow').checked=draft.settings.follow;$('rsTo').value=draft.entries.length;
+
+  try {
+    const stored=localStorage.getItem(KEY);
+    if(stored) {
+      const restored=validate(JSON.parse(stored));
+      const issues=scan(restored);
+      draft=restored;
+      warnings=issues;
+      $('rsName').value=draft.name;
+      $('rsSpeed').value=String(draft.settings.speed);
+      $('rsFollow').checked=draft.settings.follow;
+      $('rsTo').value=draft.entries.length;
       seek(0,true);
-    } catch(e) {
-      storageBlocked=true;console.error('本地回放读取失败，禁止自动覆盖：',e);
-      toast('本地回放读取失败，已保护原数据');
     }
+  } catch(error) {
+    draft=null;
+    storageBlocked=true;
+    console.error('本地回放读取失败，禁止自动覆盖：',error);
+    toast('本地回放读取失败，已保护原数据');
   }
   renderList();editor();sync();draw(16);requestAnimationFrame(tick);
 }
-const stylesheet=document.createElement('link');
-stylesheet.rel='stylesheet';stylesheet.href=new URL('../css/replay.css',import.meta.url).href;
-document.head.append(stylesheet);
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
-else mount();
+
+export function initReplay() {
+  if (!document.querySelector('link[data-house-dm-replay]')) {
+    const stylesheet=document.createElement('link');
+    stylesheet.rel='stylesheet';
+    stylesheet.dataset.houseDmReplay='true';
+    stylesheet.href=new URL('../css/replay.css',import.meta.url).href;
+    document.head.append(stylesheet);
+  }
+  mount();
+}
+
 export function exitReplay() {
   playing=false;pausedFreeze=true;finishRecording(true);sync();
 }
