@@ -1,6 +1,11 @@
 // js/data.js — 数据工厂、存档迁移、本地保存与查询
 // 注意：本文件不能导入自身，也不承担界面渲染职责。
 
+// HOUSE_DM_REPLAY_V1
+import {
+  initReplayRecording, recordReplaySave, ensureReplayBaseline
+} from './replayRecord.js';
+
 export const KEY = 'trpg_module_v1';
 
 export const uid = () =>
@@ -86,6 +91,7 @@ export const blankCard = () => ({
 });
 
 export const blankBg = (index = 0) => ({
+  replayId: uid(),
   identity: '',
   skills: [],
   goals: [],
@@ -388,6 +394,7 @@ export function migrate(data) {
 
   const roomExists = id => rooms.some(room => room.id === id);
 
+  const replayPlayerIds = new Set();
   data.players.forEach((_, index) => {
     if (backgrounds[index] == null) backgrounds[index] = blankBg(index);
     const bg = backgrounds[index];
@@ -395,6 +402,9 @@ export function migrate(data) {
       throw new TypeError(`bg[${index}] 必须是对象`);
     }
 
+    if (typeof bg.replayId !== 'string' || !bg.replayId ||
+        replayPlayerIds.has(bg.replayId)) bg.replayId = uid();
+    replayPlayerIds.add(bg.replayId);
     fixCharacter(bg, PALETTE[index % PALETTE.length]);
     stringFields(bg, ['identity', 'ho']);
 
@@ -511,6 +521,7 @@ export function loadLocalData() {
 
 // 保持顶层引用稳定，兼容 ES Module 导入与 window.D。
 export const D = loadLocalData();
+initReplayRecording(D);
 
 export function saveData(newData = D) {
   if (!isObject(newData)) throw new TypeError('保存数据必须是对象');
@@ -519,12 +530,16 @@ export function saveData(newData = D) {
     throw new Error('原存档读取失败，请先保留原存档，再显式导入备份或重置');
   }
 
+  // HOUSE_DM_REPLAY_BASELINE_V2
+  if (newData === D) recordReplaySave(D);
+  else ensureReplayBaseline(newData);
   const serialized = JSON.stringify(newData);
   localStorage.setItem(KEY, serialized);
 
   if (newData !== D) {
     Object.keys(D).forEach(key => { delete D[key]; });
     Object.assign(D, newData);
+    initReplayRecording(D);
   }
 
   localReadFailed = false;

@@ -123,6 +123,7 @@ export function duplicatePlayer(value) {
   const copy = JSON.parse(JSON.stringify(D.bg[index]));
   const inserted = index + 1;
 
+  copy.replayId = uid();
   copy.roomId = '';
   copy.dead = false;
   copy.presetAttrs = (copy.presetAttrs || [])
@@ -824,7 +825,8 @@ document.addEventListener('click', event => {
     if (itemButton.dataset.playerItemAction === 'consume') {
       item.consumed = !item.consumed;
       addLog('item',
-        `「${item.name || '未命名'}」${item.consumed ? '已消耗' : '恢复未消耗'}`);
+        `「${item.name || '未命名'}」${item.consumed ? '已消耗' : '恢复未消耗'}`,
+        pcolor(index), `p:${D.bg[index].replayId}`);
       save();
       window.renderSide?.();
     } else if (uiState.edit) {

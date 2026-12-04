@@ -18,6 +18,8 @@ import * as moduleItems from './moduleItems.js';
 
 // 拖拽模块通过事件委托工作，无需额外初始化。
 import './moduleDrag.js';
+// HOUSE_DM_REPLAY_V1
+import './replay.js';
 
 // attr.js、card.js 已由 players.js / npc.js 静态导入，
 // 浏览器会确保同一个 ES Module 只执行一次。

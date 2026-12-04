@@ -328,11 +328,15 @@
           "attrs": [
             {
               "name": "HP",
-              "val": "10"
+              "val": "10",
+              "id": "39a40551-b579-4397-a3be-b63b704883d4",
+              "show": true
             },
             {
               "name": "AC/护甲",
-              "val": "10"
+              "val": "10",
+              "id": "6a03e7e3-7e32-4288-bd61-efef87c20af8",
+              "show": true
             }
           ],
           "actions": [
@@ -462,11 +466,15 @@
           "attrs": [
             {
               "name": "HP",
-              "val": "10"
+              "val": "10",
+              "id": "c393476b-d25e-4d70-aa67-ef074499fdb9",
+              "show": true
             },
             {
               "name": "AC/护甲",
-              "val": "10"
+              "val": "10",
+              "id": "33f6ed0a-2a3f-4011-ba8d-02c16b1c738a",
+              "show": true
             }
           ],
           "actions": [
@@ -635,11 +643,15 @@
           "attrs": [
             {
               "name": "HP",
-              "val": "10"
+              "val": "10",
+              "id": "9db22fbc-786d-4aaa-8df4-4b5e6b5e2b8d",
+              "show": true
             },
             {
               "name": "AC/护甲",
-              "val": "10"
+              "val": "10",
+              "id": "a241cb98-3832-44fe-950f-0598d6a7aaf3",
+              "show": true
             }
           ],
           "actions": [
@@ -789,11 +801,15 @@
           "attrs": [
             {
               "name": "HP",
-              "val": "10"
+              "val": "10",
+              "id": "e2efec2d-1b4a-4ee4-b6d3-fbe1e3358978",
+              "show": true
             },
             {
               "name": "AC/护甲",
-              "val": "10"
+              "val": "10",
+              "id": "6255a788-f25e-4557-8d99-9fb0fc7f8792",
+              "show": true
             }
           ],
           "actions": [
@@ -1069,11 +1085,15 @@
           "attrs": [
             {
               "name": "HP",
-              "val": "10"
+              "val": "10",
+              "id": "dd5a88f2-b0c3-4f04-892e-a0b809d1b3fe",
+              "show": true
             },
             {
               "name": "AC/护甲",
-              "val": "10"
+              "val": "10",
+              "id": "26fca666-b731-48db-a912-e3a1a2ce496a",
+              "show": true
             }
           ],
           "actions": [
@@ -1218,11 +1238,15 @@
           "attrs": [
             {
               "name": "HP",
-              "val": "10"
+              "val": "10",
+              "id": "87be21bf-bb6b-42f1-9555-987a7c71d2b5",
+              "show": true
             },
             {
               "name": "AC/护甲",
-              "val": "10"
+              "val": "10",
+              "id": "0ebf2e08-78fb-4b62-9724-d00a233d4de4",
+              "show": true
             }
           ],
           "actions": [
@@ -1294,11 +1318,15 @@
           "attrs": [
             {
               "name": "HP",
-              "val": "10"
+              "val": "10",
+              "id": "22b71bb3-360f-434b-9774-15199e48eb29",
+              "show": true
             },
             {
               "name": "AC/护甲",
-              "val": "10"
+              "val": "10",
+              "id": "32ffc4e4-a861-45e7-9602-838b11013743",
+              "show": true
             }
           ],
           "actions": [
@@ -1352,11 +1380,15 @@
           "attrs": [
             {
               "name": "HP",
-              "val": "10"
+              "val": "10",
+              "id": "5c969c2c-c76f-4dfe-8898-ffea7ecf7779",
+              "show": true
             },
             {
               "name": "AC/护甲",
-              "val": "10"
+              "val": "10",
+              "id": "10b4d890-fa4b-44f6-9beb-d2fc1b75e6cc",
+              "show": true
             }
           ],
           "actions": [
@@ -1489,37 +1521,44 @@
       {
         "id": "bykjset",
         "name": "力量",
-        "show": true
+        "show": true,
+        "val": 0
       },
       {
         "id": "gvrif9z",
         "name": "技巧",
-        "show": true
+        "show": true,
+        "val": 0
       },
       {
         "id": "yc32x6d",
         "name": "敏捷",
-        "show": true
+        "show": true,
+        "val": 0
       },
       {
         "id": "61gvg4g",
         "name": "勇气",
-        "show": true
+        "show": true,
+        "val": 0
       },
       {
         "id": "po224zg",
         "name": "观察",
-        "show": true
+        "show": true,
+        "val": 0
       },
       {
         "id": "9dv3u1a",
         "name": "理智",
-        "show": true
+        "show": true,
+        "val": 0
       },
       {
         "id": "g5nf0zs",
         "name": "口才",
-        "show": true
+        "show": true,
+        "val": 0
       }
     ]
   },
@@ -1587,7 +1626,9 @@
           "label": "星座",
           "val": ""
         }
-      ]
+      ],
+      "replayId": "7802e594-7c6b-433e-ae61-d59c8264c623",
+      "ho": ""
     },
     {
       "identity": "你经营着一家孤儿院，它就是你的田，没人要的蠢孩子们就是你的庄稼。可自从十年前最大的客人消声匿迹后生意就一直不好，更糟的是最近由于失踪案你的孤儿院也遭到调查…这时你收到了来自老主顾的邀请信-一笔逃跑资金?这太棒了！一封匿名信告诉你参加者中有警察?喔，天杀的坏运气。",
@@ -1609,7 +1650,8 @@
           "9dv3u1a": 0
         },
         "items": "",
-        "other": ""
+        "other": "",
+        "name": ""
       },
       "color": "#e8a13a",
       "roomId": "xjt9smv",
@@ -1636,7 +1678,9 @@
           "label": "星座",
           "val": ""
         }
-      ]
+      ],
+      "replayId": "4459730f-2cdf-43fa-a79c-f61438c9abbf",
+      "ho": ""
     },
     {
       "identity": "这个城市正发生着多宗失踪人口案件，你的同事却对可疑的冒险游戏坐视不理。你决定自己来，线索不多，唯一能确定的就是，疑犯也在这里。",
@@ -1655,7 +1699,8 @@
           "g5nf0zs": 0
         },
         "items": "",
-        "other": ""
+        "other": "",
+        "name": ""
       },
       "color": "#e6d24a",
       "roomId": "xjt9smv",
@@ -1682,7 +1727,9 @@
           "label": "星座",
           "val": ""
         }
-      ]
+      ],
+      "replayId": "f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+      "ho": ""
     },
     {
       "identity": "你的恋人安奈林是这里的家庭教师，他曾经有一段时间神色不安想对你说些什么但你错过了，而他在一个普通的下午后再没有回来。你疯了一样去大宅找他却只看见了一个血腥可怕的凶案现场，在被驱赶时你目睹警察惊惶地从庄园逃走…随着时间过去你成了一个真正的疯子，一个说谎癖，总觉得你的恋人仍然在克罗特大宅内等你，而这可能是你唯一接他回家的机会。",
@@ -1700,7 +1747,8 @@
           "gvrif9z": 0
         },
         "items": "",
-        "other": ""
+        "other": "",
+        "name": ""
       },
       "color": "#8bc34a",
       "roomId": "xjt9smv",
@@ -1727,7 +1775,9 @@
           "label": "星座",
           "val": ""
         }
-      ]
+      ],
+      "replayId": "b5a3db13-ab53-4b49-99cf-8852181988d5",
+      "ho": ""
     },
     {
       "identity": "刚走进大宅你就感到一股恶意，你意识这里有不可名状的事物存在，于是决定一心一意逃出大宅。",
@@ -1743,7 +1793,8 @@
         },
         "vals": {},
         "items": "",
-        "other": ""
+        "other": "",
+        "name": ""
       },
       "color": "#4cc9a0",
       "roomId": "xjt9smv",
@@ -1770,7 +1821,9 @@
           "label": "星座",
           "val": ""
         }
-      ]
+      ],
+      "replayId": "88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+      "ho": ""
     },
     {
       "identity": "你一直醉心于黑魔法和神秘学，这次或许是你深造的好机会…谁又能抵抗那个呼唤呢?",
@@ -1786,7 +1839,8 @@
         },
         "vals": {},
         "items": "",
-        "other": ""
+        "other": "",
+        "name": ""
       },
       "color": "#4aa8d8",
       "roomId": "xjt9smv",
@@ -1813,7 +1867,9 @@
           "label": "星座",
           "val": ""
         }
-      ]
+      ],
+      "replayId": "27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+      "ho": ""
     },
     {
       "identity": "偷盗的恶习令你惹恼了黑帮，他们命令你从这闹鬼的屋子里找点值钱古董，假如做不到你可能会落得比死亡更悲惨的下场…",
@@ -1829,7 +1885,8 @@
         },
         "vals": {},
         "items": "",
-        "other": ""
+        "other": "",
+        "name": ""
       },
       "color": "#6c7be0",
       "roomId": "xjt9smv",
@@ -1856,7 +1913,9 @@
           "label": "星座",
           "val": ""
         }
-      ]
+      ],
+      "replayId": "84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+      "ho": ""
     }
   ],
   "days": [
@@ -1874,7 +1933,8 @@
           "type": "normal",
           "children": [],
           "exclusive": false,
-          "entries": []
+          "entries": [],
+          "text": ""
         }
       ],
       "section": "intro",
@@ -1894,7 +1954,8 @@
           "children": [],
           "exclusive": false,
           "entries": [],
-          "type": "normal"
+          "type": "normal",
+          "text": ""
         }
       ],
       "section": "intro",
@@ -1920,7 +1981,8 @@
               "cond": "此条发给PL。设定冲突时以角色卡为准合理化",
               "result": "HO1-过去的从未过去，它仍然日日夜夜煎熬著你\nHO2-你亲自为自己掘墓，但在躺进去前总得拉个垫背的\nHO3-为达目的无所不用其极，就别管是不是脑子一热了\nHO4-那个人一直在等你，这也是你的幻想吗？\nHO5-多奢侈啊，你只想平平淡淡地活著罢了\nHO6-人生有许多条分岔路，在你脚下这条是要往星星上去的\nHO7-从一个笼牢到另一个笼牢，你缺的只是一把钥匙，或者一把刀"
             }
-          ]
+          ],
+          "text": ""
         },
         {
           "id": "xv2epht",
@@ -1931,7 +1993,8 @@
           "type": "normal",
           "children": [],
           "exclusive": false,
-          "entries": []
+          "entries": [],
+          "text": ""
         }
       ],
       "section": "intro",
@@ -1951,7 +2014,8 @@
           "children": [],
           "exclusive": false,
           "entries": [],
-          "type": "normal"
+          "type": "normal",
+          "text": ""
         },
         {
           "id": "tz8767m",
@@ -1978,7 +2042,8 @@
               "cond": "默认：骰1d6（+属性值）>某值则成功",
               "result": "KP可自行决定难度和骰几d6"
             }
-          ]
+          ],
+          "text": ""
         }
       ],
       "section": "rules",
@@ -2012,7 +2077,8 @@
                   "cond": "哪里有？",
                   "result": "大门、雕塑走廊至天井之间的门"
                 }
-              ]
+              ],
+              "text": ""
             },
             {
               "id": "ylx5xnu",
@@ -2023,7 +2089,8 @@
               "type": "normal",
               "children": [],
               "exclusive": false,
-              "entries": []
+              "entries": [],
+              "text": ""
             },
             {
               "id": "mhv4dnl",
@@ -2034,7 +2101,8 @@
               "type": "normal",
               "children": [],
               "exclusive": false,
-              "entries": []
+              "entries": [],
+              "text": ""
             },
             {
               "id": "v8rtuqa",
@@ -2044,11 +2112,14 @@
               "done": false,
               "children": [],
               "exclusive": false,
-              "entries": []
+              "entries": [],
+              "text": "",
+              "type": "normal"
             }
           ],
           "exclusive": false,
-          "entries": []
+          "entries": [],
+          "text": ""
         }
       ],
       "section": "rules",
@@ -2067,7 +2138,8 @@
           "type": "normal",
           "children": [],
           "exclusive": false,
-          "entries": []
+          "entries": [],
+          "text": ""
         },
         {
           "id": "ixhgyae",
@@ -2078,7 +2150,8 @@
           "type": "normal",
           "children": [],
           "exclusive": false,
-          "entries": []
+          "entries": [],
+          "text": ""
         }
       ],
       "title": "模组真相与往事",
@@ -2120,7 +2193,8 @@
               "cond": "HP归零，玩家化茧",
               "result": "查阅【化茧状态】"
             }
-          ]
+          ],
+          "text": ""
         },
         {
           "id": "md245yr",
@@ -2160,7 +2234,8 @@
                   "cond": "",
                   "result": "【不死沉眠】HP0后陷入沉眠，回茧内沉睡3轮恢复"
                 }
-              ]
+              ],
+              "text": ""
             },
             {
               "id": "636yq11",
@@ -2192,7 +2267,8 @@
                   "cond": "",
                   "result": "【不死沉眠】HP0后陷入沉眠，回茧内沉睡3轮恢复"
                 }
-              ]
+              ],
+              "text": ""
             }
           ],
           "exclusive": false,
@@ -2217,7 +2293,8 @@
               "cond": "解除化茧",
               "result": "需要有其他PC在化茧阶段或怪物回茧时将你的茧在白天搬到有窗户/露天的地方为你画上回魂阵并呼唤名字"
             }
-          ]
+          ],
+          "text": ""
         }
       ],
       "section": "rules",
@@ -2309,7 +2386,8 @@
           "type": "normal",
           "children": [],
           "exclusive": false,
-          "entries": []
+          "entries": [],
+          "text": ""
         }
       ],
       "section": "endings",
@@ -2350,7 +2428,8 @@
                       "type": "normal",
                       "children": [],
                       "exclusive": false,
-                      "entries": []
+                      "entries": [],
+                      "text": ""
                     },
                     {
                       "id": "1svfufs",
@@ -2361,7 +2440,8 @@
                       "type": "normal",
                       "children": [],
                       "exclusive": false,
-                      "entries": []
+                      "entries": [],
+                      "text": ""
                     },
                     {
                       "id": "jba8gfv",
@@ -2372,7 +2452,8 @@
                       "type": "normal",
                       "children": [],
                       "exclusive": false,
-                      "entries": []
+                      "entries": [],
+                      "text": ""
                     },
                     {
                       "id": "vn8g8g1",
@@ -2383,22 +2464,26 @@
                       "type": "normal",
                       "children": [],
                       "exclusive": false,
-                      "entries": []
+                      "entries": [],
+                      "text": ""
                     }
                   ],
                   "exclusive": false,
                   "type": "normal",
-                  "entries": []
+                  "entries": [],
+                  "text": ""
                 }
               ],
               "exclusive": false,
               "type": "normal",
-              "entries": []
+              "entries": [],
+              "text": ""
             }
           ],
           "exclusive": false,
           "entries": [],
-          "type": "normal"
+          "type": "normal",
+          "text": ""
         }
       ],
       "section": "endings",
@@ -2418,7 +2503,8 @@
           "type": "normal",
           "children": [],
           "exclusive": false,
-          "entries": []
+          "entries": [],
+          "text": ""
         },
         {
           "id": "ampybgz",
@@ -2429,7 +2515,8 @@
           "children": [],
           "exclusive": false,
           "type": "normal",
-          "entries": []
+          "entries": [],
+          "text": ""
         },
         {
           "id": "ufkpc1e",
@@ -2461,7 +2548,8 @@
               "cond": "幽灵max：接触吸血3hp，可储血做移动血库",
               "result": "镜中幽灵\n可说话字数：自由（请谨慎发言）\n\n"
             }
-          ]
+          ],
+          "text": ""
         }
       ],
       "section": "rules",
@@ -2571,424 +2659,7 @@
       "n_n0iwopv": true
     }
   },
-  "log": [
-    {
-      "id": "al3wrip",
-      "ts": 1795977497567,
-      "day": 1,
-      "type": "attr",
-      "text": "HO2暴徒 · 技巧：0 → 1",
-      "color": "#e8a13a"
-    },
-    {
-      "id": "fw391e7",
-      "ts": 1795977497629,
-      "day": 1,
-      "type": "attr",
-      "text": "HO2暴徒 · 技巧：1 → 2",
-      "color": "#e8a13a"
-    },
-    {
-      "id": "l4uhqof",
-      "ts": 1795977498028,
-      "day": 1,
-      "type": "attr",
-      "text": "HO2暴徒 · 技巧：2 → 1",
-      "color": "#e8a13a"
-    },
-    {
-      "id": "60wax2y",
-      "ts": 1795977498112,
-      "day": 1,
-      "type": "attr",
-      "text": "HO2暴徒 · 技巧：1 → 0",
-      "color": "#e8a13a"
-    },
-    {
-      "id": "e0ho5ru",
-      "ts": 1795977498824,
-      "day": 1,
-      "type": "attr",
-      "text": "HO2暴徒 · 技巧：0 → 1",
-      "color": "#e8a13a"
-    },
-    {
-      "id": "mq6ptjb",
-      "ts": 1795977499175,
-      "day": 1,
-      "type": "attr",
-      "text": "HO2暴徒 · 技巧：1 → 2",
-      "color": "#e8a13a"
-    },
-    {
-      "id": "2xc0ha8",
-      "ts": 1795977499503,
-      "day": 1,
-      "type": "attr",
-      "text": "HO2暴徒 · 技巧：2 → 1",
-      "color": "#e8a13a"
-    },
-    {
-      "id": "011v3zb",
-      "ts": 1795977499761,
-      "day": 1,
-      "type": "attr",
-      "text": "HO2暴徒 · 技巧：1 → 0",
-      "color": "#e8a13a"
-    },
-    {
-      "id": "d46v7p3",
-      "ts": 1795977502448,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 饥饿：10 → 9",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "pq8xa3o",
-      "ts": 1795977502514,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 饥饿：9 → 8",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "dmesiog",
-      "ts": 1795977502648,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 饥饿：8 → 7",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "dgqvt8g",
-      "ts": 1795977502864,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 饥饿：7 → 6",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "4zyfeta",
-      "ts": 1795977502966,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 饥饿：6 → 5",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "8i2n72m",
-      "ts": 1795977503481,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 饥饿：5 → 4",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "rv4nz1l",
-      "ts": 1795977503682,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 饥饿：4 → 3",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "jbvno65",
-      "ts": 1795977503915,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 饥饿：3 → 2",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "d8u44hq",
-      "ts": 1795977504281,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 饥饿：2 → 1",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "5no3zxf",
-      "ts": 1795977504854,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 饥饿：1 → 0",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "doso8f7",
-      "ts": 1795977506553,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 力量：3 → 2",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "0lx2zdk",
-      "ts": 1795977506737,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 力量：2 → 1",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "4v0xq6g",
-      "ts": 1795977506901,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 力量：1 → 0",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "7teq3dr",
-      "ts": 1795978561996,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 观察：0 → 1",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "0tkss6x",
-      "ts": 1795978562496,
-      "day": 1,
-      "type": "attr",
-      "text": "HO1养子 · 观察：1 → 0",
-      "color": "#da5f5d"
-    },
-    {
-      "id": "dei5l1s",
-      "ts": 1795979284467,
-      "day": 1,
-      "type": "move",
-      "text": "安奈林：未定位 → 餐厅",
-      "color": "#b27cd8"
-    },
-    {
-      "id": "o6l1vvg",
-      "ts": 1795979284740,
-      "day": 1,
-      "type": "move",
-      "text": "幽灵：未定位 → 餐厅",
-      "color": "#919191"
-    },
-    {
-      "id": "pbjw9um",
-      "ts": 1795979294215,
-      "day": 1,
-      "type": "move",
-      "text": "幽灵：餐厅 → 未定位",
-      "color": "#919191"
-    },
-    {
-      "id": "eavcxc0",
-      "ts": 1795979294999,
-      "day": 1,
-      "type": "move",
-      "text": "安奈林：餐厅 → 未定位",
-      "color": "#b27cd8"
-    },
-    {
-      "id": "4nsmju5",
-      "ts": 1795979486093,
-      "day": 1,
-      "type": "move",
-      "text": "安奈林：未定位 → 餐厅",
-      "color": "#b27cd8"
-    },
-    {
-      "id": "oox2e8m",
-      "ts": 1795979487692,
-      "day": 1,
-      "type": "move",
-      "text": "安奈林：餐厅 → 未定位",
-      "color": "#b27cd8"
-    },
-    {
-      "id": "13ziu0r",
-      "ts": 1795979488140,
-      "day": 1,
-      "type": "move",
-      "text": "安奈林：未定位 → 餐厅",
-      "color": "#b27cd8"
-    },
-    {
-      "id": "5keoo7f",
-      "ts": 1795979600608,
-      "day": 1,
-      "type": "move",
-      "text": "HO6神秘学家：庄园 → 未定位",
-      "color": "#4aa8d8"
-    },
-    {
-      "id": "0emao69",
-      "ts": 1795979618453,
-      "day": 1,
-      "type": "move",
-      "text": "HO4疯子：庄园 → 未定位",
-      "color": "#8bc34a"
-    },
-    {
-      "id": "9c4cs93",
-      "ts": 1795979620116,
-      "day": 1,
-      "type": "move",
-      "text": "HO4疯子：未定位 → 庄园",
-      "color": "#8bc34a"
-    },
-    {
-      "id": "rabxk4u",
-      "ts": 1795979621031,
-      "day": 1,
-      "type": "move",
-      "text": "HO6神秘学家：未定位 → 庄园",
-      "color": "#4aa8d8"
-    },
-    {
-      "id": "pj6nwe4",
-      "ts": 1795979621585,
-      "day": 1,
-      "type": "move",
-      "text": "HO6神秘学家：庄园 → 未定位",
-      "color": "#4aa8d8"
-    },
-    {
-      "id": "7t3b5ac",
-      "ts": 1795979654094,
-      "day": 1,
-      "type": "move",
-      "text": "HO6神秘学家：未定位 → 墓室",
-      "color": "#4aa8d8"
-    },
-    {
-      "id": "o7gedf3",
-      "ts": 1795979654649,
-      "day": 1,
-      "type": "move",
-      "text": "HO6神秘学家：墓室 → 未定位",
-      "color": "#4aa8d8"
-    },
-    {
-      "id": "2pj2h6o",
-      "ts": 1795979704899,
-      "day": 1,
-      "type": "move",
-      "text": "安奈林：餐厅 → 未定位",
-      "color": "#b27cd8"
-    },
-    {
-      "id": "rq49w6p",
-      "ts": 1795979705581,
-      "day": 1,
-      "type": "move",
-      "text": "安奈林：未定位 → 餐厅",
-      "color": "#b27cd8"
-    },
-    {
-      "id": "l2cdzgq",
-      "ts": 1795979711762,
-      "day": 1,
-      "type": "move",
-      "text": "HO6神秘学家：未定位 → 餐厅",
-      "color": "#4aa8d8"
-    },
-    {
-      "id": "x9tb0bv",
-      "ts": 1795979712610,
-      "day": 1,
-      "type": "move",
-      "text": "HO6神秘学家：餐厅 → 未定位",
-      "color": "#4aa8d8"
-    },
-    {
-      "id": "w2kj6bx",
-      "ts": 1795979713578,
-      "day": 1,
-      "type": "move",
-      "text": "HO6神秘学家：未定位 → 餐厅",
-      "color": "#4aa8d8"
-    },
-    {
-      "id": "j86uqet",
-      "ts": 1795979717220,
-      "day": 1,
-      "type": "move",
-      "text": "HO6神秘学家：餐厅 → 未定位",
-      "color": "#4aa8d8"
-    },
-    {
-      "id": "1c14rxe",
-      "ts": 1795979718740,
-      "day": 1,
-      "type": "move",
-      "text": "HO6神秘学家：未定位 → 餐厅",
-      "color": "#4aa8d8"
-    },
-    {
-      "id": "p389reg",
-      "ts": 1795979721470,
-      "day": 1,
-      "type": "move",
-      "text": "HO6神秘学家：餐厅 → 未定位",
-      "color": "#4aa8d8"
-    },
-    {
-      "id": "cpo8kex",
-      "ts": 1795979806976,
-      "day": 1,
-      "type": "move",
-      "text": "安奈林：餐厅 → 墓地",
-      "color": "#b27cd8"
-    },
-    {
-      "id": "funqi7j",
-      "ts": 1795979809605,
-      "day": 1,
-      "type": "move",
-      "text": "HO6神秘学家：未定位 → 庄园",
-      "color": "#4aa8d8"
-    },
-    {
-      "id": "7a9138m",
-      "ts": 1795979814969,
-      "day": 1,
-      "type": "move",
-      "text": "幽灵：未定位 → 游戏室",
-      "color": "#919191"
-    },
-    {
-      "id": "jdw6wxu",
-      "ts": 1795979816929,
-      "day": 1,
-      "type": "move",
-      "text": "幽灵：游戏室 → 未定位",
-      "color": "#919191"
-    },
-    {
-      "id": "kvbj01n",
-      "ts": 1795979817348,
-      "day": 1,
-      "type": "move",
-      "text": "幽灵 A：未定位 → 游戏室",
-      "color": "#919191"
-    },
-    {
-      "id": "0pz8wj1",
-      "ts": 1795979820961,
-      "day": 1,
-      "type": "move",
-      "text": "幽灵 A：游戏室 → 未定位",
-      "color": "#919191"
-    },
-    {
-      "id": "rq6cl1a",
-      "ts": 1796326700034,
-      "day": 2,
-      "type": "move",
-      "text": "[NPC]模仿者的画像：未定位 → 餐厅",
-      "color": "#b27cd8"
-    }
-  ],
+  "log": [],
   "npcs": [
     {
       "id": "199miwz",
@@ -3003,12 +2674,14 @@
         {
           "id": "l6bgffb",
           "name": "HP",
-          "val": "10"
+          "val": "10",
+          "show": true
         },
         {
           "id": "gdcy9i9",
           "name": "AC",
-          "val": "10"
+          "val": "10",
+          "show": true
         }
       ],
       "dead": false,
@@ -3021,7 +2694,8 @@
           "label": "初次见面",
           "val": ""
         }
-      ]
+      ],
+      "dialogues": []
     },
     {
       "id": "r7bowcb",
@@ -3037,7 +2711,8 @@
       "goals": [],
       "textAttrs": [],
       "attrs": [],
-      "dialogues": []
+      "dialogues": [],
+      "dead": false
     },
     {
       "id": "p61npi4",
@@ -3066,7 +2741,8 @@
           "val": "10",
           "show": true
         }
-      ]
+      ],
+      "dead": false
     },
     {
       "id": "wizsfbu",
@@ -3095,7 +2771,8 @@
           "val": "10",
           "show": true
         }
-      ]
+      ],
+      "dead": false
     },
     {
       "id": "cspnllx",
@@ -3124,7 +2801,8 @@
           "val": "10",
           "show": true
         }
-      ]
+      ],
+      "dead": false
     },
     {
       "id": "hf9p40c",
@@ -3153,7 +2831,8 @@
           "val": "10",
           "show": true
         }
-      ]
+      ],
+      "dead": false
     },
     {
       "id": "a75057q",
@@ -3182,7 +2861,8 @@
           "val": "10",
           "show": true
         }
-      ]
+      ],
+      "dead": false
     },
     {
       "id": "r9arszp",
@@ -3211,7 +2891,8 @@
           "val": "10",
           "show": true
         }
-      ]
+      ],
+      "dead": false
     },
     {
       "id": "whincor",
@@ -3226,12 +2907,14 @@
         {
           "id": "icny8v4",
           "name": "HP",
-          "val": "10"
+          "val": "10",
+          "show": true
         },
         {
           "id": "gvprbb0",
           "name": "新属性",
-          "val": "0"
+          "val": "0",
+          "show": true
         }
       ],
       "dead": false,
@@ -3244,7 +2927,8 @@
           "label": "初次见面",
           "val": ""
         }
-      ]
+      ],
+      "dialogues": []
     },
     {
       "id": "ggcwq5j",
@@ -3259,12 +2943,14 @@
         {
           "id": "6dgshuf",
           "name": "HP",
-          "val": "10"
+          "val": "10",
+          "show": true
         },
         {
           "id": "jos102e",
           "name": "新属性",
-          "val": "0"
+          "val": "0",
+          "show": true
         }
       ],
       "dead": false,
@@ -3277,7 +2963,8 @@
           "label": "初次见面",
           "val": ""
         }
-      ]
+      ],
+      "dialogues": []
     },
     {
       "id": "n0iwopv",
@@ -3292,12 +2979,14 @@
         {
           "id": "gjoavkj",
           "name": "HP",
-          "val": "10"
+          "val": "10",
+          "show": true
         },
         {
           "id": "uy4atb8",
           "name": "新属性",
-          "val": "0"
+          "val": "0",
+          "show": true
         }
       ],
       "dead": false,
@@ -3310,7 +2999,8 @@
           "label": "初次见面",
           "val": ""
         }
-      ]
+      ],
+      "dialogues": []
     },
     {
       "id": "mv3osjz",
@@ -3339,7 +3029,8 @@
           "val": "10",
           "show": true
         }
-      ]
+      ],
+      "dead": false
     },
     {
       "id": "alizyi9",
@@ -3368,7 +3059,8 @@
           "val": "10",
           "show": true
         }
-      ]
+      ],
+      "dead": false
     }
   ],
   "relations": [
@@ -3633,5 +3325,2877 @@
       "text": "井",
       "color": "#e0605e"
     }
-  ]
+  ],
+  "removedPresets": [],
+  "replayHistory": {
+    "version": 1,
+    "base": {
+      "rooms": {
+        "yhhl7b7": {
+          "id": "yhhl7b7",
+          "name": "门厅（下）",
+          "x": 0,
+          "y": 0,
+          "doors": {
+            "N": {
+              "t": "door",
+              "note": ""
+            },
+            "S": {
+              "t": "lock",
+              "note": ""
+            },
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "coza7gd": {
+          "id": "coza7gd",
+          "name": "门厅（上）",
+          "x": 0,
+          "y": -1,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            },
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "xjt9smv": {
+          "id": "xjt9smv",
+          "name": "庄园",
+          "x": 0,
+          "y": 1,
+          "doors": {
+            "S": {
+              "t": "in",
+              "note": ""
+            }
+          }
+        },
+        "i73ltmz": {
+          "id": "i73ltmz",
+          "name": "游戏室",
+          "x": -1,
+          "y": 0,
+          "doors": {
+            "E": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            },
+            "W": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "oyjn3pr": {
+          "id": "oyjn3pr",
+          "name": "熏黑的房间",
+          "x": -1,
+          "y": -1,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "6c3wst6": {
+          "id": "6c3wst6",
+          "name": "餐厅",
+          "x": -1,
+          "y": -2,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "W": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "r0afhv6": {
+          "id": "r0afhv6",
+          "name": "礼拜堂",
+          "x": 0,
+          "y": -2,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "lock",
+              "note": ""
+            }
+          }
+        },
+        "zpfyroc": {
+          "id": "zpfyroc",
+          "name": "沾血的房间",
+          "x": 1,
+          "y": -1,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "lock",
+              "note": ""
+            },
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "csic162": {
+          "id": "csic162",
+          "name": "风琴间",
+          "x": 1,
+          "y": 0,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "d6ebtkv": {
+          "id": "d6ebtkv",
+          "name": "手术室",
+          "x": 1,
+          "y": -2,
+          "doors": {
+            "S": {
+              "t": "lock",
+              "note": ""
+            },
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "w7kgqbq": {
+          "id": "w7kgqbq",
+          "name": "崩塌的房间",
+          "x": -2,
+          "y": 0,
+          "doors": {
+            "E": {
+              "t": "door",
+              "note": ""
+            },
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "wkccoor": {
+          "id": "wkccoor",
+          "name": "垃圾处理槽",
+          "x": -2,
+          "y": 1,
+          "doors": {
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "i1tbpxf": {
+          "id": "i1tbpxf",
+          "name": "储物室",
+          "x": -3,
+          "y": 0,
+          "doors": {
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "8ge49er": {
+          "id": "8ge49er",
+          "name": "图书馆",
+          "x": -2,
+          "y": -1,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "W": {
+              "t": "lock",
+              "note": "食品储存库"
+            }
+          }
+        },
+        "38skt6i": {
+          "id": "38skt6i",
+          "name": "厨房",
+          "x": -2,
+          "y": -2,
+          "doors": {
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "vb119f7": {
+          "id": "vb119f7",
+          "name": "祭祀室",
+          "x": 0,
+          "y": -3,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "ht75had": {
+          "id": "ht75had",
+          "name": "食品储存库",
+          "x": 2,
+          "y": -2,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "E": {
+              "t": "lock",
+              "note": "图书馆"
+            }
+          }
+        },
+        "agdjlsi": {
+          "id": "agdjlsi",
+          "name": "寝室",
+          "x": 2,
+          "y": -1,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "sdi866j": {
+          "id": "sdi866j",
+          "name": "雕塑长廊",
+          "x": 3,
+          "y": -1,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "E": {
+              "t": "lock",
+              "note": "鬼打墙"
+            }
+          }
+        },
+        "m0bfgrr": {
+          "id": "m0bfgrr",
+          "name": "庭院",
+          "x": 4,
+          "y": -1,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "yzuzuvw": {
+          "id": "yzuzuvw",
+          "name": "天井",
+          "x": 5,
+          "y": -1,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "0a4v9wb": {
+          "id": "0a4v9wb",
+          "name": "墓地",
+          "x": 5,
+          "y": -2,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "orzfv7l": {
+          "id": "orzfv7l",
+          "name": "深渊",
+          "x": 0,
+          "y": -4,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "W": {
+              "t": "door",
+              "note": "敏捷成功进入墓室，失败掉水"
+            },
+            "N": {
+              "t": "out",
+              "note": "离开镜宅回到真宅"
+            }
+          }
+        },
+        "1af0b2v": {
+          "id": "1af0b2v",
+          "name": "墓室",
+          "x": -1,
+          "y": -4,
+          "doors": {
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "uqsyv7h": {
+          "id": "uqsyv7h",
+          "name": "真实-深渊",
+          "x": 0,
+          "y": -5,
+          "doors": {
+            "E": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "kvzqv7i": {
+          "id": "kvzqv7i",
+          "name": "真实-墓室",
+          "x": 1,
+          "y": -5,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "q37jega": {
+          "id": "q37jega",
+          "name": "真实-祭祀室",
+          "x": 0,
+          "y": -6,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        }
+      },
+      "chars": {
+        "p:7802e594-7c6b-433e-ae61-d59c8264c623": {
+          "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+          "kind": "player",
+          "name": "HO1养子",
+          "label": "HO1养子",
+          "color": "#da5f5d",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            },
+            {
+              "id": "preset:61cjna4",
+              "name": "饥饿",
+              "val": 0
+            },
+            {
+              "id": "preset:wv1mgck",
+              "name": "？？",
+              "val": 0
+            }
+          ]
+        },
+        "p:4459730f-2cdf-43fa-a79c-f61438c9abbf": {
+          "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+          "kind": "player",
+          "name": "HO2逃犯",
+          "label": "HO2逃犯",
+          "color": "#e8a13a",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            }
+          ]
+        },
+        "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3": {
+          "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+          "kind": "player",
+          "name": "HO3警察",
+          "label": "HO3警察",
+          "color": "#e6d24a",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            }
+          ]
+        },
+        "p:b5a3db13-ab53-4b49-99cf-8852181988d5": {
+          "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+          "kind": "player",
+          "name": "HO4疯子",
+          "label": "HO4疯子",
+          "color": "#8bc34a",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            }
+          ]
+        },
+        "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac": {
+          "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+          "kind": "player",
+          "name": "HO5祭品",
+          "label": "HO5祭品",
+          "color": "#4cc9a0",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            }
+          ]
+        },
+        "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab": {
+          "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+          "kind": "player",
+          "name": "HO6神秘学家",
+          "label": "HO6神秘学家",
+          "color": "#4aa8d8",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            }
+          ]
+        },
+        "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe": {
+          "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+          "kind": "player",
+          "name": "HO7小偷",
+          "label": "HO7小偷",
+          "color": "#6c7be0",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            }
+          ]
+        },
+        "n:199miwz": {
+          "id": "n:199miwz",
+          "kind": "npc",
+          "name": "安奈林",
+          "label": "安奈林",
+          "color": "#b27cd8",
+          "roomId": "0a4v9wb",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "l6bgffb",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "gdcy9i9",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:r7bowcb": {
+          "id": "n:r7bowcb",
+          "kind": "npc",
+          "name": "模仿者的画像",
+          "label": "模仿者的画像",
+          "color": "#b27cd8",
+          "roomId": "6c3wst6",
+          "dead": false,
+          "attrs": []
+        },
+        "n:p61npi4": {
+          "id": "n:p61npi4",
+          "kind": "npc",
+          "name": "巴特",
+          "label": "巴特",
+          "color": "#cc0000",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "z514iwy",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "o4ldrrf",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:wizsfbu": {
+          "id": "n:wizsfbu",
+          "kind": "npc",
+          "name": "吉蒂",
+          "label": "吉蒂",
+          "color": "#cc0000",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "psa79y7",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "k1pfoja",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:cspnllx": {
+          "id": "n:cspnllx",
+          "kind": "npc",
+          "name": "乔治",
+          "label": "乔治",
+          "color": "#cc0000",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "aqkp2ka",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "j53s8n7",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:hf9p40c": {
+          "id": "n:hf9p40c",
+          "kind": "npc",
+          "name": "琳达",
+          "label": "琳达",
+          "color": "#cc0000",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "57d8ied",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "lu0ojfo",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:a75057q": {
+          "id": "n:a75057q",
+          "kind": "npc",
+          "name": "洛克",
+          "label": "洛克",
+          "color": "#cc0000",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "jb6gy3k",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "xu2yp27",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:r9arszp": {
+          "id": "n:r9arszp",
+          "kind": "npc",
+          "name": "约克",
+          "label": "约克",
+          "color": "#cc0000",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "w8klnsl",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "br3c3sf",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:whincor": {
+          "id": "n:whincor",
+          "kind": "npc",
+          "name": "幽灵",
+          "label": "幽灵",
+          "color": "#919191",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "icny8v4",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "gvprbb0",
+              "name": "新属性",
+              "val": "0"
+            }
+          ]
+        },
+        "n:ggcwq5j": {
+          "id": "n:ggcwq5j",
+          "kind": "npc",
+          "name": "幽灵 A",
+          "label": "幽灵 A",
+          "color": "#919191",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "6dgshuf",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "jos102e",
+              "name": "新属性",
+              "val": "0"
+            }
+          ]
+        },
+        "n:n0iwopv": {
+          "id": "n:n0iwopv",
+          "kind": "npc",
+          "name": "幽灵 B",
+          "label": "幽灵 B",
+          "color": "#919191",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "gjoavkj",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "uy4atb8",
+              "name": "新属性",
+              "val": "0"
+            }
+          ]
+        },
+        "n:mv3osjz": {
+          "id": "n:mv3osjz",
+          "kind": "npc",
+          "name": "莉姆（女仆）",
+          "label": "莉姆（女仆）",
+          "color": "#b3e6e2",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "hlrg723",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "om7si3o",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:alizyi9": {
+          "id": "n:alizyi9",
+          "kind": "npc",
+          "name": "莎丽·比恩斯（风琴室女童尸）",
+          "label": "莎丽·比恩斯（风琴室女童尸）",
+          "color": "#b3e6e2",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "318oao7",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "d3zwj77",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        }
+      },
+      "items": {
+        "nfeskt1": {
+          "id": "nfeskt1",
+          "name": "大门",
+          "type": "clue",
+          "roomId": "yhhl7b7",
+          "consumed": false,
+          "owners": []
+        },
+        "i73x3k8": {
+          "id": "i73x3k8",
+          "name": "照片A",
+          "type": "clue",
+          "roomId": "yhhl7b7",
+          "consumed": false,
+          "owners": []
+        },
+        "syi2syd": {
+          "id": "syi2syd",
+          "name": "油画",
+          "type": "clue",
+          "roomId": "yhhl7b7",
+          "consumed": false,
+          "owners": []
+        },
+        "fwyip8k": {
+          "id": "fwyip8k",
+          "name": "2个雕塑（茧壳）",
+          "type": "clue",
+          "roomId": "coza7gd",
+          "consumed": false,
+          "owners": []
+        },
+        "4ldhz2y": {
+          "id": "4ldhz2y",
+          "name": "照片B",
+          "type": "clue",
+          "roomId": "coza7gd",
+          "consumed": false,
+          "owners": []
+        },
+        "3kurbxz": {
+          "id": "3kurbxz",
+          "name": "孩童玩具型密码盒",
+          "type": "item",
+          "roomId": "i73ltmz",
+          "consumed": false,
+          "owners": []
+        },
+        "tfwl17y": {
+          "id": "tfwl17y",
+          "name": "熊皮",
+          "type": "item",
+          "roomId": "i73ltmz",
+          "consumed": false,
+          "owners": []
+        },
+        "kufnhyj": {
+          "id": "kufnhyj",
+          "name": "地面",
+          "type": "clue",
+          "roomId": "oyjn3pr",
+          "consumed": false,
+          "owners": []
+        },
+        "o1yvaga": {
+          "id": "o1yvaga",
+          "name": "桌",
+          "type": "clue",
+          "roomId": "6c3wst6",
+          "consumed": false,
+          "owners": []
+        },
+        "krujdxm": {
+          "id": "krujdxm",
+          "name": "钟",
+          "type": "item",
+          "roomId": "6c3wst6",
+          "consumed": false,
+          "owners": []
+        },
+        "am8von3": {
+          "id": "am8von3",
+          "name": "碗橱",
+          "type": "item",
+          "roomId": "6c3wst6",
+          "consumed": false,
+          "owners": []
+        },
+        "816jcwi": {
+          "id": "816jcwi",
+          "name": "血迹",
+          "type": "clue",
+          "roomId": "zpfyroc",
+          "consumed": false,
+          "owners": []
+        },
+        "8kmkbma": {
+          "id": "8kmkbma",
+          "name": "椅子",
+          "type": "clue",
+          "roomId": "zpfyroc",
+          "consumed": false,
+          "owners": []
+        },
+        "8w2n5ip": {
+          "id": "8w2n5ip",
+          "name": "墙壁",
+          "type": "clue",
+          "roomId": "zpfyroc",
+          "consumed": false,
+          "owners": []
+        },
+        "vbsvn6u": {
+          "id": "vbsvn6u",
+          "name": "纸",
+          "type": "item",
+          "roomId": "csic162",
+          "consumed": false,
+          "owners": []
+        },
+        "kzoibzq": {
+          "id": "kzoibzq",
+          "name": "书",
+          "type": "item",
+          "roomId": "csic162",
+          "consumed": false,
+          "owners": []
+        },
+        "72lqz3v": {
+          "id": "72lqz3v",
+          "name": "声音",
+          "type": "item",
+          "roomId": "csic162",
+          "consumed": false,
+          "owners": []
+        },
+        "j194pr7": {
+          "id": "j194pr7",
+          "name": "风琴",
+          "type": "item",
+          "roomId": "csic162",
+          "consumed": false,
+          "owners": []
+        },
+        "8tsgfjm": {
+          "id": "8tsgfjm",
+          "name": "莎丽的日记本细节",
+          "type": "item",
+          "roomId": "csic162",
+          "consumed": false,
+          "owners": []
+        },
+        "9t0cno2": {
+          "id": "9t0cno2",
+          "name": "手术台",
+          "type": "clue",
+          "roomId": "d6ebtkv",
+          "consumed": false,
+          "owners": []
+        },
+        "sich2qm": {
+          "id": "sich2qm",
+          "name": "灵魂回归身体的白魔法",
+          "type": "item",
+          "roomId": "d6ebtkv",
+          "consumed": false,
+          "owners": []
+        },
+        "1wipdzt": {
+          "id": "1wipdzt",
+          "name": "地面",
+          "type": "item",
+          "roomId": "w7kgqbq",
+          "consumed": false,
+          "owners": []
+        },
+        "shz67d7": {
+          "id": "shz67d7",
+          "name": "钟",
+          "type": "item",
+          "roomId": "i1tbpxf",
+          "consumed": false,
+          "owners": []
+        },
+        "kedist5": {
+          "id": "kedist5",
+          "name": "柜",
+          "type": "item",
+          "roomId": "i1tbpxf",
+          "consumed": false,
+          "owners": []
+        },
+        "0n4bn6q": {
+          "id": "0n4bn6q",
+          "name": "书架",
+          "type": "item",
+          "roomId": "8ge49er",
+          "consumed": false,
+          "owners": []
+        },
+        "5svhnyr": {
+          "id": "5svhnyr",
+          "name": "书",
+          "type": "item",
+          "roomId": "8ge49er",
+          "consumed": false,
+          "owners": []
+        },
+        "3v0w6vj": {
+          "id": "3v0w6vj",
+          "name": "调查蜡烛（所有蜡烛被固定在地面纹丝不动）",
+          "type": "item",
+          "roomId": "vb119f7",
+          "consumed": false,
+          "owners": []
+        },
+        "ik2be1o": {
+          "id": "ik2be1o",
+          "name": "火盆",
+          "type": "item",
+          "roomId": "ht75had",
+          "consumed": false,
+          "owners": []
+        },
+        "deudv4u": {
+          "id": "deudv4u",
+          "name": "床",
+          "type": "item",
+          "roomId": "agdjlsi",
+          "consumed": false,
+          "owners": []
+        },
+        "cjzsnr4": {
+          "id": "cjzsnr4",
+          "name": "蜡笔",
+          "type": "item",
+          "roomId": "agdjlsi",
+          "consumed": false,
+          "owners": []
+        },
+        "d82vx02": {
+          "id": "d82vx02",
+          "name": "床头柜",
+          "type": "item",
+          "roomId": "agdjlsi",
+          "consumed": false,
+          "owners": []
+        },
+        "x2u7r4j": {
+          "id": "x2u7r4j",
+          "name": "保险箱",
+          "type": "item",
+          "roomId": "agdjlsi",
+          "consumed": false,
+          "owners": []
+        },
+        "mrrwo9b": {
+          "id": "mrrwo9b",
+          "name": "打开的保险箱：",
+          "type": "item",
+          "roomId": "agdjlsi",
+          "consumed": false,
+          "owners": []
+        },
+        "2nde8co": {
+          "id": "2nde8co",
+          "name": "安奈林的笔记本",
+          "type": "item",
+          "roomId": "sdi866j",
+          "consumed": false,
+          "owners": []
+        },
+        "i32r8ji": {
+          "id": "i32r8ji",
+          "name": "调查：",
+          "type": "item",
+          "roomId": "m0bfgrr",
+          "consumed": false,
+          "owners": []
+        },
+        "bwldiq8": {
+          "id": "bwldiq8",
+          "name": "井",
+          "type": "item",
+          "roomId": "m0bfgrr",
+          "consumed": false,
+          "owners": []
+        },
+        "mqe9rxf": {
+          "id": "mqe9rxf",
+          "name": "调查：",
+          "type": "item",
+          "roomId": "yzuzuvw",
+          "consumed": false,
+          "owners": []
+        },
+        "aeqxwx0": {
+          "id": "aeqxwx0",
+          "name": "",
+          "type": "item",
+          "roomId": "0a4v9wb",
+          "consumed": false,
+          "owners": []
+        },
+        "nklixix": {
+          "id": "nklixix",
+          "name": "",
+          "type": "item",
+          "roomId": "orzfv7l",
+          "consumed": false,
+          "owners": []
+        },
+        "i7a2jqh": {
+          "id": "i7a2jqh",
+          "name": "",
+          "type": "item",
+          "roomId": "kvzqv7i",
+          "consumed": false,
+          "owners": []
+        },
+        "mabho76": {
+          "id": "mabho76",
+          "name": "",
+          "type": "item",
+          "roomId": "kvzqv7i",
+          "consumed": false,
+          "owners": []
+        },
+        "bnbk6ia": {
+          "id": "bnbk6ia",
+          "name": "",
+          "type": "item",
+          "roomId": "kvzqv7i",
+          "consumed": false,
+          "owners": []
+        },
+        "789a4ac": {
+          "id": "789a4ac",
+          "name": "",
+          "type": "item",
+          "roomId": "kvzqv7i",
+          "consumed": false,
+          "owners": []
+        }
+      },
+      "markers": {
+        "ggdqfpf": {
+          "id": "ggdqfpf",
+          "label": "镜子",
+          "text": "镜",
+          "color": "#4aa8d8",
+          "x": 295.20001220703125,
+          "y": 772.6999816894531
+        },
+        "p0tdvd1": {
+          "id": "p0tdvd1",
+          "label": "镜子",
+          "text": "镜",
+          "color": "#4aa8d8",
+          "x": 891.2000732421875,
+          "y": 795.0998840332031
+        },
+        "f5c8c9q": {
+          "id": "f5c8c9q",
+          "label": "镜子",
+          "text": "镜",
+          "color": "#4aa8d8",
+          "x": 588.800048828125,
+          "y": 645.4999694824219
+        },
+        "d0p5jq9": {
+          "id": "d0p5jq9",
+          "label": "镜子",
+          "text": "镜",
+          "color": "#4aa8d8",
+          "x": 440.00006103515625,
+          "y": 894.2999877929688
+        },
+        "es3ssd4": {
+          "id": "es3ssd4",
+          "label": "出口",
+          "text": "出",
+          "color": "#4cc9a0",
+          "x": 593.6001586914062,
+          "y": 323.0999755859375
+        },
+        "48shhcw": {
+          "id": "48shhcw",
+          "label": "镜子",
+          "text": "井",
+          "color": "#e0605e",
+          "x": 1325.7998657226562,
+          "y": 765.6999969482422
+        }
+      },
+      "meta": {
+        "progress": {
+          "dayId": "38cqnd3",
+          "title": "团前准备"
+        }
+      }
+    },
+    "tail": {
+      "rooms": {
+        "yhhl7b7": {
+          "id": "yhhl7b7",
+          "name": "门厅（下）",
+          "x": 0,
+          "y": 0,
+          "doors": {
+            "N": {
+              "t": "door",
+              "note": ""
+            },
+            "S": {
+              "t": "lock",
+              "note": ""
+            },
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "coza7gd": {
+          "id": "coza7gd",
+          "name": "门厅（上）",
+          "x": 0,
+          "y": -1,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            },
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "xjt9smv": {
+          "id": "xjt9smv",
+          "name": "庄园",
+          "x": 0,
+          "y": 1,
+          "doors": {
+            "S": {
+              "t": "in",
+              "note": ""
+            }
+          }
+        },
+        "i73ltmz": {
+          "id": "i73ltmz",
+          "name": "游戏室",
+          "x": -1,
+          "y": 0,
+          "doors": {
+            "E": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            },
+            "W": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "oyjn3pr": {
+          "id": "oyjn3pr",
+          "name": "熏黑的房间",
+          "x": -1,
+          "y": -1,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "6c3wst6": {
+          "id": "6c3wst6",
+          "name": "餐厅",
+          "x": -1,
+          "y": -2,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "W": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "r0afhv6": {
+          "id": "r0afhv6",
+          "name": "礼拜堂",
+          "x": 0,
+          "y": -2,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "lock",
+              "note": ""
+            }
+          }
+        },
+        "zpfyroc": {
+          "id": "zpfyroc",
+          "name": "沾血的房间",
+          "x": 1,
+          "y": -1,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "lock",
+              "note": ""
+            },
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "csic162": {
+          "id": "csic162",
+          "name": "风琴间",
+          "x": 1,
+          "y": 0,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "d6ebtkv": {
+          "id": "d6ebtkv",
+          "name": "手术室",
+          "x": 1,
+          "y": -2,
+          "doors": {
+            "S": {
+              "t": "lock",
+              "note": ""
+            },
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "w7kgqbq": {
+          "id": "w7kgqbq",
+          "name": "崩塌的房间",
+          "x": -2,
+          "y": 0,
+          "doors": {
+            "E": {
+              "t": "door",
+              "note": ""
+            },
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "wkccoor": {
+          "id": "wkccoor",
+          "name": "垃圾处理槽",
+          "x": -2,
+          "y": 1,
+          "doors": {
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "i1tbpxf": {
+          "id": "i1tbpxf",
+          "name": "储物室",
+          "x": -3,
+          "y": 0,
+          "doors": {
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "8ge49er": {
+          "id": "8ge49er",
+          "name": "图书馆",
+          "x": -2,
+          "y": -1,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "W": {
+              "t": "lock",
+              "note": "食品储存库"
+            }
+          }
+        },
+        "38skt6i": {
+          "id": "38skt6i",
+          "name": "厨房",
+          "x": -2,
+          "y": -2,
+          "doors": {
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "vb119f7": {
+          "id": "vb119f7",
+          "name": "祭祀室",
+          "x": 0,
+          "y": -3,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "ht75had": {
+          "id": "ht75had",
+          "name": "食品储存库",
+          "x": 2,
+          "y": -2,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "E": {
+              "t": "lock",
+              "note": "图书馆"
+            }
+          }
+        },
+        "agdjlsi": {
+          "id": "agdjlsi",
+          "name": "寝室",
+          "x": 2,
+          "y": -1,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "sdi866j": {
+          "id": "sdi866j",
+          "name": "雕塑长廊",
+          "x": 3,
+          "y": -1,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "E": {
+              "t": "lock",
+              "note": "鬼打墙"
+            }
+          }
+        },
+        "m0bfgrr": {
+          "id": "m0bfgrr",
+          "name": "庭院",
+          "x": 4,
+          "y": -1,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "yzuzuvw": {
+          "id": "yzuzuvw",
+          "name": "天井",
+          "x": 5,
+          "y": -1,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "0a4v9wb": {
+          "id": "0a4v9wb",
+          "name": "墓地",
+          "x": 5,
+          "y": -2,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "orzfv7l": {
+          "id": "orzfv7l",
+          "name": "深渊",
+          "x": 0,
+          "y": -4,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "W": {
+              "t": "door",
+              "note": "敏捷成功进入墓室，失败掉水"
+            },
+            "N": {
+              "t": "out",
+              "note": "离开镜宅回到真宅"
+            }
+          }
+        },
+        "1af0b2v": {
+          "id": "1af0b2v",
+          "name": "墓室",
+          "x": -1,
+          "y": -4,
+          "doors": {
+            "E": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "uqsyv7h": {
+          "id": "uqsyv7h",
+          "name": "真实-深渊",
+          "x": 0,
+          "y": -5,
+          "doors": {
+            "E": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "kvzqv7i": {
+          "id": "kvzqv7i",
+          "name": "真实-墓室",
+          "x": 1,
+          "y": -5,
+          "doors": {
+            "W": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        },
+        "q37jega": {
+          "id": "q37jega",
+          "name": "真实-祭祀室",
+          "x": 0,
+          "y": -6,
+          "doors": {
+            "S": {
+              "t": "door",
+              "note": ""
+            },
+            "N": {
+              "t": "door",
+              "note": ""
+            }
+          }
+        }
+      },
+      "chars": {
+        "p:7802e594-7c6b-433e-ae61-d59c8264c623": {
+          "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+          "kind": "player",
+          "name": "HO1养子",
+          "label": "HO1养子",
+          "color": "#da5f5d",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            },
+            {
+              "id": "preset:61cjna4",
+              "name": "饥饿",
+              "val": 0
+            },
+            {
+              "id": "preset:wv1mgck",
+              "name": "？？",
+              "val": 0
+            }
+          ]
+        },
+        "p:4459730f-2cdf-43fa-a79c-f61438c9abbf": {
+          "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+          "kind": "player",
+          "name": "HO2逃犯",
+          "label": "HO2逃犯",
+          "color": "#e8a13a",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            }
+          ]
+        },
+        "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3": {
+          "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+          "kind": "player",
+          "name": "HO3警察",
+          "label": "HO3警察",
+          "color": "#e6d24a",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            }
+          ]
+        },
+        "p:b5a3db13-ab53-4b49-99cf-8852181988d5": {
+          "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+          "kind": "player",
+          "name": "HO4疯子",
+          "label": "HO4疯子",
+          "color": "#8bc34a",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            }
+          ]
+        },
+        "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac": {
+          "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+          "kind": "player",
+          "name": "HO5祭品",
+          "label": "HO5祭品",
+          "color": "#4cc9a0",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            }
+          ]
+        },
+        "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab": {
+          "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+          "kind": "player",
+          "name": "HO6神秘学家",
+          "label": "HO6神秘学家",
+          "color": "#4aa8d8",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            }
+          ]
+        },
+        "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe": {
+          "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+          "kind": "player",
+          "name": "HO7小偷",
+          "label": "HO7小偷",
+          "color": "#6c7be0",
+          "roomId": "xjt9smv",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "global:bykjset",
+              "name": "力量",
+              "val": 0
+            },
+            {
+              "id": "global:gvrif9z",
+              "name": "技巧",
+              "val": 0
+            },
+            {
+              "id": "global:yc32x6d",
+              "name": "敏捷",
+              "val": 0
+            },
+            {
+              "id": "global:61gvg4g",
+              "name": "勇气",
+              "val": 0
+            },
+            {
+              "id": "global:po224zg",
+              "name": "观察",
+              "val": 0
+            },
+            {
+              "id": "global:9dv3u1a",
+              "name": "理智",
+              "val": 0
+            },
+            {
+              "id": "global:g5nf0zs",
+              "name": "口才",
+              "val": 0
+            }
+          ]
+        },
+        "n:199miwz": {
+          "id": "n:199miwz",
+          "kind": "npc",
+          "name": "安奈林",
+          "label": "安奈林",
+          "color": "#b27cd8",
+          "roomId": "0a4v9wb",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "l6bgffb",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "gdcy9i9",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:r7bowcb": {
+          "id": "n:r7bowcb",
+          "kind": "npc",
+          "name": "模仿者的画像",
+          "label": "模仿者的画像",
+          "color": "#b27cd8",
+          "roomId": "6c3wst6",
+          "dead": false,
+          "attrs": []
+        },
+        "n:p61npi4": {
+          "id": "n:p61npi4",
+          "kind": "npc",
+          "name": "巴特",
+          "label": "巴特",
+          "color": "#cc0000",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "z514iwy",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "o4ldrrf",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:wizsfbu": {
+          "id": "n:wizsfbu",
+          "kind": "npc",
+          "name": "吉蒂",
+          "label": "吉蒂",
+          "color": "#cc0000",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "psa79y7",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "k1pfoja",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:cspnllx": {
+          "id": "n:cspnllx",
+          "kind": "npc",
+          "name": "乔治",
+          "label": "乔治",
+          "color": "#cc0000",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "aqkp2ka",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "j53s8n7",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:hf9p40c": {
+          "id": "n:hf9p40c",
+          "kind": "npc",
+          "name": "琳达",
+          "label": "琳达",
+          "color": "#cc0000",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "57d8ied",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "lu0ojfo",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:a75057q": {
+          "id": "n:a75057q",
+          "kind": "npc",
+          "name": "洛克",
+          "label": "洛克",
+          "color": "#cc0000",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "jb6gy3k",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "xu2yp27",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:r9arszp": {
+          "id": "n:r9arszp",
+          "kind": "npc",
+          "name": "约克",
+          "label": "约克",
+          "color": "#cc0000",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "w8klnsl",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "br3c3sf",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:whincor": {
+          "id": "n:whincor",
+          "kind": "npc",
+          "name": "幽灵",
+          "label": "幽灵",
+          "color": "#919191",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "icny8v4",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "gvprbb0",
+              "name": "新属性",
+              "val": "0"
+            }
+          ]
+        },
+        "n:ggcwq5j": {
+          "id": "n:ggcwq5j",
+          "kind": "npc",
+          "name": "幽灵 A",
+          "label": "幽灵 A",
+          "color": "#919191",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "6dgshuf",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "jos102e",
+              "name": "新属性",
+              "val": "0"
+            }
+          ]
+        },
+        "n:n0iwopv": {
+          "id": "n:n0iwopv",
+          "kind": "npc",
+          "name": "幽灵 B",
+          "label": "幽灵 B",
+          "color": "#919191",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "gjoavkj",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "uy4atb8",
+              "name": "新属性",
+              "val": "0"
+            }
+          ]
+        },
+        "n:mv3osjz": {
+          "id": "n:mv3osjz",
+          "kind": "npc",
+          "name": "莉姆（女仆）",
+          "label": "莉姆（女仆）",
+          "color": "#b3e6e2",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "hlrg723",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "om7si3o",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        },
+        "n:alizyi9": {
+          "id": "n:alizyi9",
+          "kind": "npc",
+          "name": "莎丽·比恩斯（风琴室女童尸）",
+          "label": "莎丽·比恩斯（风琴室女童尸）",
+          "color": "#b3e6e2",
+          "roomId": "",
+          "dead": false,
+          "attrs": [
+            {
+              "id": "318oao7",
+              "name": "HP",
+              "val": "10"
+            },
+            {
+              "id": "d3zwj77",
+              "name": "AC",
+              "val": "10"
+            }
+          ]
+        }
+      },
+      "items": {
+        "nfeskt1": {
+          "id": "nfeskt1",
+          "name": "大门",
+          "type": "clue",
+          "roomId": "yhhl7b7",
+          "consumed": false,
+          "owners": []
+        },
+        "i73x3k8": {
+          "id": "i73x3k8",
+          "name": "照片A",
+          "type": "clue",
+          "roomId": "yhhl7b7",
+          "consumed": false,
+          "owners": []
+        },
+        "syi2syd": {
+          "id": "syi2syd",
+          "name": "油画",
+          "type": "clue",
+          "roomId": "yhhl7b7",
+          "consumed": false,
+          "owners": []
+        },
+        "fwyip8k": {
+          "id": "fwyip8k",
+          "name": "2个雕塑（茧壳）",
+          "type": "clue",
+          "roomId": "coza7gd",
+          "consumed": false,
+          "owners": []
+        },
+        "4ldhz2y": {
+          "id": "4ldhz2y",
+          "name": "照片B",
+          "type": "clue",
+          "roomId": "coza7gd",
+          "consumed": false,
+          "owners": []
+        },
+        "3kurbxz": {
+          "id": "3kurbxz",
+          "name": "孩童玩具型密码盒",
+          "type": "item",
+          "roomId": "i73ltmz",
+          "consumed": false,
+          "owners": []
+        },
+        "tfwl17y": {
+          "id": "tfwl17y",
+          "name": "熊皮",
+          "type": "item",
+          "roomId": "i73ltmz",
+          "consumed": false,
+          "owners": []
+        },
+        "kufnhyj": {
+          "id": "kufnhyj",
+          "name": "地面",
+          "type": "clue",
+          "roomId": "oyjn3pr",
+          "consumed": false,
+          "owners": []
+        },
+        "o1yvaga": {
+          "id": "o1yvaga",
+          "name": "桌",
+          "type": "clue",
+          "roomId": "6c3wst6",
+          "consumed": false,
+          "owners": []
+        },
+        "krujdxm": {
+          "id": "krujdxm",
+          "name": "钟",
+          "type": "item",
+          "roomId": "6c3wst6",
+          "consumed": false,
+          "owners": []
+        },
+        "am8von3": {
+          "id": "am8von3",
+          "name": "碗橱",
+          "type": "item",
+          "roomId": "6c3wst6",
+          "consumed": false,
+          "owners": []
+        },
+        "816jcwi": {
+          "id": "816jcwi",
+          "name": "血迹",
+          "type": "clue",
+          "roomId": "zpfyroc",
+          "consumed": false,
+          "owners": []
+        },
+        "8kmkbma": {
+          "id": "8kmkbma",
+          "name": "椅子",
+          "type": "clue",
+          "roomId": "zpfyroc",
+          "consumed": false,
+          "owners": []
+        },
+        "8w2n5ip": {
+          "id": "8w2n5ip",
+          "name": "墙壁",
+          "type": "clue",
+          "roomId": "zpfyroc",
+          "consumed": false,
+          "owners": []
+        },
+        "vbsvn6u": {
+          "id": "vbsvn6u",
+          "name": "纸",
+          "type": "item",
+          "roomId": "csic162",
+          "consumed": false,
+          "owners": []
+        },
+        "kzoibzq": {
+          "id": "kzoibzq",
+          "name": "书",
+          "type": "item",
+          "roomId": "csic162",
+          "consumed": false,
+          "owners": []
+        },
+        "72lqz3v": {
+          "id": "72lqz3v",
+          "name": "声音",
+          "type": "item",
+          "roomId": "csic162",
+          "consumed": false,
+          "owners": []
+        },
+        "j194pr7": {
+          "id": "j194pr7",
+          "name": "风琴",
+          "type": "item",
+          "roomId": "csic162",
+          "consumed": false,
+          "owners": []
+        },
+        "8tsgfjm": {
+          "id": "8tsgfjm",
+          "name": "莎丽的日记本细节",
+          "type": "item",
+          "roomId": "csic162",
+          "consumed": false,
+          "owners": []
+        },
+        "9t0cno2": {
+          "id": "9t0cno2",
+          "name": "手术台",
+          "type": "clue",
+          "roomId": "d6ebtkv",
+          "consumed": false,
+          "owners": []
+        },
+        "sich2qm": {
+          "id": "sich2qm",
+          "name": "灵魂回归身体的白魔法",
+          "type": "item",
+          "roomId": "d6ebtkv",
+          "consumed": false,
+          "owners": []
+        },
+        "1wipdzt": {
+          "id": "1wipdzt",
+          "name": "地面",
+          "type": "item",
+          "roomId": "w7kgqbq",
+          "consumed": false,
+          "owners": []
+        },
+        "shz67d7": {
+          "id": "shz67d7",
+          "name": "钟",
+          "type": "item",
+          "roomId": "i1tbpxf",
+          "consumed": false,
+          "owners": []
+        },
+        "kedist5": {
+          "id": "kedist5",
+          "name": "柜",
+          "type": "item",
+          "roomId": "i1tbpxf",
+          "consumed": false,
+          "owners": []
+        },
+        "0n4bn6q": {
+          "id": "0n4bn6q",
+          "name": "书架",
+          "type": "item",
+          "roomId": "8ge49er",
+          "consumed": false,
+          "owners": []
+        },
+        "5svhnyr": {
+          "id": "5svhnyr",
+          "name": "书",
+          "type": "item",
+          "roomId": "8ge49er",
+          "consumed": false,
+          "owners": []
+        },
+        "3v0w6vj": {
+          "id": "3v0w6vj",
+          "name": "调查蜡烛（所有蜡烛被固定在地面纹丝不动）",
+          "type": "item",
+          "roomId": "vb119f7",
+          "consumed": false,
+          "owners": []
+        },
+        "ik2be1o": {
+          "id": "ik2be1o",
+          "name": "火盆",
+          "type": "item",
+          "roomId": "ht75had",
+          "consumed": false,
+          "owners": []
+        },
+        "deudv4u": {
+          "id": "deudv4u",
+          "name": "床",
+          "type": "item",
+          "roomId": "agdjlsi",
+          "consumed": false,
+          "owners": []
+        },
+        "cjzsnr4": {
+          "id": "cjzsnr4",
+          "name": "蜡笔",
+          "type": "item",
+          "roomId": "agdjlsi",
+          "consumed": false,
+          "owners": []
+        },
+        "d82vx02": {
+          "id": "d82vx02",
+          "name": "床头柜",
+          "type": "item",
+          "roomId": "agdjlsi",
+          "consumed": false,
+          "owners": []
+        },
+        "x2u7r4j": {
+          "id": "x2u7r4j",
+          "name": "保险箱",
+          "type": "item",
+          "roomId": "agdjlsi",
+          "consumed": false,
+          "owners": []
+        },
+        "mrrwo9b": {
+          "id": "mrrwo9b",
+          "name": "打开的保险箱：",
+          "type": "item",
+          "roomId": "agdjlsi",
+          "consumed": false,
+          "owners": []
+        },
+        "2nde8co": {
+          "id": "2nde8co",
+          "name": "安奈林的笔记本",
+          "type": "item",
+          "roomId": "sdi866j",
+          "consumed": false,
+          "owners": []
+        },
+        "i32r8ji": {
+          "id": "i32r8ji",
+          "name": "调查：",
+          "type": "item",
+          "roomId": "m0bfgrr",
+          "consumed": false,
+          "owners": []
+        },
+        "bwldiq8": {
+          "id": "bwldiq8",
+          "name": "井",
+          "type": "item",
+          "roomId": "m0bfgrr",
+          "consumed": false,
+          "owners": []
+        },
+        "mqe9rxf": {
+          "id": "mqe9rxf",
+          "name": "调查：",
+          "type": "item",
+          "roomId": "yzuzuvw",
+          "consumed": false,
+          "owners": []
+        },
+        "aeqxwx0": {
+          "id": "aeqxwx0",
+          "name": "",
+          "type": "item",
+          "roomId": "0a4v9wb",
+          "consumed": false,
+          "owners": []
+        },
+        "nklixix": {
+          "id": "nklixix",
+          "name": "",
+          "type": "item",
+          "roomId": "orzfv7l",
+          "consumed": false,
+          "owners": []
+        },
+        "i7a2jqh": {
+          "id": "i7a2jqh",
+          "name": "",
+          "type": "item",
+          "roomId": "kvzqv7i",
+          "consumed": false,
+          "owners": []
+        },
+        "mabho76": {
+          "id": "mabho76",
+          "name": "",
+          "type": "item",
+          "roomId": "kvzqv7i",
+          "consumed": false,
+          "owners": []
+        },
+        "bnbk6ia": {
+          "id": "bnbk6ia",
+          "name": "",
+          "type": "item",
+          "roomId": "kvzqv7i",
+          "consumed": false,
+          "owners": []
+        },
+        "789a4ac": {
+          "id": "789a4ac",
+          "name": "",
+          "type": "item",
+          "roomId": "kvzqv7i",
+          "consumed": false,
+          "owners": []
+        }
+      },
+      "markers": {
+        "ggdqfpf": {
+          "id": "ggdqfpf",
+          "label": "镜子",
+          "text": "镜",
+          "color": "#4aa8d8",
+          "x": 295.20001220703125,
+          "y": 772.6999816894531
+        },
+        "p0tdvd1": {
+          "id": "p0tdvd1",
+          "label": "镜子",
+          "text": "镜",
+          "color": "#4aa8d8",
+          "x": 891.2000732421875,
+          "y": 795.0998840332031
+        },
+        "f5c8c9q": {
+          "id": "f5c8c9q",
+          "label": "镜子",
+          "text": "镜",
+          "color": "#4aa8d8",
+          "x": 588.800048828125,
+          "y": 645.4999694824219
+        },
+        "d0p5jq9": {
+          "id": "d0p5jq9",
+          "label": "镜子",
+          "text": "镜",
+          "color": "#4aa8d8",
+          "x": 440.00006103515625,
+          "y": 894.2999877929688
+        },
+        "es3ssd4": {
+          "id": "es3ssd4",
+          "label": "出口",
+          "text": "出",
+          "color": "#4cc9a0",
+          "x": 593.6001586914062,
+          "y": 323.0999755859375
+        },
+        "48shhcw": {
+          "id": "48shhcw",
+          "label": "镜子",
+          "text": "井",
+          "color": "#e0605e",
+          "x": 1325.7998657226562,
+          "y": 765.6999969482422
+        }
+      },
+      "meta": {
+        "progress": {
+          "dayId": "38cqnd3",
+          "title": "团前准备"
+        }
+      }
+    }
+  }
 }

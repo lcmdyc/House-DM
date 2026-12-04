@@ -39,6 +39,8 @@
     <button id="tabWorkbench" class="tab-btn on" onclick="switchTab('workbench')">🎲 工作台</button>
     <button id="tabModule"    class="tab-btn"    onclick="switchTab('module')">📑 模组事项</button>
     <button id="tabLibrary"   class="tab-btn"    onclick="switchTab('library')">🗃️ 对象库</button>
+    <!-- HOUSE_DM_REPLAY_STUDIO_V3 -->
+    <button id="tabReplay" class="tab-btn" onclick="switchTab('replay')">🎬 回放</button>
   </nav>
 
   <!-- 工作台页 -->
@@ -110,6 +112,9 @@
     </div>
     <div id="libPageRelation" class="lib-page" style="display:none;flex:1;overflow:auto"></div>
   </div>
+
+  <!-- 独立回放页面，由 replay.js 初始化，不覆盖工作台 -->
+  <div id="pageReplay" class="tab-page" style="display:none"></div>
 
   <div id="toast"></div>
 

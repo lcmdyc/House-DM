@@ -1,4 +1,6 @@
 // js/core.js — UI 状态、公共保存、事件树、引用重映射与通用业务
+// HOUSE_DM_REPLAY_BASELINE_V2
+import { ensureReplayBaseline } from './replayRecord.js';
 import {
   D, KEY, saveData, migrate, uid, esc,
   pcolor, pname, characterName, playerDisplayName, dayLabel
@@ -501,7 +503,7 @@ export function setEventDone(did, eid, value) {
 
 const LOG_TYPES = [
   ['all', '全部'], ['item', '📦 物品'], ['attr', '📊 属性'],
-  ['move', '🚶 移动'], ['day', '🚩 日程']
+  ['move', '🚶 移动'], ['day', '🚩 日程'], ['state', '🧩 状态']
 ];
 
 const logTime = timestamp =>
@@ -512,12 +514,13 @@ const logTime = timestamp =>
 const logFiltered = () =>
   D.log.filter(entry => uiState.logF === 'all' || entry.type === uiState.logF);
 
-export function addLog(type, text, color = '') {
+export function addLog(type, text, color = '', replayActor = null) {
   D.log.push({
     id: uid(), ts: Date.now(), day: D.curDay + 1,
-    type, text: String(text), color
+    type, text: String(text), color,
+    ...(replayActor ? { replayActor } : {})
   });
-  if (D.log.length > 2000) D.log.splice(0, D.log.length - 2000);
+  // 回放记录器在 saveData 中推进基准后统一截断日志。
   if (byId('logDlg')?.open) renderLog();
 }
 
@@ -633,7 +636,8 @@ export function renderLog() {
   const entries = logFiltered().slice().reverse();
 
   list.innerHTML = entries.length ? entries.map(entry => `
-    <div class="lg ${esc(entry.type)}">
+    <div class="lg ${esc(entry.type)}" data-log-id="${esc(entry.id)}"
+      tabindex="0" role="option" aria-selected="false">
       <span class="ld">Day ${esc(entry.day)}</span>
       <span class="lt">${esc(logTime(entry.ts))}</span>
       <span class="lx">
@@ -657,6 +661,8 @@ export function copyLog() {
 export function clearLog() {
   if (!confirm('清空全部日志？')) return;
   D.log = [];
+  delete D.replayHistory;
+  breakAttrLogMerge();
   save();
   renderLog();
 }
@@ -667,7 +673,9 @@ export function switchTab(tab) {
   const pages = {
     workbench: ['pageWorkbench', 'tabWorkbench'],
     module: ['pageModule', 'tabModule'],
-    library: ['pageLibrary', 'tabLibrary']
+    library: ['pageLibrary', 'tabLibrary'],
+    // HOUSE_DM_REPLAY_STUDIO_V3
+    replay: ['pageReplay', 'tabReplay']
   };
   if (!own(pages, tab)) return;
 
@@ -944,6 +952,7 @@ export async function loadModuleFromLib(file) {
     url = moduleUrl(file);
     toast('🔄 正在下载模组数据...');
     const parsed = validatedBackup(await readLibraryJson(url));
+    ensureReplayBaseline(parsed, true);
     saveData(parsed);
     location.reload();
   } catch (error) {
