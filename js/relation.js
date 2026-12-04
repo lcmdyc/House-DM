@@ -1458,3 +1458,9 @@ window.addEventListener('trpg-mode-changed', () => {
     syncAnimation();
   }
 });
+
+// HOUSE_DM_UI_COMPLETE_FIX_V1
+window.addEventListener('trpg-theme-changed', () => {
+  engineInvalidate();
+  if (activePage()) refreshUI();
+});

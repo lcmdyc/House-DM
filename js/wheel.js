@@ -115,6 +115,12 @@ export function syncAttrInputs(type, entityId, attrId, value) {
 // ════════════════════════════════════════════════════════════
 
 // 返回 true 表示修改成功；false 表示未修改。
+// HOUSE_DM_UI_COMPLETE_FIX_V1
+let attrValueUpdateDepth = 0;
+export function isAttrValueUpdating() {
+  return attrValueUpdateDepth > 0;
+}
+
 export function setAttrValue(type, entityId, attrId, value) {
   const attr = resolveAttr(type, entityId, attrId);
   if (!attr) return false;
@@ -152,7 +158,12 @@ export function setAttrValue(type, entityId, attrId, value) {
 
   // 先更新现有输入框，再保存；保存事件可能重建部分 DOM。
   syncAttrInputs(type, entityId, attrId, next);
-  save();
+  attrValueUpdateDepth++;
+  try {
+    save();
+  } finally {
+    attrValueUpdateDepth--;
+  }
   return true;
 }
 

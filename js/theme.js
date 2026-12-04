@@ -1,3 +1,4 @@
+// HOUSE_DM_UI_COMPLETE_FIX_V1
 // js/theme.js — 主题切换 (ES6 Module)
 import { toast } from './core.js';
 
@@ -57,10 +58,16 @@ export const THEMES = {
 export function applyTheme(t) {
   t = (t === 'light') ? 'light' : 'dark';
   const root = document.documentElement;
+  const previousTheme = root.getAttribute('data-theme');
   
   // 行内 style 优先级最高，直接覆盖任何 CSS 文件
   Object.entries(THEMES[t]).forEach(([k, v]) => root.style.setProperty(k, v));
   root.setAttribute('data-theme', t);
+  if (previousTheme !== t) {
+    window.dispatchEvent(new CustomEvent('trpg-theme-changed', {
+      detail: { theme: t, previousTheme }
+    }));
+  }
   
   try { localStorage.setItem('trpg_theme', t); } catch(_) {}
   

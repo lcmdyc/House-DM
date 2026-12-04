@@ -1,3 +1,5 @@
+// HOUSE_DM_UI_COMPLETE_FIX_V1
+import { isAttrValueUpdating } from './wheel.js';
 import { renderEntityDetailHtml } from './components/characterDetail.js';
 export { renderEntityDetailHtml } from './components/characterDetail.js';
 
@@ -827,7 +829,8 @@ window.addEventListener('trpg-ui-update', () => {
   const focused = document.activeElement;
   if (byId('libTabBg')?.classList.contains('on')) {
     renderBgNav();
-    if (!byId('bgMain')?.contains(focused)) renderBg();
+    if (!isAttrValueUpdating() &&
+        !byId('bgMain')?.contains(focused)) renderBg();
   }
 
   if (

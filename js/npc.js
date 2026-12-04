@@ -1,3 +1,4 @@
+// HOUSE_DM_UI_COMPLETE_FIX_V1
 import { syncNpcGlobalAttrs } from './shared/npcAttributes.js';
 // js/npc.js — NPC 快捷栏、对象库与详情
 import { D, uid, esc, rname } from './data.js';
@@ -8,7 +9,7 @@ import {
 import { renderAttrChips, renderNumAttrRows } from './attr.js';
 import { renderEntityCard } from './card.js';
 import { renderEntityDetailHtml } from './players.js';
-import { setAttrValue } from './wheel.js';
+import { setAttrValue, isAttrValueUpdating } from './wheel.js';
 
 const byId = id => document.getElementById(id);
 const sameId = (a, b) => String(a) === String(b);
@@ -288,7 +289,8 @@ export function renderNpcLib() {
     </p>`;
 
   // 用户正在输入详情时只刷新列表，保护焦点和未提交的输入。
-  if (!byId('npcLibDetail')?.contains(document.activeElement)) {
+  if (!isAttrValueUpdating() &&
+      !byId('npcLibDetail')?.contains(document.activeElement)) {
     renderNpcDetail();
   }
 }

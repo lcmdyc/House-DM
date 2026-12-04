@@ -1,3 +1,4 @@
+// HOUSE_DM_UI_COMPLETE_FIX_V1
 // js/side.js — 房间侧栏、固定实体、物资与安全拖拽
 import {
   D, pname, pcolor, esc, newEntity, uid, newAction, newOutcome
@@ -380,7 +381,7 @@ export function renderSide(force = false) {
     ${descCard(value)}
     ${entityListCard(value)}
     ${typeof window.doorsCard === 'function' ? window.doorsCard(value) : ''}
-    <div class="card"><h3>🔒 DM 专属内容</h3>
+    <div class="card dm-only"><h3>🔒 DM 专属内容</h3>
       ${textarea('data-side-room-field="dm"', value.dm, 'placeholder="陷阱、NPC、隐藏机关…"')}
     </div>
     <div class="card"><h3>🎒 物资池
@@ -741,7 +742,7 @@ export function renderEntitySide(force = false) {
       ${uiState.edit ? button('entity-attr-add', '＋ 属性') : ''}
     </h3>${attrs || '<p class="hint">暂无属性</p>'}</div>
     ${entityActionsBox(entity)}
-    <div class="card"><h3>🔒 DM 备注</h3>
+    <div class="card dm-only"><h3>🔒 DM 备注</h3>
       ${textarea('data-side-entity-field="dmNote"', entity.dmNote,
         'placeholder="战术策略、动机…"')}
     </div>`;
