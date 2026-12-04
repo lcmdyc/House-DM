@@ -7,7 +7,7 @@ import {
 import {
   toast, flattenEvents, lostEventIds, getAllItems
 } from './core.js';
-import { HB_CSS, HB_DUP } from './handbook-css.js';
+import { HB_CSS, HB_DUP, kpBookCss } from './handbook-css.js';
 
 const byId = id => document.getElementById(id);
 const sameId = (a, b) => String(a) === String(b);
@@ -17,6 +17,72 @@ const hasText = value => text(value).trim().length > 0;
 const roomById = id => D.rooms.find(room => sameId(room.id, id));
 
 let hbMode = 'dm';
+
+
+// HOUSE_DM_KP_DETAIL_POLISH_V2
+const KP_DETAIL_CSS = `
+.kp-item{
+  margin:4mm 0 5mm;
+  padding:0 0 3mm;
+  border-bottom:.5pt solid #c5c5c5;
+  break-inside:auto;page-break-inside:auto;
+}
+.kp-item-head{
+  margin:0 0 2mm;
+  font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:11pt;line-height:1.5;
+  break-after:avoid-page;page-break-after:avoid;
+}
+.kp-item-kind{
+  display:inline-block;margin-right:2mm;
+  padding:.3mm 1.5mm;
+  border:.5pt solid #888;border-radius:.7mm;
+  font-size:8pt;font-weight:normal;vertical-align:1pt;
+  color:#444;
+}
+.kp-item-desc{
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;
+  font-size:10.5pt;line-height:1.75;
+  orphans:3;widows:3;
+}
+.kp-item-condition{
+  margin-top:2.5mm;padding:2mm 3mm;
+  border-left:1.5pt solid #999;background:#f4f4f4;
+  font-size:9pt;line-height:1.6;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  break-inside:auto;
+}
+.kp-item-condition b{
+  font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:8.5pt;
+}
+.kp-doors{
+  margin:1.5mm 0 3mm;
+  border-top:.5pt solid #ccc;border-bottom:.5pt solid #ccc;
+  padding:1mm 0;
+  font-size:9pt;line-height:1.55;
+}
+.kp-door{
+  margin:0;padding:.8mm 0;
+  overflow-wrap:anywhere;
+  break-inside:avoid-page;page-break-inside:avoid;
+}
+.kp-door b{margin-right:1.5mm}
+.kp-door-note{color:#555;font-size:8.5pt}
+.kp-static-map{
+  margin:3mm 0 4mm;
+  break-inside:avoid-page;page-break-inside:avoid;
+}
+.kp-static-map svg{
+  display:block;width:100%;height:auto;
+  max-height:170mm!important;
+  background:#fff!important;border:none!important;
+}
+.kp-map-legend{
+  margin:2mm 0 5mm;color:#555;
+  font-size:8pt;line-height:1.5;
+}
+`;
 
 const EXTRA_CSS = `
   .warning{border:1px solid #999;padding:8px 10px;margin:8px 0;color:#555}
@@ -80,11 +146,11 @@ function dot(color) {
 }
 
 function table(headings, rows) {
-  return `<table><tr>${headings.map(heading =>
+  return `<table><thead><tr>${headings.map(heading =>
     `<th>${esc(heading)}</th>`
-  ).join('')}</tr>${rows.map(row =>
+  ).join('')}</tr></thead><tbody>${rows.map(row =>
     `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`
-  ).join('')}</table>`;
+  ).join('')}</tbody></table>`;
 }
 
 function section(title, content) {
@@ -94,14 +160,17 @@ function section(title, content) {
 function outcomesHtml(list) {
   return array(list).filter(outcome =>
     hasText(outcome.cond) || hasText(outcome.result)
-  ).map((outcome, index) => `
-    <div class="pre" style="${index
-      ? 'border-top:1px dashed #aaa;margin-top:3px;padding-top:3px' : ''}">
-      ${hasText(outcome.cond) ? `<b>【条件】</b>${esc(outcome.cond)}` : ''}
-      ${hasText(outcome.cond) && hasText(outcome.result) ? '<br>' : ''}
-      ${hasText(outcome.result) ? `<b>【结果】</b>${esc(outcome.result)}` : ''}
-    </div>`).join('');
+  ).map(outcome => {
+    const condition = hasText(outcome.cond)
+      ? `<div class="hb-outcome-row"><b>【若】</b>${esc(outcome.cond)}</div>`
+      : '';
+    const result = hasText(outcome.result)
+      ? `<div class="hb-outcome-row"><b>【则】</b>${esc(outcome.result)}</div>`
+      : '';
+    return `<div class="hb-outcome">${condition}${result}</div>`;
+  }).join('');
 }
+
 
 function backgroundBlock(index) {
   const bg = D.bg[index];
@@ -441,65 +510,89 @@ function playersHere(room) {
   );
 }
 
+
 function buildMap(options, context) {
-  const { rooms, coordinates } = context;
+  const { rooms } = context;
   if (!rooms.length) return '<p class="note">尚未创建房间。</p>';
-
-  const xs = rooms.map(room => room.x);
-  const ys = rooms.map(room => room.y);
-  const minX = Math.min(...xs), maxX = Math.max(...xs);
-  const minY = Math.min(...ys), maxY = Math.max(...ys);
-  const columns = maxX - minX + 1;
-  const rows = maxY - minY + 1;
-  let map = '';
-
-  // 异常或极稀疏坐标不生成巨量空格；房间索引仍完整导出。
-  if (Number.isInteger(columns) && Number.isInteger(rows) &&
-      columns > 0 && rows > 0 && columns * rows <= 2500) {
-    map = `<div class="map" style="grid-template-columns:repeat(${columns},minmax(0,1fr))">`;
-    for (let y = minY; y <= maxY; y++) {
-      for (let x = minX; x <= maxX; x++) {
-        const room = coordinates.get(`${x},${y}`);
-        if (!room) {
-          map += '<div class="mc e"></div>';
-          continue;
-        }
-        const here = options.st ? playersHere(room) : [];
-        map += `<div class="mc"><b>${roomNumber(context, room)}</b>${esc(room.name || '未命名')}
-          ${here.length ? `<div class="pl">${here.map(index =>
-            `${dot(pcolor(index))}${esc(pname(index))}`
-          ).join('　')}</div>` : ''}
-          ${doors(room).map(([side]) => {
-            const type = doorType(room.doors[side]);
-            return `<i class="hd ${type} ${side}">${doorSym(type, side)}</i>`;
-          }).join('')}
-        </div>`;
-      }
-    }
-    map += '</div>';
-  } else {
-    map = '<p class="warning">地图坐标范围过大或含非整数坐标，本次仅导出房间索引。</p>';
+  if (rooms.some(room =>
+    !Number.isSafeInteger(Number(room.x)) ||
+    !Number.isSafeInteger(Number(room.y))
+  )) {
+    return '<p class="warning">地图坐标含非整数或无效数值，无法生成静态地图。房间正文仍保留。</p>';
   }
 
-  return map + `<p class="note">
-    上北下南，左西右东。门＝双向门；通＝敞开通道；锁＝锁住的门；
-    箭头＝单向通行。没有标记的边是墙，门也可通往外部。
-  </p><h3 class="sub">房间索引</h3>` +
-    table(['编号', '房间', '坐标', '门与出口', '实体', '物资'],
-      rooms.map(room => [
-        String(roomNumber(context, room)),
-        `<b>${esc(room.name || '未命名')}</b>`,
-        esc(`(${room.x},${room.y})`),
-        doors(room).map(([side, label, dx, dy]) => {
-          const type = doorType(room.doors[side]);
-          const target = neighbor(context, room, dx, dy);
-          return esc(`${label}${DOOR_S[type]}${type === 'in' ? '←' : '→'}${
-            target ? roomNumber(context, target) : '外'
-          }`);
-        }).join('　') || '无',
-        String(array(room.entities).length),
-        String(array(room.items).length)
-      ]));
+  const xs = rooms.map(room => Number(room.x));
+  const ys = rooms.map(room => Number(room.y));
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const cellW = 150, cellH = 108, gap = 16, pad = 18;
+  const width = (maxX - minX + 1) * (cellW + gap) - gap + pad * 2;
+  const height = (maxY - minY + 1) * (cellH + gap) - gap + pad * 2;
+
+  // 不遍历空格、不读取棋子、图钉或实时角色位置。
+  const roomSvg = rooms.map(room => {
+    const x = pad + (Number(room.x) - minX) * (cellW + gap);
+    const y = pad + (Number(room.y) - minY) * (cellH + gap);
+    const name = String(room.name || '未命名');
+    const characters = [...name];
+    const perLine = 10;
+    const nameLines = [];
+    for (let i = 0; i < characters.length; i += perLine) {
+      nameLines.push(characters.slice(i, i + perLine).join(''));
+    }
+    const fontSize = nameLines.length > 3
+      ? Math.max(5, Math.min(12, 48 / nameLines.length))
+      : 12;
+    const lineHeight = fontSize * 1.35;
+    const startY = y + 62 - (nameLines.length - 1) * lineHeight / 2;
+
+    const doorSvg = doors(room).map(([side]) => {
+      const type = doorType(room.doors[side]);
+      const positions = {
+        N: [x + cellW / 2, y],
+        S: [x + cellW / 2, y + cellH],
+        E: [x + cellW, y + cellH / 2],
+        W: [x, y + cellH / 2]
+      };
+      const [dx, dy] = positions[side];
+      return `<rect x="${dx - 9}" y="${dy - 9}"
+        width="18" height="18" fill="#fff" stroke="#333" stroke-width="1"/>
+        <text x="${dx}" y="${dy + 4}" text-anchor="middle"
+          font-size="11" fill="#222">${esc(doorSym(type, side))}</text>`;
+    }).join('');
+
+    return `<g>
+      <title>${esc(roomNumber(context, room))} · ${esc(name)}</title>
+      <rect x="${x}" y="${y}" width="${cellW}" height="${cellH}"
+        rx="3" fill="#fafafa" stroke="#444" stroke-width="1.5"/>
+      <text x="${x + 13}" y="${y + 23}"
+        font-size="12" font-weight="bold" fill="#555">
+        ${esc(roomNumber(context, room))}
+      </text>
+      <text text-anchor="middle" font-size="${fontSize}" fill="#222">
+        ${nameLines.map((line, i) =>
+          `<tspan x="${x + cellW / 2}" y="${startY + i * lineHeight}">
+            ${esc(line)}
+          </tspan>`).join('')}
+      </text>
+      ${doorSvg}
+    </g>`;
+  }).join('');
+
+  return `<div class="kp-static-map">
+    <svg xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 ${width} ${height}"
+      width="100%" preserveAspectRatio="xMidYMid meet"
+      role="img" aria-label="模组静态房间地图"
+      style="font-family:'Microsoft YaHei','Noto Sans SC',sans-serif">
+      ${roomSvg}
+    </svg>
+  </div>
+  <p class="kp-map-legend">
+    上北下南，左西右东。编号对应下方场景正文。
+    门＝双向门；通＝敞开通道；锁＝锁住的门；箭头＝单向通行。
+    未标记的边为墙；门也可通往外部。
+  </p>`;
 }
 
 function ownerText(item, options) {
@@ -508,20 +601,40 @@ function ownerText(item, options) {
     array(item.owners).map(index => esc(pname(index))).join('、');
 }
 
+
 function itemTable(items, options) {
-  return table(
-    ['✓', '类型', '名称', '描述',
-      ...(options.dm ? ['获取条件'] : []),
-      options.st ? '获得者' : '获得者（手写）'],
-    items.map(item => [
-      box(options.st && isGot(item)),
-      typeLabel(item.type),
-      `<b>${esc(item.name || '（未命名）')}</b>`,
-      `<div class="pre">${esc(item.desc)}</div>`,
-      ...(options.dm ? [`<div class="pre">${esc(item.cond)}</div>`] : []),
-      ownerText(item, options)
-    ])
-  );
+  return items.map(item => `
+    <article class="kp-item">
+      <h4 class="kp-item-head">
+        <span class="kp-item-kind">${esc(typeLabel(item.type))}</span>
+        ${esc(item.name || '未命名物资')}
+      </h4>
+      ${hasText(item.desc)
+        ? `<div class="kp-item-desc">${esc(item.desc)}</div>`
+        : '<p class="note">（暂无描述）</p>'}
+      ${options.dm && hasText(item.cond)
+        ? `<div class="kp-item-condition"><b>获取条件／KP 提示</b>
+${esc(item.cond)}</div>` : ''}
+    </article>`).join('');
+}
+
+function kpCompactDoorsHtml(room, options, context) {
+  const exits = doors(room);
+  if (!exits.length) return '<p class="note">无门，封闭空间。</p>';
+  return `<div class="kp-doors">${exits.map(([side, label, dx, dy]) => {
+    const door = room.doors[side];
+    const type = doorType(door);
+    const target = neighbor(context, room, dx, dy);
+    const destination = target
+      ? `${roomNumber(context, target)} · ${target.name || '未命名'}`
+      : '外部／未绘制区域';
+    const verb = type === 'in' ? '来自' : '通往';
+    return `<div class="kp-door">
+      <b>${esc(label)}</b>${esc(DOOR_T[type])} · ${verb} ${esc(destination)}
+      ${options.dm && hasText(door.note)
+        ? `<span class="kp-door-note"> — ${esc(door.note)}</span>` : ''}
+    </div>`;
+  }).join('')}</div>`;
 }
 
 function entityBlock(entity, options) {
@@ -537,7 +650,7 @@ function entityBlock(entity, options) {
       ).join('　')}
     </div>` : ''}
     ${options.dm && array(entity.actions).length
-      ? table(['交互 / 触发时机', '条件与结果'], entity.actions.map(action => [
+      ? table(['交互 / 触发时机', '若与则'], entity.actions.map(action => [
           `<b>${esc(action.trigger)}</b>`,
           outcomesHtml(action.outcomes) || '（无）'
         ])) : ''}
@@ -564,19 +677,7 @@ function buildRooms(options, context) {
       ${options.dm ? `<div class="lb">🔒 DM 专属内容</div>${textBox(room.dm, 3, 'dm')}
         <div class="lb">物资判定 / 备注</div>${textBox(room.poolNote, 1)}` : ''}
       <div class="lb">门与通道</div>
-      ${exits.length ? table(['方位', '类型', '通往', ...(options.dm ? ['备注'] : [])],
-        exits.map(([side, label, dx, dy]) => {
-          const door = room.doors[side];
-          const type = doorType(door);
-          const target = neighbor(context, room, dx, dy);
-          return [
-            label, DOOR_T[type],
-            `${type === 'in' ? '来自 ' : ''}${target
-              ? `${roomNumber(context, target)} ${esc(target.name || '未命名')}`
-              : '外部 / 未绘制区域'}`,
-            ...(options.dm ? [`<div class="pre">${esc(door.note)}</div>`] : [])
-          ];
-        })) : '<p class="note">（没有门，封闭空间）</p>'}
+      ${kpCompactDoorsHtml(room, options, context)}
       <div class="lb">物资清单</div>
       ${room.items.length ? itemTable(room.items, options)
         : '<p class="note">（此房间没有物资）</p>'}
@@ -659,7 +760,7 @@ function documentHtml(title, body, options) {
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <title>${esc(title)}</title>
-      <style>${HB_CSS}${options.dup ? HB_DUP : ''}${EXTRA_CSS}</style>
+      <style>${HB_CSS}${options.dup && !options._kpBook ? HB_DUP : ''}${EXTRA_CSS}${options._kpBook ? KP_DETAIL_CSS : ''}${options._kpBook ? kpBookCss(options._kpPaper) : ''}</style>
     </head><body class="${options.dup ? 'dup' : ''}">${body}</body></html>`;
 }
 
@@ -668,63 +769,152 @@ function chapterNumber(index) {
     String(index + 1);
 }
 
+
+// HOUSE_DM_KP_B5_BOOK_V1
+function kpEventBookHtml(days, options) {
+  if (!days.length) return '<p class="note">（暂无内容）</p>';
+  return days.map(day => {
+    const events = flattenEvents(day.events);
+    return `<div class="day-block">
+      <h3 class="day-title">${esc(day.title || '未命名条目组')}
+        ${day.exclusive ? '<span class="kp-event-tags"> · 顶层分支择一</span>' : ''}
+      </h3>
+      ${events.length ? events.map(({ e: event, depth, path }) => `
+        <article class="kp-event${depth ? ' kp-event-depth' : ''}">
+          ${depth ? `<div class="kp-event-time">${path.map(esc).join(' › ')}</div>` : ''}
+          <h4 class="kp-event-title">${esc(event.title || '未命名事件')}
+            ${event.exclusive
+              ? '<span class="kp-event-tags"> · 子分支择一</span>' : ''}
+          </h4>
+          ${hasText(event.time)
+            ? `<div class="kp-event-time">时间／触发：${esc(event.time)}</div>` : ''}
+          ${hasText(event.detail)
+            ? `<div class="pre">${esc(event.detail)}</div>` : ''}
+          ${options.dm ? `<div class="kp-event-entries">
+            ${outcomesHtml(event.entries)}
+          </div>` : ''}
+        </article>`).join('') : '<p class="note">（暂无事件）</p>'}
+    </div>`;
+  }).join('');
+}
+
+function kpModuleBookHtml(options) {
+  const boards = [
+    ['intro', '模组简介'],
+    ['rules', '模组规则'],
+    ...(options.dm ? [
+      ['truth', '模组真相'],
+      ['endings', '结局线路']
+    ] : []),
+    ['', '其他日程与事件']
+  ];
+  return boards.map(([key, label]) => {
+    const days = D.days.filter(day => (day.section || '') === key);
+    if (!days.length) return '';
+    return `<section class="kp-board">
+      <h2 class="kp-board-title">${esc(label)}</h2>
+      ${kpEventBookHtml(days, options)}
+    </section>`;
+  }).join('') || '<p class="note">没有纳入导出的模组事项。</p>';
+}
+
+// HOUSE_DM_HB_PAPER_B5_A4_V1
+function kpBookControls() {
+  if (byId('kpBookLayout')) return;
+  const container = byId('hbOptDm');
+  if (!container) return;
+  const controls = document.createElement('div');
+  controls.id = 'kpBookLayout';
+  controls.style.cssText =
+    'padding:10px 0;display:flex;flex-direction:column;gap:8px';
+  controls.innerHTML = `
+    <label>KP 手册纸张
+      <select id="kpBookPaper">
+        <option value="b5">B5：176 × 250 mm</option>
+        <option value="a4">A4：210 × 297 mm</option>
+      </select>
+    </label>
+    <span class="hint">
+      正常打印版，无出血、无裁切参考框。
+      打印时请选择对应纸张，建议缩放100%，关闭浏览器页眉和页脚。
+    </span>`;
+  container.appendChild(controls);
+  controls.addEventListener('change', refreshHandbook);
+}
+
+
 function hbHtml(options) {
   const title = D.title || '未命名模组';
   const context = roomContext();
-  const days = includedDays(options);
-
-  // 目录与正文使用同一份章节清单，避免编号不一致。
+  // KP 书稿展示资料，而不是带团时的实时位置和完成状态。
+  const bookOptions = { ...options, st: false };
   const chapters = [
-    ['日程与事件', () => buildDays(options, days)],
-    ...(D.npcs.length ? [['NPC / 怪物档案', () => buildNpcs(options)]] : []),
-    ...(D.relations.length ? [['关系图谱', () => buildRelations(options)]] : []),
-    ['地图总览与房间索引', () => buildMap(options, context)],
-    ['房间详解', () => buildRooms(options, context)],
-    ...(options.pl ? [['玩家角色', () => buildPlayers(options)]] : []),
-    ['附录', () => buildAppendix(options, context)]
+    ['模组事项', () => kpModuleBookHtml(bookOptions)],
+    ['地图与场景', () =>
+      buildMap(bookOptions, context) +
+      '<h3 class="sub">场景详解</h3>' +
+      buildRooms(bookOptions, context)],
+    ...(options.pl ? [
+      ['对象库 · 玩家角色', () => buildPlayers(bookOptions)]
+    ] : []),
+    ...(D.npcs.length ? [
+      ['对象库 · NPC／怪物', () => buildNpcs(bookOptions)]
+    ] : []),
+    ...(D.relations.length ? [
+      ['对象库 · 关系图谱', () => buildRelations(bookOptions)]
+    ] : [])
   ];
 
-  const omitted = D.days.length - days.length;
+  // 对象档案应打印当前属性内容，但不显示动态位置、死亡或完成标记。
+  const playerOptions = { ...bookOptions, st: true };
+  if (options.pl) {
+    const playerChapter = chapters.find(([label]) => label === '对象库 · 玩家角色');
+    playerChapter[1] = () => D.players.map((_, index) => {
+      const bg = D.bg[index];
+      return `<div class="player${index ? '' : ' f'}">
+        <h2>${dot(bg.color)}${esc(characterName(index) || pname(index))}
+          <span style="font-size:9pt;font-weight:normal"> · ${esc(pname(index))}</span>
+        </h2>
+        ${backgroundBlock(index)}
+        ${cardBlock(index, playerOptions.st)}
+        ${options.dm && hasText(bg.dmNote)
+          ? `<div class="lb">🔒 KP 备注</div>${textBox(bg.dmNote, 2, 'dm')}` : ''}
+      </div>`;
+    }).join('');
+  }
+
   const notice = options.dm
-    ? '含 DM 专属内容，请勿向玩家展示。'
-    : '已排除指定 DM 内容，但仍可能包含剧透；本手册不是玩家安全版本。';
-
+    ? 'KP 专用文件，包含幕后信息与剧透，请勿直接发给玩家。'
+    : '已排除指定幕后内容，但仍可能包含剧透，发放前请人工审查。';
   let body = `<section class="cover">
-    <h1>${esc(title)}</h1><div class="sub">DM 带团手册</div>
+    <h1>${esc(title)}</h1>
+    <div class="sub">KP 模组文件</div>
     <div class="meta">
-      玩家 ${D.players.length} 人 · 房间 ${D.rooms.length} 间<br>
-      纳入日程 ${days.length} 组 · NPC / 怪物 ${D.npcs.length} 个<br>
-      物资 ${getAllItems().length} 件<br>
-      印制日期：${esc(new Date().toLocaleDateString('zh-CN'))}
-    </div><div class="dm">${esc(notice)}</div>
+      模组事项 · 地图与场景 · 对象库<br>
+      玩家 ${D.players.length} 人 · 场景 ${D.rooms.length} 处<br>
+      NPC／怪物 ${D.npcs.length} 个<br>
+      整理日期：${esc(new Date().toLocaleDateString('zh-CN'))}
+    </div>
+    <div class="dm">${esc(notice)}</div>
   </section>`;
-
   body += section('目 录',
     table(['章节', '内容'], chapters.map(([label], index) => [
       chapterNumber(index), esc(label)
     ])) +
-    (!options.dm ? `<div class="warning">
-      本次排除：真相 / 结局板块、DM 备注、秘密关系、事件条件结果条目、
-      实体触发后果、物资获取条件、房间物资判定备注和门备注。
-      ${omitted ? `共排除 ${omitted} 个真相 / 结局条目组。` : ''}
-      <br>普通日程标题与详情、地图、NPC 属性、角色背景和文本属性仍可能剧透。
-      发给玩家请使用独立的“玩家发放版”，并人工审查内容。
-    </div>` : '') +
-    '<h3 class="sub">玩家一览</h3>' +
-    table(['#', '玩家', '角色姓名', '代表色', ...(options.st ? ['当前位置'] : [])],
-      D.players.map((_, index) => [
-        String(index + 1), esc(pname(index)), esc(characterName(index)),
-        `${dot(pcolor(index))}${esc(safeColor(pcolor(index)))}`,
-        ...(options.st ? [esc(roomName(D.bg[index].roomId))] : [])
-      ]))
-  );
-
+    `<p class="note">
+      阅读顺序：模组事项 → 地图与场景 → 对象库。
+      本目录不包含自动页码；交印前可在 PDF 排版工具中补充。
+    </p>` +
+    `<div class="warning">${esc(notice)}</div>`);
   body += chapters.map(([label, build], index) =>
     section(`${chapterNumber(index)}　${label}`, build())
   ).join('');
-  body += section('笔记', lines(30));
-
-  return documentHtml(`${title} · DM 带团手册`, body, options);
+  body += section('KP 笔记', lines(18));
+  return documentHtml(`${title} · KP 模组文件`, body, {
+    ...options,
+    _kpBook: true,
+    _kpPaper: byId('kpBookPaper')?.value === 'a4' ? 'a4' : 'b5'
+  });
 }
 
 function hpHtml(options) {
@@ -791,6 +981,7 @@ function updateModeUI() {
 }
 
 export function openHandbook() {
+  kpBookControls();
   hbMode = 'dm';
   updateModeUI();
   refreshHandbook();

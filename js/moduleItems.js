@@ -30,8 +30,8 @@ function nodeExcerpt(event) {
   if (String(event.detail || '').trim()) return excerpt(event.detail);
   const entry = (event.entries || []).find(value => value.cond || value.result);
   return entry ? excerpt([
-    entry.cond ? `【条件】${entry.cond}` : '',
-    entry.result ? `【结果】${entry.result}` : ''
+    entry.cond ? `【若】${entry.cond}` : '',
+    entry.result ? `【则】${entry.result}` : ''
   ].filter(Boolean).join(' ')) : '';
 }
 
@@ -243,7 +243,7 @@ function eventItem(did, event, edit, lost) {
   </div>`;
 }
 
-// ── 条件／结果条目 ────────────────────────────────────────
+// ── 若／则条目 ────────────────────────────────────────
 
 function paragraphs(value) {
   return String(value || '').split(/\r?\n/).map(line =>
@@ -262,17 +262,17 @@ function entriesRead(did, event) {
   return `<div class="rd-entries">${entries.map((entry, index) => `
     <div class="rd-entry" ${ctx(did, event.id)}
       data-nid="${esc(entry.id)}" data-mod-action="entry-copy"
-      role="button" tabindex="0" title="点击复制结果">
+      role="button" tabindex="0" title="点击复制则内容">
       <div class="rd-entry-no">${index + 1}</div>
       <div class="rd-entry-main">
         ${entry.cond ? `
           <div class="rd-ent-row">
-            <span class="rd-ent-tag cond">条件</span>
+            <span class="rd-ent-tag cond">若</span>
             <div>${inline(entry.cond)}</div>
           </div>` : ''}
         ${entry.result ? `
           <div class="rd-ent-row">
-            <span class="rd-ent-tag result">结果</span>
+            <span class="rd-ent-tag result">则</span>
             <div>${inline(entry.result)}</div>
           </div>` : ''}
       </div>
@@ -287,14 +287,14 @@ function entriesEdit(did, event) {
           <span class="ent-no">条目 ${index + 1}</span>
           ${action('entry-delete', '✕', 'class="danger" title="删除条目"')}
         </div>
-        <label class="ent-lab cond">条件</label>
+        <label class="ent-lab cond">若</label>
         <textarea class="ent-ta" data-mod-entry-field="cond"
           placeholder="什么情况下触发…">${esc(entry.cond)}</textarea>
-        <label class="ent-lab result">结果</label>
+        <label class="ent-lab result">则</label>
         <textarea class="ent-ta" data-mod-entry-field="result"
           placeholder="会发生什么…">${esc(entry.result)}</textarea>
       </div>`).join('')}
-    ${action('entry-add', '＋ 添加条目（条件／结果）')}
+    ${action('entry-add', '＋ 添加条目（若／则）')}
   </div>`;
 }
 
@@ -627,8 +627,8 @@ export function modCopyEvent(did, eid) {
   const entries = (event.entries || []).filter(entry => entry.cond || entry.result)
     .map((entry, index) => [
       `${index + 1}.`,
-      entry.cond ? `【条件】${entry.cond}` : '',
-      entry.result ? `【结果】${entry.result}` : ''
+      entry.cond ? `【若】${entry.cond}` : '',
+      entry.result ? `【则】${entry.result}` : ''
     ].filter(Boolean).join('\n'));
 
   const text = [

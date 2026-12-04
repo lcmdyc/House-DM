@@ -123,8 +123,8 @@ function entriesHtml(event) {
     ${entries.map((entry, index) => `
       <div style="border-top:1px dashed var(--line);padding-top:6px;font-size:12px;white-space:pre-wrap;word-break:break-word">
         <b>条目 ${index + 1}</b>
-        ${entry.cond ? `<div>【条件】${parseText(esc(entry.cond))}</div>` : ''}
-        ${entry.result ? `<div>【结果】${parseText(esc(entry.result))}</div>` : ''}
+        ${entry.cond ? `<div>【若】${parseText(esc(entry.cond))}</div>` : ''}
+        ${entry.result ? `<div>【则】${parseText(esc(entry.result))}</div>` : ''}
       </div>`).join('')}
   </div>`;
 }
@@ -264,7 +264,7 @@ export function renderDays() {
             ${day.exclusive ? 'checked' : ''}>
           <span>⑂ 顶层事件择一</span>
         </label>
-        <p class="hint">同级事件可拖拽排序；条件／结果条目请在“模组事项”中编辑。</p>` : ''}
+        <p class="hint">同级事件可拖拽排序；若／则条目请在“模组事项”中编辑。</p>` : ''}
 
       <div style="display:flex;flex-direction:column;gap:12px">
         ${day.events.length
@@ -290,8 +290,8 @@ export function copyEventDetail(id) {
     .filter(entry => entry.cond || entry.result)
     .map((entry, index) => [
       `${index + 1}.`,
-      entry.cond ? `【条件】${entry.cond}` : '',
-      entry.result ? `【结果】${entry.result}` : ''
+      entry.cond ? `【若】${entry.cond}` : '',
+      entry.result ? `【则】${entry.result}` : ''
     ].filter(Boolean).join('\n'));
 
   const content = [
@@ -397,7 +397,7 @@ export function endDay() {
     } else {
       carry = confirm(
         `把 ${candidates.length} 个未完成顶层事件顺延到下一天？\n` +
-        '其子事件和条件／结果条目将完整保留；子树内已完成状态不会重置。'
+        '其子事件和若／则条目将完整保留；子树内已完成状态不会重置。'
       );
     }
   }

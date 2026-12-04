@@ -61,6 +61,25 @@ tr{break-inside:avoid}
 .npc-color-dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #aaa;vertical-align:-2px;margin-right:3px}
 .day-block{border:1px solid #bbb;border-radius:4px;padding:8px 12px;margin-top:10px;break-inside:avoid}
 .day-title{font-size:15px;font-weight:bold;font-family:"PingFang SC","Microsoft YaHei",sans-serif;margin-bottom:5px}
+
+/* HOUSE_DM_HB_OUTCOME_COMPACT_V1 */
+.hb-outcome{
+  margin:0;padding:0;
+  white-space:normal;
+}
+.hb-outcome + .hb-outcome{
+  margin-top:12px;padding-top:12px;
+  border-top:1px dashed #aaa;
+}
+.hb-outcome-row{
+  margin:0;padding:0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;word-break:normal;
+  line-height:1.5;
+}
+.hb-outcome-row + .hb-outcome-row{
+  margin-top:6px;
+}
 `;
 
 export const HB_DUP = `
@@ -70,3 +89,162 @@ export const HB_DUP = `
 body.dup .ch,body.dup .hp{break-before:right;page-break-before:right}
 body.dup .f{break-before:auto!important;page-break-before:auto!important}
 `;
+
+// 正常打印纸张：B5 176×250mm / A4 210×297mm。
+// HOUSE_DM_HB_PAPER_B5_A4_V1
+export function kpBookCss(paper = 'b5') {
+  const isA4 = paper === 'a4';
+  const width = isA4 ? 210 : 176;
+  const height = isA4 ? 297 : 250;
+  return `
+@page {
+  size:${width}mm ${height}mm;
+  margin:16mm 16mm 18mm 22mm;
+}
+@page :left {
+  margin:16mm 22mm 18mm 16mm;
+}
+@page :right {
+  margin:16mm 16mm 18mm 22mm;
+}
+html{background:#fff}
+body{
+  padding:0;margin:0;background:#fff;color:#202020;
+  font:10.5pt/1.65 "Noto Serif SC","Source Han Serif SC",
+    "Songti SC","SimSun","STSong",serif;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+*,*::before,*::after{box-sizing:border-box}
+h1,h2,h3,h4{
+  font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+  color:#171717;overflow-wrap:anywhere;
+  break-after:avoid-page;page-break-after:avoid;
+}
+p{orphans:3;widows:3}
+.ch{
+  break-before:page!important;page-break-before:always!important;
+}
+body.dup .ch,body.dup .hp{
+  break-before:page!important;page-break-before:always!important;
+}
+.ch.f,.f{
+  break-before:auto!important;page-break-before:auto!important;
+}
+.cover{
+  height:auto;min-height:190mm;
+  padding:14mm 8mm;border:1pt solid #333;
+  display:flex;flex-direction:column;justify-content:center;
+  break-after:page;page-break-after:always;
+}
+.cover h1{font-size:28pt;letter-spacing:2pt;line-height:1.35}
+.cover .sub{font-size:14pt;letter-spacing:3pt;margin-bottom:16mm}
+.cover .meta{font-size:9pt}
+.cover .dm{font-size:8.5pt;margin-top:12mm}
+.part{
+  font-size:19pt;line-height:1.4;letter-spacing:1pt;
+  border-bottom:1.5pt solid #222;padding-bottom:3mm;margin-bottom:6mm;
+}
+h2{font-size:15pt;line-height:1.4}
+h3.sub{
+  font-size:12pt;line-height:1.45;
+  margin:6mm 0 3mm;padding-left:3mm;border-left:3pt solid #444;
+}
+h4{font-size:10.5pt;margin:4mm 0 2mm}
+.kp-board+.kp-board{break-before:page;page-break-before:always}
+.kp-board-title{font-size:16pt;margin-bottom:4mm}
+.kp-intro{font-size:9pt;color:#555;margin-bottom:5mm}
+.day-block{
+  border:none;border-top:1pt solid #777;border-radius:0;
+  padding:4mm 0 0;margin:5mm 0 0;
+  break-inside:auto;
+}
+.day-title{font-size:12pt;line-height:1.4;margin-bottom:3mm}
+.kp-event{
+  margin:0 0 4mm;padding:0 0 3mm;
+  border-bottom:.5pt solid #ddd;break-inside:auto;
+}
+.kp-event-title{font-size:10.5pt;line-height:1.45;margin:0 0 1.5mm}
+.kp-event-time{font-size:8.5pt;color:#666;margin-bottom:1.5mm}
+.kp-event .pre{line-height:1.7}
+.kp-event-entries{margin-top:2.5mm;font-size:9.5pt}
+.kp-event-depth{
+  padding-left:3mm;border-left:.5pt solid #bbb;
+}
+.kp-event-tags{font-size:8pt;font-weight:normal;color:#555}
+.rm,.player,.hp,.hpb{
+  break-before:page;page-break-before:always;
+}
+.rm h2,.player h2,.hp h2,.hpb h2{
+  font-size:15pt;line-height:1.4;margin-bottom:4mm;
+}
+.rm h2{display:block}
+.no{
+  min-width:7mm;height:7mm;font-size:10pt;
+  margin-right:2mm;vertical-align:middle;
+}
+.lb{
+  font-size:9pt;line-height:1.5;letter-spacing:.3pt;
+  margin:4mm 0 1.5mm;break-after:avoid-page;
+}
+.tx{
+  padding:2.5mm 3mm;background:#fff;border:.5pt solid #aaa;
+  min-height:0;line-height:1.65;break-inside:auto;
+}
+.tx.dm{background:#f5f5f5;border:.75pt dashed #666}
+.pre,.tx,td,th,.note{
+  overflow-wrap:anywhere;word-break:normal;
+}
+table{
+  width:100%;table-layout:fixed;border-collapse:collapse;
+  font-size:8.5pt;line-height:1.5;margin:2mm 0 4mm;
+}
+th,td{padding:1.5mm 2mm;border:.5pt solid #999}
+th{background:#ededed;white-space:normal}
+tr{break-inside:avoid;page-break-inside:avoid}
+thead{display:table-header-group}
+.sheet td.k{width:18%;white-space:normal}
+.sheet td.v{width:32%;height:8mm}
+.sheet{font-size:9pt}
+.npc-card,.hb-entity{
+  border:.6pt solid #888;border-radius:1mm;
+  padding:3mm;margin-top:4mm;background:#fff;
+  break-inside:auto;page-break-inside:auto;
+}
+.npc-card-title,.hb-entity-title{
+  display:block;font-size:11pt;line-height:1.5;
+  break-after:avoid-page;page-break-after:avoid;
+}
+.npc-badge,.npc-disp{font-size:8pt}
+.note,.status,.meta2{font-size:8.5pt;line-height:1.5}
+.warning{font-size:9pt;padding:3mm}
+.map{gap:3mm;margin:4mm 0}
+.mc{
+  min-width:0;min-height:20mm;padding:5mm 2mm;
+  font-size:7.5pt;line-height:1.4;overflow-wrap:anywhere;
+  break-inside:avoid;page-break-inside:avoid;
+}
+.mc b{width:4.5mm;height:4.5mm;font-size:7pt}
+.hd{width:3.5mm;height:3.5mm;font-size:6.5pt;line-height:3mm}
+.hd.N{top:.5mm;left:calc(50% - 1.75mm)}
+.hd.S{bottom:.5mm;left:calc(50% - 1.75mm)}
+.hd.E{right:.5mm;top:calc(50% - 1.75mm)}
+.hd.W{left:.5mm;top:calc(50% - 1.75mm)}
+svg{
+  width:100%;height:auto;max-height:170mm!important;
+  break-inside:avoid;page-break-inside:avoid;
+}
+.ln{height:7mm}
+.tight{padding-left:5mm}
+@media screen{
+  body{
+    max-width:${width - 38}mm;margin:10mm auto;padding:0 4mm;
+  }
+  .ch{margin-top:12mm}
+  .cover{min-height:175mm}
+}
+@media print{
+  body{padding:0;margin:0;max-width:none}
+}
+`;
+}
+

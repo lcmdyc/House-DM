@@ -633,8 +633,8 @@ function entityActionsBox(entity) {
         <div class="item compact en-copy act"
           data-side-action="outcome-copy" data-ai="${ai}" data-oi="${oi}">
           <div class="row"><div class="memo">
-            ${outcome.cond ? `<span class="cd"><b class="oc-tag cond">条件</b>${esc(outcome.cond)}</span>` : ''}
-            ${outcome.result ? `<span class="cd"><b class="oc-tag result">结果</b>${esc(outcome.result)}</span>` : ''}
+            ${outcome.cond ? `<span class="cd"><b class="oc-tag cond">若</b>${esc(outcome.cond)}</span>` : ''}
+            ${outcome.result ? `<span class="cd"><b class="oc-tag result">则</b>${esc(outcome.result)}</span>` : ''}
           </div><span class="copyi">📋</span></div>
         </div>` : ''
       ).join('');
@@ -651,10 +651,10 @@ function entityActionsBox(entity) {
         <div class="out-head"><span class="out-no">条目 ${oi + 1}</span>
           ${button('outcome-delete', '✕', 'class="danger act-del" title="删除此条目"')}
         </div>
-        <label class="out-lab cond">条件</label>
+        <label class="out-lab cond">若</label>
         ${textarea('data-side-outcome-field="cond"', outcome.cond,
           'class="out-ta" placeholder="如：敏捷检定成功 / 持有钥匙…"')}
-        <label class="out-lab result">结果</label>
+        <label class="out-lab result">则</label>
         ${textarea('data-side-outcome-field="result"', outcome.result,
           'class="out-ta" placeholder="会发生什么…"')}
       </div>`).join('');
@@ -665,14 +665,14 @@ function entityActionsBox(entity) {
         ${button('action-delete', '✕', 'class="danger act-del"')}
       </div>
       ${outcomes || '<p class="hint">暂无条目</p>'}
-      ${button('outcome-add', '＋ 添加条目（条件 / 结果）')}
+      ${button('outcome-add', '＋ 添加条目（若 / 则）')}
     </div>`;
   }).join('');
 
   return `<div class="card${uiState.edit ? '' : ' entity-actions-card'}">
     <h3>⚡ ${uiState.edit ? '触发行为' : '触发后果'}
       ${uiState.edit ? button('action-add', '＋ 添加行为', 'class="primary"')
-        : '<span class="hint">点击条目复制结果</span>'}
+        : '<span class="hint">点击条目复制则内容</span>'}
     </h3>${acts || '<p class="hint">暂未配置</p>'}
   </div>`;
 }
