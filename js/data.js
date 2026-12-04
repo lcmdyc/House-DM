@@ -1,290 +1,580 @@
-// js/data.js — 数据结构、存储、迁移、全局辅助函数 (ES6 Module)
+// js/data.js — 数据工厂、存档迁移、本地保存与查询
+// 注意：本文件不能导入自身，也不承担界面渲染职责。
 
 export const KEY = 'trpg_module_v1';
 
-// ════════════════════════════════════════════════════════════
-// 1. 纯工具函数
-// ════════════════════════════════════════════════════════════
-export const uid = () => Math.random().toString(36).slice(2, 9);
-export const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
-  ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+export const uid = () =>
+  globalThis.crypto?.randomUUID?.() ??
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 
-// ════════════════════════════════════════════════════════════
-// 2. 常量配置
-// ════════════════════════════════════════════════════════════
+export const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+})[char]);
+
 export const PALETTE = [
-  '#e0605e','#e8a13a','#e6d24a','#8bc34a',
-  '#4cc9a0','#4aa8d8','#6c7be0','#b27cd8',
-  '#e37bb6','#9b8b7a','#ff8a5c','#7fd0e0'
+  '#e0605e', '#e8a13a', '#e6d24a', '#8bc34a',
+  '#4cc9a0', '#4aa8d8', '#6c7be0', '#b27cd8',
+  '#e37bb6', '#9b8b7a', '#ff8a5c', '#7fd0e0'
 ];
 
 export const INFO_FIELDS = [
-  ['name','姓名'],['gender','性别'],['age','年龄'],
-  ['job','职业'],['religion','宗教'],['zodiac','星座']
+  ['name', '姓名'], ['gender', '性别'], ['age', '年龄'],
+  ['job', '职业'], ['religion', '宗教'], ['zodiac', '星座']
 ];
 
-// 「模组事项」页的四个板块（key, 显示名）
 export const MOD_SECTIONS = [
-  ['intro',   '模组简介'],
-  ['rules',   '模组规则'],
-  ['truth',   '模组真相'],
-  ['endings', '结局线路'],
+  ['intro', '模组简介'],
+  ['rules', '模组规则'],
+  ['truth', '模组真相'],
+  ['endings', '结局线路']
 ];
 
-export const SIDES   = [['N','北',0,-1],['E','东',1,0],['S','南',0,1],['W','西',-1,0]];
-export const OPP     = { N:'S', S:'N', E:'W', W:'E' };
-export const DOOR_T  = { door:'双向门', open:'敞开通道', lock:'锁住的门', out:'单向门·只能出', in:'单向门·只能进' };
-export const DOOR_S  = { door:'门', open:'通道', lock:'锁门', out:'单向出', in:'单向进' };
-export const ARW     = { out:{N:'↑',E:'→',S:'↓',W:'←'}, in:{N:'↓',E:'←',S:'↑',W:'→'} };
+export const SIDES = [
+  ['N', '北', 0, -1],
+  ['E', '东', 1, 0],
+  ['S', '南', 0, 1],
+  ['W', '西', -1, 0]
+];
 
-export const sideOf  = (dx, dy) => SIDES.find(s => s[2]===dx && s[3]===dy)?.[0];
-export const doorSym = (t, s)   => t==='door'?'门':t==='open'?'通':t==='lock'?'锁':ARW[t]?.[s];
+export const OPP = { N: 'S', S: 'N', E: 'W', W: 'E' };
 
-// ════════════════════════════════════════════════════════════
-// 3. 数据工厂
-// ════════════════════════════════════════════════════════════
-/** 触发行为的一个条目：条件 + 结果 */
-export const newOutcome = (cond = '', result = '') => ({ id: uid(), cond, result });
+export const DOOR_T = {
+  door: '双向门',
+  open: '敞开通道',
+  lock: '锁住的门',
+  out: '单向门·只能出',
+  in: '单向门·只能进'
+};
 
-export const newEntity = () => ({
-  id: uid(), name:'新实体/遭遇', category:'npc', disposition:'中立',
-  desc:'', attrs:[{name:'HP',val:'10'},{name:'AC/护甲',val:'10'}],
-  actions:[{ trigger:'遭遇/搭话时', outcomes:[ newOutcome('', '提供线索或发起攻击') ] }],
-  dmNote:''
+export const DOOR_S = {
+  door: '门', open: '通道', lock: '锁门',
+  out: '单向出', in: '单向进'
+};
+
+export const ARW = {
+  out: { N: '↑', E: '→', S: '↓', W: '←' },
+  in: { N: '↓', E: '←', S: '↑', W: '→' }
+};
+
+export const sideOf = (dx, dy) =>
+  SIDES.find(side => side[2] === dx && side[3] === dy)?.[0];
+
+export const doorSym = (type, side) =>
+  ({ door: '门', open: '通', lock: '锁' })[type] ??
+  ARW[type]?.[side] ?? '';
+
+// ── 数据工厂 ──────────────────────────────────────────────
+
+export const newAttr = (name = '新属性', val = 0) => ({
+  id: uid(), name, val, show: true
 });
 
-export const blankCard = () => ({ info: { name: '' }, vals: {} });
+export const newOutcome = (cond = '', result = '') => ({
+  id: uid(), cond, result
+});
 
-export const blankBg = (i=0) => ({
-  identity:'', skills:[], goals:[], card:blankCard(),
-  color: PALETTE[i % PALETTE.length], roomId:'', dead:false, dmNote:'',
-  gender:'', disposition:'中立', textAttrs:[]
+export const newAction = (trigger = '', result = '') => ({
+  trigger, outcomes: [newOutcome('', result)]
+});
+
+export const blankCard = () => ({
+  name: '', info: { name: '' }, vals: {}
+});
+
+export const blankBg = (index = 0) => ({
+  identity: '',
+  skills: [],
+  goals: [],
+  card: blankCard(),
+  color: PALETTE[index % PALETTE.length],
+  roomId: '',
+  dead: false,
+  dmNote: '',
+  gender: '',
+  disposition: '中立',
+  ho: '',
+  textAttrs: [],
+  presetAttrs: []
+});
+
+export const newEntity = () => ({
+  id: uid(),
+  name: '新实体/遭遇',
+  category: 'npc',
+  disposition: '中立',
+  desc: '',
+  attrs: [newAttr('HP', '10'), newAttr('AC/护甲', '10')],
+  actions: [newAction('遭遇/搭话时', '提供线索或发起攻击')],
+  dmNote: ''
 });
 
 export const newEvent = () => ({
-  id:uid(), text:'', type:'normal', done:false, detail:'',
-  children:[], exclusive:false, entries:[]
+  id: uid(),
+  title: '',
+  time: '',
+  text: '',
+  type: 'normal',
+  done: false,
+  detail: '',
+  children: [],
+  exclusive: false,
+  entries: []
 });
 
-// section: '' = 仅日程时间线；'intro'|'rules'|'truth'|'endings' = 同时归属「模组事项」对应板块
-// exclusive: true = 顶层事件互斥（完成其一，其余变为「已失去」）
-export const newDay   = (idx=0, section='') =>
-  ({ id:uid(), title:`Day ${idx+1}`, ended:false, events:[], section, exclusive:false });
+export const newDay = (index = 0, section = '') => ({
+  id: uid(),
+  title: `Day ${index + 1}`,
+  ended: false,
+  events: [],
+  section,
+  exclusive: false
+});
 
 export const defaultCfg = () => ({
   points: 40,
-  attrs: ['力量','技巧','敏捷','勇气','观察','理智','口才'].map(n => ({ id:uid(), name:n, show:true }))
+  attrs: ['力量', '技巧', '敏捷', '勇气', '观察', '理智', '口才']
+    .map(name => ({ id: uid(), name, show: true }))
 });
 
-export const blankRoom = (x, y, name) => ({
-  id:uid(), x, y, name:name||'新房间', desc:'', dm:'', poolNote:'', items:[], doors:{}, entities:[]
+export const blankRoom = (x, y, name = '新房间') => ({
+  id: uid(), x, y, name: name || '新房间',
+  desc: '', dm: '', poolNote: '',
+  items: [], doors: {}, entities: []
 });
 
 export const blankData = () => ({
-  title:'我的原创模组',
-  players: Array.from({length:7},(_,i)=>'玩家'+(i+1)),
-  rooms:[], pool:[], cardCfg: defaultCfg(),
-  bg: Array.from({length:7},(_,i)=>blankBg(i)),
-  days:[newDay(0)], curDay:0,
-  ui:{ strip:true, showChar:true }, log:[],
-  npcs:[], relations:[]
+  title: '我的原创模组',
+  players: Array.from({ length: 7 }, (_, i) => `玩家${i + 1}`),
+  bg: Array.from({ length: 7 }, (_, i) => blankBg(i)),
+  rooms: [],
+  pool: [],
+  cardCfg: defaultCfg(),
+  days: [newDay()],
+  curDay: 0,
+  ui: {
+    strip: true,
+    npcStrip: true,
+    showChar: true,
+    npcVisible: [],
+    relPositions: {},
+    relHidden: {}
+  },
+  log: [],
+  npcs: [],
+  relations: [],
+  markers: [],
+  markerTypes: [],
+  removedPresets: []
 });
 
-// ════════════════════════════════════════════════════════════
-// 4. 数据迁移（拆分为子函数，各司其职）
-// ════════════════════════════════════════════════════════════
-function fixItem(i) {
-  if (!Array.isArray(i.owners))
-    i.owners = (i.owner !== undefined && i.owner !== '') ? [+i.owner] : [];
-  delete i.owner;
-  delete i.obtained;
+// ── 迁移辅助：补齐字段，保留未知字段 ────────────────────────
+
+const isObject = value =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const text = value => String(value ?? '');
+
+function objectField(owner, key, fallback = {}) {
+  if (owner[key] == null) owner[key] = fallback;
+  if (!isObject(owner[key])) {
+    throw new TypeError(`${key} 必须是对象`);
+  }
+  return owner[key];
 }
 
-/** 补全单个条目（条件/结果） */
-function fixOutcome(o) {
-  if (!o.id) o.id = uid();
-  if (typeof o.cond   !== 'string') o.cond   = '';
-  if (typeof o.result !== 'string') o.result = '';
+function arrayField(owner, key) {
+  if (owner[key] == null) owner[key] = [];
+  if (!Array.isArray(owner[key])) {
+    throw new TypeError(`${key} 必须是数组`);
+  }
+  return owner[key];
 }
 
-/** 触发行为：旧的 effect 文本迁移为第一个条目的【结果】 */
-function fixAction(a) {
-  if (typeof a.trigger !== 'string') a.trigger = '';
-  if (!Array.isArray(a.outcomes)) {
-    a.outcomes = (typeof a.effect === 'string' && a.effect.trim())
-      ? [{ id: uid(), cond: '', result: a.effect }]
+function recordList(owner, key, normalize) {
+  return arrayField(owner, key).map((record, index) => {
+    if (!isObject(record)) {
+      throw new TypeError(`${key}[${index}] 必须是对象`);
+    }
+    normalize?.(record, index);
+    return record;
+  });
+}
+
+function stringFields(owner, keys) {
+  keys.forEach(key => { owner[key] = text(owner[key]); });
+}
+
+function booleanField(owner, key, fallback = false) {
+  if (typeof owner[key] !== 'boolean') owner[key] = fallback;
+}
+
+function fixId(record) {
+  if (record.id == null || record.id === '') record.id = uid();
+}
+
+function numberOr(value, fallback = 0) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+function fixAttr(attr) {
+  fixId(attr);
+  attr.name = text(attr.name);
+  if (attr.val == null) attr.val = 0;
+  booleanField(attr, 'show', true);
+}
+
+function fixTextAttr(attr) {
+  attr.label = text(attr.label ?? attr.key);
+  attr.val = text(attr.val);
+}
+
+function fixOutcome(outcome) {
+  fixId(outcome);
+  stringFields(outcome, ['cond', 'result']);
+}
+
+function fixAction(action) {
+  action.trigger = text(action.trigger);
+  if (action.outcomes == null) {
+    action.outcomes = text(action.effect).trim()
+      ? [newOutcome('', text(action.effect))]
       : [];
   }
-  delete a.effect;
-  a.outcomes.forEach(fixOutcome);
+  recordList(action, 'outcomes', fixOutcome);
+  // 旧 effect 保留，但新界面读取 outcomes。
 }
 
-/** 迁移 rooms：补全 doors / entities 字段 */
-function migrateRooms(d) {
-  d.rooms.forEach(r => {
-    if (!r.doors || typeof r.doors !== 'object') {
-      r.doors = {};
-      SIDES.forEach(([s,,dx,dy]) => {
-        if (d.rooms.some(o => o.x===r.x+dx && o.y===r.y+dy)) r.doors[s] = { t:'door', note:'' };
-      });
-    }
-    if (!Array.isArray(r.entities)) r.entities = [];
-    r.entities.forEach(en => {
-      if (!Array.isArray(en.attrs))   en.attrs   = [];
-      if (!Array.isArray(en.actions)) en.actions = [];
-      if (!en.category)    en.category    = 'npc';
-      if (!en.disposition) en.disposition = '中立';
-      en.actions.forEach(fixAction);
-    });
+function fixItem(item, playerCount) {
+  fixId(item);
+  stringFields(item, ['name', 'desc', 'cond']);
+  item.type = text(item.type) || 'item';
+  booleanField(item, 'consumed');
+
+  if (item.owners == null) {
+    item.owners = item.owner != null && item.owner !== ''
+      ? [item.owner]
+      : [];
+  }
+
+  item.owners = [...new Set(
+    arrayField(item, 'owners')
+      .filter(value => value !== null && value !== '' && typeof value !== 'boolean')
+      .map(Number)
+      .filter(index =>
+        Number.isInteger(index) && index >= 0 && index < playerCount
+      )
+  )];
+}
+
+function fixEvent(event) {
+  fixId(event);
+  // 兼容旧版本仅有 text 的事件。
+  if (event.title == null) event.title = text(event.text);
+  stringFields(event, ['title', 'time', 'text', 'detail']);
+  event.type = text(event.type) || 'normal';
+  booleanField(event, 'done');
+  booleanField(event, 'exclusive');
+  recordList(event, 'entries', fixOutcome);
+  recordList(event, 'children', fixEvent);
+}
+
+function fixCharacter(character, color) {
+  stringFields(character, ['gender', 'dmNote']);
+  character.disposition = text(character.disposition) || '中立';
+  character.color = text(character.color) || color;
+  character.roomId = character.roomId ?? '';
+  booleanField(character, 'dead');
+
+  ['skills', 'goals'].forEach(key => {
+    character[key] = arrayField(character, key).map(text);
   });
 }
 
-/** 迁移 bg：统一玩家数据结构，旧字段迁移到 textAttrs */
-function migrateBg(d) {
-  d.players.forEach((_, i) => {
-    const b = d.bg[i] || (d.bg[i] = blankBg(i));
-    if (!Array.isArray(b.skills))       b.skills       = [];
-    if (!Array.isArray(b.goals))        b.goals        = [];
-    if (typeof b.identity !== 'string') b.identity     = '';
-    if (typeof b.dead !== 'boolean')    b.dead         = false;
-    if (typeof b.color !== 'string' || !b.color) b.color = PALETTE[i % PALETTE.length];
-    if (!d.rooms.some(r => r.id === b.roomId))   b.roomId = '';
-    if (!b.card)                        b.card         = blankCard();
-    if (typeof b.gender !== 'string')   b.gender       = '';
-    if (typeof b.disposition !== 'string') b.disposition = '中立';
-    if (!Array.isArray(b.textAttrs)) {
-      b.textAttrs = [];
-      // 旧字段迁移
-      if (b.card.infoFields) {
-        b.card.infoFields.forEach(f => { if (f.key || f.val) b.textAttrs.push({ label: f.key, val: f.val }); });
-        delete b.card.infoFields;
-      }
-      if (b.card.items) { b.textAttrs.push({ label: '随身物品', val: b.card.items }); delete b.card.items; }
-      if (b.card.other) { b.textAttrs.push({ label: '其他背景', val: b.card.other }); delete b.card.other; }
-    }
-    b.card.info = { name: b.card.info?.name || '' };
-    if (!b.card.vals || typeof b.card.vals !== 'object') b.card.vals = {};
-    if (typeof b.dmNote !== 'string') b.dmNote = '';
-  });
-  d.bg.length = d.players.length;
-}
-
-/** 迁移 npcs：统一 NPC 数据结构，旧 dialogs 迁移到 textAttrs */
-function migrateNpcs(d) {
-  d.npcs.forEach(n => {
-    if (typeof n.gender !== 'string')    n.gender    = '';
-    if (!Array.isArray(n.skills))        n.skills    = [];
-    if (!Array.isArray(n.goals))         n.goals     = [];
-    // 统一 id 字段（历史上曾用 uuid）
-    if (n.uuid !== undefined && n.id === undefined) { n.id = n.uuid; delete n.uuid; }
-    if (!Array.isArray(n.textAttrs)) {
-      n.textAttrs = [];
-      if (n.dialogs) {
-        n.dialogs.forEach(dl => { if (dl.trigger || dl.line) n.textAttrs.push({ label: dl.trigger, val: dl.line }); });
-        delete n.dialogs;
-      }
-    }
-  });
-}
-
-/** 迁移 items：统一 owners 字段 */
-function migrateItems(d) {
-  d.rooms.forEach(r => r.items.forEach(fixItem));
-  d.pool.forEach(fixItem);
-}
-
-/** 旧存档首次迁移：按标题关键字猜测所属板块（之后可手动修改） */
 function guessSection(title) {
-  const t = title || '';
-  if (/真相/.test(t))      return 'truth';
-  if (/规则|须知/.test(t)) return 'rules';
-  if (/简介/.test(t))      return 'intro';
-  if (/结局/.test(t))      return 'endings';
+  if (/真相/.test(title)) return 'truth';
+  if (/规则|须知/.test(title)) return 'rules';
+  if (/简介/.test(title)) return 'intro';
+  if (/结局/.test(title)) return 'endings';
   return '';
 }
 
-/** 补全单个事件（递归处理子事件） */
-function fixEvent(ev) {
-  if (!ev.id)                    ev.id     = uid();
-  if (!ev.type)                  ev.type   = 'normal';
-  if (ev.done === undefined)     ev.done   = false;
-  if (ev.detail === undefined)   ev.detail = '';
-  // 日程页和模组事项页使用 title / time；旧事件只有 text 时补齐
-  if (typeof ev.title !== 'string') ev.title = typeof ev.text === 'string' ? ev.text : '';
-  if (typeof ev.time  !== 'string') ev.time  = '';
-  // 多级事件 + 互斥分支
-  if (!Array.isArray(ev.children))       ev.children  = [];
-  if (typeof ev.exclusive !== 'boolean') ev.exclusive = false;
-  // 条目：每条含【条件】和【结果】
-  if (!Array.isArray(ev.entries)) ev.entries = [];
-  ev.entries.forEach(fixOutcome);
-  ev.children.forEach(fixEvent);
-}
+// ── 完整存档迁移 ──────────────────────────────────────────
 
-/** 迁移 days */
-function migrateDays(d) {
-  if (!Array.isArray(d.days) || !d.days.length) { d.days = [newDay(0)]; return; }
-  d.days.forEach((x, idx) => {
-    if (!x.id)                                   x.id    = uid();
-    if (typeof x.title !== 'string' || !x.title.trim()) x.title = `Day ${idx+1}`;
-    if (typeof x.ended !== 'boolean')            x.ended = false;
-    if (!Array.isArray(x.events))                x.events = [];
-    // 板块归属：旧存档无此字段时按标题猜测；非法值清空
-    if (typeof x.section !== 'string')           x.section = guessSection(x.title);
-    if (x.section && !MOD_SECTIONS.some(s => s[0] === x.section)) x.section = '';
-    if (typeof x.exclusive !== 'boolean')        x.exclusive = false;
-    x.events.forEach(fixEvent);
+export function migrate(data) {
+  if (!isObject(data)) throw new TypeError('存档必须是 JSON 对象');
+
+  data.title = text(data.title) || '未命名模组';
+
+  if (data.players == null) {
+    data.players = blankData().players;
+  }
+  arrayField(data, 'players');
+  if (!data.players.length) data.players.push('玩家1');
+
+  data.players = data.players.map((name, i) =>
+    text(name) || `玩家${i + 1}`
+  );
+
+  const backgrounds = arrayField(data, 'bg');
+  // 多余背景可能包含用户信息，不直接截断；补建对应玩家。
+  while (data.players.length < backgrounds.length) {
+    data.players.push(`玩家${data.players.length + 1}`);
+  }
+
+  const cfg = objectField(data, 'cardCfg', defaultCfg());
+  if (cfg.attrs == null) cfg.attrs = defaultCfg().attrs;
+  recordList(cfg, 'attrs', fixAttr);
+  cfg.points = Math.max(0, numberOr(cfg.points, 40));
+
+  const ui = objectField(data, 'ui');
+  ['strip', 'npcStrip', 'showChar'].forEach(key =>
+    booleanField(ui, key, true)
+  );
+  arrayField(ui, 'npcVisible');
+  objectField(ui, 'relPositions');
+  objectField(ui, 'relHidden');
+
+  arrayField(data, 'log');
+  recordList(data, 'relations');
+  arrayField(data, 'removedPresets');
+
+  const rooms = recordList(data, 'rooms');
+  rooms.forEach(room => {
+    fixId(room);
+    stringFields(room, ['name', 'desc', 'dm', 'poolNote']);
+    room.x = numberOr(room.x);
+    room.y = numberOr(room.y);
   });
-  if (!(d.curDay >= 0 && d.curDay < d.days.length)) d.curDay = 0;
+
+  rooms.forEach(room => {
+    // 只有缺少 doors 字段的旧房间才推断邻接门。
+    if (room.doors == null) {
+      room.doors = {};
+      SIDES.forEach(([side, , dx, dy]) => {
+        if (rooms.some(other =>
+          other.x === room.x + dx && other.y === room.y + dy
+        )) {
+          room.doors[side] = { t: 'door', note: '' };
+        }
+      });
+    }
+
+    objectField(room, 'doors');
+    Object.entries(room.doors).forEach(([side, door]) => {
+      if (!isObject(door)) {
+        throw new TypeError(`房间 ${room.name} 的门 ${side} 必须是对象`);
+      }
+      door.t = Object.hasOwn(DOOR_T, door.t) ? door.t : 'door';
+      door.note = text(door.note);
+    });
+
+    recordList(room, 'items', item => fixItem(item, data.players.length));
+    recordList(room, 'entities', entity => {
+      fixId(entity);
+      stringFields(entity, ['name', 'desc', 'dmNote']);
+      entity.category = text(entity.category) || 'npc';
+      entity.disposition = text(entity.disposition) || '中立';
+      recordList(entity, 'attrs', fixAttr);
+      recordList(entity, 'actions', fixAction);
+    });
+  });
+
+  recordList(data, 'pool', item => fixItem(item, data.players.length));
+
+  const roomExists = id => rooms.some(room => room.id === id);
+
+  data.players.forEach((_, index) => {
+    if (backgrounds[index] == null) backgrounds[index] = blankBg(index);
+    const bg = backgrounds[index];
+    if (!isObject(bg)) {
+      throw new TypeError(`bg[${index}] 必须是对象`);
+    }
+
+    fixCharacter(bg, PALETTE[index % PALETTE.length]);
+    stringFields(bg, ['identity', 'ho']);
+
+    const card = objectField(bg, 'card', blankCard());
+    const info = objectField(card, 'info');
+    objectField(card, 'vals');
+
+    // 保留旧 info 数据；新编辑模块会同步两个姓名字段。
+    card.name = text(card.name).trim() || text(info.name);
+    info.name = text(info.name).trim() || card.name;
+    if (!bg.gender.trim()) bg.gender = text(info.gender);
+
+    if (bg.textAttrs == null) {
+      bg.textAttrs = [];
+
+      if (Array.isArray(card.infoFields)) {
+        card.infoFields.filter(isObject).forEach(field => {
+          bg.textAttrs.push({
+            label: text(field.label ?? field.key),
+            val: text(field.val)
+          });
+        });
+      }
+
+      [['items', '随身物品'], ['other', '其他背景']].forEach(([key, label]) => {
+        if (text(card[key]).trim()) {
+          bg.textAttrs.push({ label, val: text(card[key]) });
+        }
+      });
+    }
+
+    recordList(bg, 'textAttrs', fixTextAttr);
+    recordList(bg, 'presetAttrs', fixAttr);
+    if (!roomExists(bg.roomId)) bg.roomId = '';
+  });
+
+  recordList(data, 'npcs', npc => {
+    if (npc.id == null && npc.uuid != null) npc.id = npc.uuid;
+    fixId(npc);
+    fixCharacter(npc, '#b27cd8');
+    npc.name = text(npc.name) || '未命名NPC';
+    npc.category = text(npc.category) || 'npc';
+    npc.desc = text(npc.desc).trim() ? text(npc.desc) : text(npc.identity);
+
+    if (npc.textAttrs == null && Array.isArray(npc.dialogs)) {
+      npc.textAttrs = npc.dialogs.filter(isObject).map(dialog => ({
+        label: text(dialog.trigger),
+        val: text(dialog.line)
+      }));
+    }
+
+    recordList(npc, 'textAttrs', fixTextAttr);
+    recordList(npc, 'dialogues', fixTextAttr);
+    recordList(npc, 'attrs', fixAttr);
+    if (!roomExists(npc.roomId)) npc.roomId = '';
+  });
+
+  arrayField(data, 'days');
+  if (!data.days.length) data.days.push(newDay());
+
+  recordList(data, 'days', (day, index) => {
+    fixId(day);
+    day.title = text(day.title).trim() || `Day ${index + 1}`;
+    booleanField(day, 'ended');
+    booleanField(day, 'exclusive');
+    if (day.section == null) day.section = guessSection(day.title);
+    if (!MOD_SECTIONS.some(([key]) => key === day.section)) day.section = '';
+    recordList(day, 'events', fixEvent);
+  });
+
+  data.curDay = Math.min(
+    Math.max(0, Math.trunc(numberOr(data.curDay))),
+    data.days.length - 1
+  );
+
+  recordList(data, 'markers', marker => {
+    fixId(marker);
+    stringFields(marker, ['label', 'text']);
+    marker.color = text(marker.color) || '#e0605e';
+    marker.x = numberOr(marker.x);
+    marker.y = numberOr(marker.y);
+  });
+
+  recordList(data, 'markerTypes', marker => {
+    stringFields(marker, ['label', 'text']);
+    marker.color = text(marker.color) || '#e0605e';
+  });
+
+  return data;
 }
 
-export function migrate(d) {
-  // 基础数组保底
-  if (!Array.isArray(d.players) || !d.players.length) d.players = blankData().players;
-  if (!Array.isArray(d.pool))      d.pool      = [];
-  if (!Array.isArray(d.bg))        d.bg        = [];
-  if (!Array.isArray(d.log))       d.log       = [];
-  if (!Array.isArray(d.npcs))      d.npcs      = [];
-  if (!Array.isArray(d.relations)) d.relations = [];
-  if (!d.cardCfg || !Array.isArray(d.cardCfg.attrs)) d.cardCfg = defaultCfg();
+// ── 本地存储 ──────────────────────────────────────────────
 
-  migrateDays(d);
-  migrateRooms(d);
-  migrateBg(d);
-  migrateNpcs(d);
-  migrateItems(d);
-  return d;
+// 读取失败时阻止自动保存覆盖旧存档，直到用户显式导入或重置。
+let localReadFailed = false;
+
+// 供自动联机同步检查，不暴露修改保护状态的入口。
+export function hasLocalReadFailure() {
+  return localReadFailed;
 }
 
-// ════════════════════════════════════════════════════════════
-// 5. 全局状态与存储
-// ════════════════════════════════════════════════════════════
 export function loadLocalData() {
   try {
-    const s = localStorage.getItem(KEY);
-    if (s) return migrate(JSON.parse(s));
-  } catch(e) { console.warn('Failed to load local data', e); }
-  return migrate(blankData());
+    const source = localStorage.getItem(KEY);
+    const result = source ? migrate(JSON.parse(source)) : migrate(blankData());
+    localReadFailed = false;
+    return result;
+  } catch (error) {
+    localReadFailed = true;
+    console.error('存档读取失败；已阻止自动覆盖原存档：', error);
+    return migrate(blankData());
+  }
 }
 
-export let D = loadLocalData();
+// 保持顶层引用稳定，兼容 ES Module 导入与 window.D。
+export const D = loadLocalData();
 
 export function saveData(newData = D) {
-  D = newData;
-  localStorage.setItem(KEY, JSON.stringify(D));
+  if (!isObject(newData)) throw new TypeError('保存数据必须是对象');
+
+  if (localReadFailed && newData === D) {
+    throw new Error('原存档读取失败，请先保留原存档，再显式导入备份或重置');
+  }
+
+  const serialized = JSON.stringify(newData);
+  localStorage.setItem(KEY, serialized);
+
+  if (newData !== D) {
+    Object.keys(D).forEach(key => { delete D[key]; });
+    Object.assign(D, newData);
+  }
+
+  localReadFailed = false;
   window.dispatchEvent(new CustomEvent('trpg-data-saved', { detail: D }));
-  if (typeof window.broadcastP2P === 'function') window.broadcastP2P(D);
+
+  try {
+    window.broadcastP2P?.(D);
+  } catch (error) {
+    console.warn('本地保存成功，但联机广播失败：', error);
+  }
+
+  return D;
 }
 
-// ════════════════════════════════════════════════════════════
-// 6. 状态查询辅助函数
-// ════════════════════════════════════════════════════════════
-export const room      = id    => D.rooms.find(r => r.id === id);
-export const at        = (x,y) => D.rooms.find(r => r.x===x && r.y===y);
-export const isGot     = i     => i.owners.length > 0 || i.consumed;
-export const rname     = id    => id ? (room(id)?.name || '未命名') : '未定位';
-export const pcolor    = i     => D.bg[i]?.color || '#888';
-export const pname     = i     => D.players[i] || `玩家${i+1}`;
-export const cardUsed  = c     => D.cardCfg.attrs.reduce((s,a) => s + (+c.vals[a.id]||0), 0);
-export const playersIn = rid   => D.players.map((_,i)=>i).filter(i => D.bg[i].roomId === rid);
-export const dayLabel  = i     => D.days[i]?.title || `Day ${i+1}`;
+// ── 查询辅助 ──────────────────────────────────────────────
+
+export const room = id => D.rooms.find(value => value.id === id);
+
+export const at = (x, y) =>
+  D.rooms.find(value => value.x === x && value.y === y);
+
+export const isGot = item =>
+  (item.owners?.length || 0) > 0 || !!item.consumed;
+
+export const rname = id =>
+  id ? room(id)?.name || '未命名' : '未定位';
+
+export const pcolor = index => D.bg[index]?.color || '#888';
+
+export const pname = index =>
+  D.players[index] || `玩家${Number(index) + 1}`;
+
+export const characterName = index =>
+  text(D.bg[index]?.card?.name).trim() ||
+  text(D.bg[index]?.card?.info?.name).trim();
+
+export const playerDisplayName = index => {
+  const character = characterName(index);
+  return character ? `${character} (${pname(index)})` : pname(index);
+};
+
+export const cardUsed = card =>
+  D.cardCfg.attrs.reduce(
+    (sum, attr) => sum + numberOr(card?.vals?.[attr.id]),
+    0
+  );
+
+export const playersIn = roomId =>
+  D.players.map((_, index) => index)
+    .filter(index => D.bg[index]?.roomId === roomId);
+
+export const dayLabel = index =>
+  D.days[index]?.title || `Day ${Number(index) + 1}`;

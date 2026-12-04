@@ -1,478 +1,656 @@
-// js/players.js — 玩家状态条 + 背景资料库 + 车卡系统 (ES6 Module)
-import { D, uid, esc, blankBg, cardUsed, pname, pcolor, rname } from './data.js';
-import { uiState, save, toast, copyText, addLog, roomSel,
-         switchTab, switchLibTab, getAllItems, toggleItemOwner,
-         parseText, copyHtml, copyListHtml } from './core.js';
-import { renderAttrChips } from './attr.js';
-import { renderEntityCard } from './card.js';
+// js/players.js — 玩家管理、角色资料与通用实体详情
+import {
+  D, uid, esc, blankBg, cardUsed,
+  pname, pcolor, rname, characterName
+} from './data.js';
+import {
+  uiState, save, toast, addLog, roomSel,
+  switchTab, switchLibTab, getAllItems, toggleItemOwner,
+  parseText, copyHtml, copyListHtml,
+  remapPlayerReferences, createLazySave
+} from './core.js';
+import { renderAttrChips, renderNumAttrRows } from './attr.js';
 
-window.addEventListener('trpg-ui-update', () => {
+const byId = id => document.getElementById(id);
+const lazySave = createLazySave(500);
+
+function playerIndex(value) {
+  const index = Number(value);
+  return Number.isInteger(index) && index >= 0 && index < D.players.length
+    ? index
+    : null;
+}
+
+function validColor(value) {
+  return /^#[0-9a-f]{6}$/i.test(String(value)) ? value : '#888888';
+}
+
+function showDialog(id) {
+  const dialog = byId(id);
+  if (dialog && !dialog.open) dialog.showModal();
+}
+
+function refreshPlayerPanels() {
   renderStrip();
   updatePlayerBar();
-  const focused  = document.activeElement;
-  const bgMain   = document.getElementById('bgMain');
-  if (document.getElementById('libTabBg')?.classList.contains('on')) {
-    if (!bgMain?.contains(focused)) renderBg();
-  }
-  const playersBox = document.getElementById('playersBox');
-  if (document.getElementById('playersDlg')?.open) {
-    if (!playersBox?.contains(focused)) renderPlayersBox();
-  }
-});
 
-window.addEventListener('trpg-data-loaded', () => { renderStrip(); updatePlayerBar(); });
-window.addEventListener('trpg-lib-tab-changed', e => { if (e.detail.sub === 'bg') renderBg(); });
+  if (byId('libTabBg')?.classList.contains('on')) renderBg();
+  if (byId('playersDlg')?.open) renderPlayersBox();
+  if (byId('stripDlg')?.open) renderStripCfg();
+}
 
-// ════════════════════════════════════════════════════════════
-// 玩家快捷栏
-// ════════════════════════════════════════════════════════════
+// ── 玩家快捷栏 ────────────────────────────────────────────
+
 export function renderStrip() {
-  const s = document.getElementById('strip');
-  if (!s || !D) return;
+  const strip = byId('strip');
+  if (!strip) return;
 
-  let html = `<div class="sthead">
-    <span style="margin-right:auto">👥 玩家属性</span>
-    <button title="设置显示哪些属性" onclick="openStripCfg()">⚙</button>
-  </div>`;
+  strip.innerHTML = `
+    <div class="sthead">
+      <span style="margin-right:auto">👥 玩家属性</span>
+      <button type="button" title="设置显示属性" onclick="openStripCfg()">⚙</button>
+    </div>` + D.players.map((_, index) => {
+    const bg = D.bg[index];
+    if (!bg) return '';
 
-  html += D.players.map((_, i) => {
-    const b = D.bg[i]; if (!b) return '';
-    const cardChipsHtml   = renderAttrChips('player', i, D.cardCfg?.attrs || [], b.card.vals);
-    const presetChipsHtml = renderAttrChips('preset', i, b.presetAttrs || []);
-    const allChips        = cardChipsHtml + presetChipsHtml;
-    const dispName        = b.card?.name?.trim() || pname(i);
+    const chips =
+      renderAttrChips('player', index, D.cardCfg.attrs, bg.card.vals) +
+      renderAttrChips('preset', index, bg.presetAttrs || []);
 
-    return `<div class="pc${b.dead ? ' dead' : ''}" style="border-top-color:${pcolor(i)}" onclick="openBg(${i})">
+    const name = D.ui.showChar !== false
+      ? characterName(index) || pname(index)
+      : pname(index);
+
+    return `<div class="pc${bg.dead ? ' dead' : ''}"
+      style="border-top-color:${esc(pcolor(index))}"
+      onclick="openBg(${index})">
       <div class="pn-row">
-        <span class="pn">${esc(dispName)}${b.dead ? ' <span class="dead-badge">💀</span>' : ''}</span>
-        <select class="prm" onclick="event.stopPropagation()" onchange="setPlayerRoom(${i},this.value)">
-          ${roomSel(b.roomId)}
+        <span class="pn">${esc(name)}${bg.dead
+          ? ' <span class="dead-badge">💀</span>' : ''}</span>
+        <select class="prm" aria-label="所在房间"
+          onclick="event.stopPropagation()"
+          onchange="setPlayerRoom(${index},this.value)">
+          ${roomSel(bg.roomId)}
         </select>
       </div>
-      ${allChips ? `<div class="as">${allChips}</div>` : ''}
+      ${chips ? `<div class="as">${chips}</div>` : ''}
     </div>`;
   }).join('');
-
-  s.innerHTML = html;
 }
 
-export function setPlayerRoom(i, rid) {
-  const old = D.bg[i].roomId || '';
-  if (old === rid) return;
-  D.bg[i].roomId = rid;
-  addLog('move', `${pname(i)}：${rname(old)} → ${rname(rid)}`, pcolor(i));
-  save();
-}
+export function setPlayerRoom(value, roomId) {
+  const index = playerIndex(value);
+  if (index === null) return;
+  if (roomId && !D.rooms.some(room => room.id === roomId)) return;
 
-export function duplicatePlayer(i) {
-  const srcName = D.players[i];
-  const base    = srcName.replace(/[A-Z]$/, '');
-  const used    = D.players.filter(n => n.replace(/[A-Z]$/, '') === base)
-                           .map(n => n.slice(base.length))
-                           .filter(s => /^[A-Z]$/.test(s));
-  const suffix  = String.fromCharCode(
-    [...Array(26)].map((_, k) => 65 + k).find(c => !used.includes(String.fromCharCode(c)))
+  const bg = D.bg[index];
+  const old = bg.roomId || '';
+  if (old === roomId) return;
+
+  bg.roomId = roomId;
+  addLog(
+    'move',
+    `${pname(index)}：${rname(old)} → ${rname(roomId)}`,
+    pcolor(index)
   );
-  const srcBg   = JSON.parse(JSON.stringify(D.bg[i]));
-  srcBg.roomId  = '';
-  srcBg.dead    = false;
-  if (Array.isArray(srcBg.presetAttrs))
-    srcBg.presetAttrs = srcBg.presetAttrs.map(a => ({ ...a, id: uid() }));
-  const newIdx  = i + 1;
-  D.players.splice(newIdx, 0, base + suffix);
-  D.bg.splice(newIdx, 0, srcBg);
-  const fix = idx => idx >= newIdx ? idx + 1 : idx;
-  D.pool.forEach(it => { it.owners = it.owners.map(fix); });
-  D.rooms.forEach(r => r.items.forEach(it => { it.owners = it.owners.map(fix); }));
-  uiState.bgSel = newIdx;
   save();
-  toast(`✅ 已复制「${srcName}」→「${base + suffix}」`);
 }
 
-export function updatePlayerBar() {
-  const btn = document.getElementById('playersBtn');
-  if (btn) btn.textContent = `👥 玩家(${D.players.length})`;
+// ── 玩家增删、复制与人数设置 ──────────────────────────────
+
+function nextCopyName(sourceName) {
+  const base = sourceName.replace(/[A-Z]$/, '') || sourceName || '玩家';
+
+  for (let code = 65; code <= 90; code++) {
+    const name = base + String.fromCharCode(code);
+    if (!D.players.includes(name)) return name;
+  }
+
+  let suffix = 2;
+  while (D.players.includes(`${base} 副本${suffix}`)) suffix++;
+  return `${base} 副本${suffix}`;
 }
 
-export function openPlayers()  { renderPlayersBox(); document.getElementById('playersDlg').showModal(); }
-export function closePlayers() { document.getElementById('playersDlg').close(); }
+export function duplicatePlayer(value) {
+  const index = playerIndex(value);
+  if (index === null) return;
 
-export function renderPlayersBox() {
-  const box = document.getElementById('playersBox'); if (!box) return;
-  const cnt = document.getElementById('plCount');
-  if (cnt) cnt.textContent = `共 ${D.players.length} 人`;
-  box.innerHTML = D.players.map((_, i) => {
-    const b = D.bg[i];
-    return `<div class="player-row" style="border-left:3px solid ${pcolor(i)}">
-      <input type="text" value="${esc(pname(i))}" placeholder="玩家姓名"
-        onchange="D.players[${i}]=this.value;save();window.dispatchEvent(new Event('trpg-ui-update'))">
-      <input type="color" value="${b.color}"
-        onchange="D.bg[${i}].color=this.value;save();window.dispatchEvent(new Event('trpg-ui-update'))">
-      <button class="danger" onclick="removePlayer(${i})" ${D.players.length <= 1 ? 'disabled' : ''}>✕</button>
-    </div>`;
-  }).join('');
+  lazySave.flush();
+
+  const oldCount = D.players.length;
+  const sourceName = pname(index);
+  const name = nextCopyName(sourceName);
+  const copy = JSON.parse(JSON.stringify(D.bg[index]));
+  const inserted = index + 1;
+
+  copy.roomId = '';
+  copy.dead = false;
+  copy.presetAttrs = (copy.presetAttrs || [])
+    .map(attr => ({ ...attr, id: uid() }));
+
+  // 全局车卡属性 ID 必须保持一致，只有专属属性生成新 ID。
+  D.players.splice(inserted, 0, name);
+  D.bg.splice(inserted, 0, copy);
+
+  remapPlayerReferences(new Map(
+    Array.from({ length: oldCount }, (_, oldIndex) => [
+      oldIndex,
+      oldIndex >= inserted ? oldIndex + 1 : oldIndex
+    ])
+  ));
+
+  // 不给新玩家复制物资归属、关系或图谱位置。
+  uiState.bgSel = inserted;
+  save();
+  refreshPlayerPanels();
+  toast(`✅ 已复制「${sourceName}」→「${name}」`);
 }
 
 export function addPlayer() {
-  const i = D.players.length;
-  D.players.push('玩家' + (i + 1));
-  if (!D.bg[i]) D.bg[i] = blankBg(i);
+  lazySave.flush();
+
+  const index = D.players.length;
+  D.players.push(`玩家${index + 1}`);
+  D.bg.push(blankBg(index));
+
   save();
+  refreshPlayerPanels();
 }
 
-export function removePlayer(i) {
-  if (D.players.length <= 1) { toast('至少保留1名玩家'); return; }
-  if (!confirm(`确定移除「${pname(i)}」？`)) return;
-  D.players.splice(i, 1);
-  D.bg.splice(i, 1);
-  const total = D.players.length;
-  D.pool.forEach(it => { it.owners = it.owners.filter(o => o >= 0 && o < total); });
-  D.rooms.forEach(r => r.items.forEach(it => { it.owners = it.owners.filter(o => o >= 0 && o < total); }));
-  if (uiState.bgSel >= total) uiState.bgSel = total - 1;
-  save();
-}
+export function removePlayer(value) {
+  const index = playerIndex(value);
+  if (index === null) return;
+  if (D.players.length <= 1) return toast('至少保留1名玩家');
 
-export function setPlayerCount(n) {
-  n = Math.max(1, +n);
-  while (D.players.length < n) {
-    const i = D.players.length;
-    D.players.push('玩家' + (i + 1));
-    if (!D.bg[i]) D.bg[i] = blankBg(i);
+  if (!confirm(
+    `确定移除「${pname(index)}」？\n该玩家的物资归属、关系及图谱位置会一并清理。`
+  )) return;
+
+  lazySave.flush();
+
+  const oldCount = D.players.length;
+  D.players.splice(index, 1);
+  D.bg.splice(index, 1);
+
+  const mapping = new Map();
+  for (let oldIndex = 0; oldIndex < oldCount; oldIndex++) {
+    if (oldIndex !== index) {
+      mapping.set(oldIndex, oldIndex > index ? oldIndex - 1 : oldIndex);
+    }
   }
-  D.players.length = n;
-  D.bg.length = n;
-  const total = D.players.length;
-  D.pool.forEach(it => { it.owners = it.owners.filter(o => o >= 0 && o < total); });
-  D.rooms.forEach(r => r.items.forEach(it => { it.owners = it.owners.filter(o => o >= 0 && o < total); }));
-  if (uiState.bgSel >= total) uiState.bgSel = total - 1;
+
+  remapPlayerReferences(mapping);
   save();
+  refreshPlayerPanels();
 }
 
-export function openBg(i) {
-  uiState.bgSel = (i !== undefined) ? i : uiState.bgSel;
+export function setPlayerCount(value) {
+  const count = Number(value);
+  if (!Number.isSafeInteger(count) || count < 1) {
+    return toast('人数必须是大于等于1的整数');
+  }
+
+  const oldCount = D.players.length;
+  if (count === oldCount) return;
+
+  if (count < oldCount && !confirm(
+    `人数将从 ${oldCount} 人减少到 ${count} 人。\n末尾玩家及其关联数据会被移除，确定继续？`
+  )) return;
+
+  lazySave.flush();
+
+  if (count > oldCount) {
+    for (let index = oldCount; index < count; index++) {
+      D.players.push(`玩家${index + 1}`);
+      D.bg.push(blankBg(index));
+    }
+  } else {
+    D.players.splice(count);
+    D.bg.splice(count);
+    remapPlayerReferences(new Map(
+      Array.from({ length: count }, (_, index) => [index, index])
+    ));
+  }
+
+  save();
+  refreshPlayerPanels();
+}
+
+export function editPlayerMeta(value, field, input) {
+  const index = playerIndex(value);
+  if (index === null) return;
+
+  if (field === 'name') {
+    D.players[index] = String(input).trim() || `玩家${index + 1}`;
+  } else if (field === 'color') {
+    D.bg[index].color = validColor(input);
+  } else {
+    return;
+  }
+
+  save();
+  renderBgNav();
+}
+
+export function updatePlayerBar() {
+  const button = byId('playersBtn');
+  if (button) button.textContent = `👥 玩家(${D.players.length})`;
+}
+
+export function openPlayers() {
+  renderPlayersBox();
+  showDialog('playersDlg');
+}
+
+export function closePlayers() {
+  lazySave.flush();
+  byId('playersDlg')?.close();
+}
+
+export function renderPlayersBox() {
+  const box = byId('playersBox');
+  if (!box) return;
+
+  const count = byId('plCount');
+  if (count) count.textContent = `共 ${D.players.length} 人`;
+
+  box.innerHTML = D.players.map((_, index) => `
+    <div class="player-row" style="border-left:3px solid ${esc(pcolor(index))}">
+      <input type="text" value="${esc(pname(index))}" placeholder="玩家姓名"
+        onchange="editPlayerMeta(${index},'name',this.value)">
+      <input type="color" value="${validColor(pcolor(index))}"
+        onchange="editPlayerMeta(${index},'color',this.value)">
+      <button type="button" class="danger"
+        onclick="removePlayer(${index})"
+        ${D.players.length <= 1 ? 'disabled' : ''}>✕</button>
+    </div>`).join('');
+}
+
+// ── 玩家资料库 ────────────────────────────────────────────
+
+export function openBg(value) {
+  const index = value === undefined
+    ? playerIndex(uiState.bgSel)
+    : playerIndex(value);
+
+  if (index !== null) uiState.bgSel = index;
+
+  lazySave.flush();
   switchTab('library');
   switchLibTab('bg');
 }
 
-export function togglePlayerDeadLib(i) {
-  D.bg[i].dead = !D.bg[i].dead;
-  save();
-  toast(D.bg[i].dead ? `💀 ${pname(i)} 已标记死亡` : `✅ ${pname(i)} 已取消死亡标记`);
-  renderBgNav();
+export function selectPlayer(value) {
+  const index = playerIndex(value);
+  if (index === null) return;
+
+  lazySave.flush();
+  uiState.bgSel = index;
+  renderBg();
 }
 
-// ════════════════════════════════════════════════════════════
-// 资料库左侧导航
-// ════════════════════════════════════════════════════════════
+export function togglePlayerDeadLib(value) {
+  const index = playerIndex(value);
+  if (index === null) return;
+
+  const bg = D.bg[index];
+  bg.dead = !bg.dead;
+  save();
+  refreshPlayerPanels();
+  toast(bg.dead
+    ? `💀 ${pname(index)} 已标记死亡`
+    : `✅ ${pname(index)} 已取消死亡标记`);
+}
+
+// card.js 使用事件委托处理排序。
+// 此处只保留数值索引构成的旧操作回调，不拼入用户文本。
 export function renderBgNav() {
-  const navEl = document.getElementById('bgNav'); if (!navEl) return;
-  navEl.innerHTML = D.players.map((_, idx) => {
-    const bg       = D.bg[idx];
-    const dispName = bg.card?.name?.trim() || pname(idx);
+  const nav = byId('bgNav');
+  if (!nav) return;
+
+  // renderEntityCard 通过静态导入获得，见文件末尾导入声明。
+  nav.innerHTML = D.players.map((_, index) => {
+    const bg = D.bg[index];
     return renderEntityCard({
-      id: idx, dragType: 'player',
-      name: dispName, color: pcolor(idx),
-      badge: bg.ho || '玩家', disposition: '',
-      roomId: bg.roomId, isDead: bg.dead,
-      isSelected: uiState.bgSel === idx,
+      id: index,
+      dragType: 'player',
+      name: characterName(index) || pname(index),
+      color: pcolor(index),
+      badge: bg.ho || '玩家',
+      roomId: bg.roomId,
+      isDead: bg.dead,
+      isSelected: uiState.bgSel === index,
       rooms: D.rooms,
-      onSelect:    `uiState.bgSel=${idx};renderBg()`,
-      onRoomChange:`setPlayerRoom(${idx},this.value)`,
-      onDuplicate: `duplicatePlayer(${idx})`,
-      onDelete:    `removePlayer(${idx})`,
-      onToggleDead:`togglePlayerDeadLib(${idx})`
+      onSelect: `selectPlayer(${index})`,
+      onRoomChange: `setPlayerRoom(${index},this.value)`,
+      onDuplicate: `duplicatePlayer(${index})`,
+      onDelete: `removePlayer(${index})`,
+      onToggleDead: `togglePlayerDeadLib(${index})`
     });
   }).join('');
 }
 
-// ════════════════════════════════════════════════════════════
-// 资料库主面板
-// ════════════════════════════════════════════════════════════
 export function renderBg() {
-  const navEl  = document.getElementById('bgNav');
-  const mainEl = document.getElementById('bgMain');
-  if (!navEl || !mainEl) return;
-  if (!D.bg[uiState.bgSel]) uiState.bgSel = 0;
+  const main = byId('bgMain');
+  if (!main) return;
 
-  const b = D.bg[uiState.bgSel];
-  if (b.textAttrs?.some(t => t.label === '性别' || t.label === '姓名'))
-    b.textAttrs = b.textAttrs.filter(t => t.label !== '性别' && t.label !== '姓名');
-
+  if (playerIndex(uiState.bgSel) === null) uiState.bgSel = 0;
   renderBgNav();
 
-  const i      = uiState.bgSel;
-  const isEdit = uiState.edit;
+  const index = uiState.bgSel;
+  const bg = D.bg[index];
+  if (!bg) {
+    main.innerHTML = '<p class="hint">暂无玩家</p>';
+    return;
+  }
 
-  mainEl.innerHTML = renderEntityDetailHtml({
-    entityType:   'player',
-    idx:           i,
-    name:          b.card?.name || '',
-    gender:        b.gender,
-    hoLabel:       '身份类型(HO)',
-    hoVal:         b.ho || '',
-    disposition:   b.disposition,
-    color:         b.color,
-    roomId:        b.roomId,
-    identity:      b.identity,
-    skills:        b.skills,
-    goals:         b.goals,
-    dmNote:        b.dmNote,
-    textAttrs:     b.textAttrs || [],
-    numAttrsHtml:  renderPlayerNumAttrs(i, b, isEdit),
-    itemsHtml:     renderItemsCard(i, isEdit),
-    isEdit,
+  main.innerHTML = renderEntityDetailHtml({
+    entityType: 'player',
+    idx: index,
+    name: characterName(index),
+    gender: bg.gender,
+    hoLabel: '身份类型(HO)',
+    hoVal: bg.ho,
+    disposition: bg.disposition,
+    color: bg.color,
+    roomId: bg.roomId,
+    identity: bg.identity,
+    skills: bg.skills,
+    goals: bg.goals,
+    dmNote: bg.dmNote,
+    textAttrs: bg.textAttrs,
+    numAttrsHtml: renderPlayerNumAttrs(index, bg, uiState.edit),
+    itemsHtml: renderItemsCard(index, uiState.edit),
+    isEdit: uiState.edit
   });
 }
 
-// ════════════════════════════════════════════════════════════
-// 数值属性区（车卡全局属性 + 玩家专属属性，全部可增删）
-// ════════════════════════════════════════════════════════════
-function renderPlayerNumAttrs(i, b, isEdit) {
-  const cardRows = D.cardCfg.attrs.map((a, aidx) => `
-    <div class="u-row">
-      <input class="u-input" value="${esc(a.name)}"
-        onchange="D.cardCfg.attrs[${aidx}].name=this.value;save();renderBg()"
-        style="flex:1" ${isEdit ? '' : 'disabled'}>
-      <div class="u-num-ctrl">
-        <button onclick="window.onWheelAdj({isUp:false},'player',${i},'${a.id}')">-</button>
-        <input value="${+b.card.vals[a.id] || 0}"
-          onwheel="window.onWheelAdj(event,'player',${i},'${a.id}')"
-          onchange="D.bg[${i}].card.vals['${a.id}']=this.value;save();window.dispatchEvent(new Event('trpg-ui-update'))">
-        <button onclick="window.onWheelAdj({isUp:true},'player',${i},'${a.id}')">+</button>
-      </div>
-      ${isEdit
-        ? `<button class="u-del-btn" title="删除此属性（影响所有玩家）"
-             onclick="if(confirm('删除「${esc(a.name)}」？\\n此为全局属性，将影响所有玩家车卡。'))
-               {delCardAttr(${aidx});renderBg()}">✕</button>`
-        : '<button class="u-del-btn" style="visibility:hidden">✕</button>'}
-    </div>`).join('');
+// ── 公共数值属性组件接入 ──────────────────────────────────
 
-  const presetRows = (b.presetAttrs || []).map((a, idx) => `
-    <div class="u-row">
-      <input class="u-input" value="${esc(a.name)}"
-        onchange="D.bg[${i}].presetAttrs[${idx}].name=this.value;save();window.dispatchEvent(new Event('trpg-ui-update'))"
-        style="flex:1" ${isEdit ? '' : 'disabled'}>
-      <div class="u-num-ctrl">
-        <button onclick="window.onWheelAdj({isUp:false},'preset',${i},'${a.id}')">-</button>
-        <input value="${+a.val || 0}"
-          onwheel="window.onWheelAdj(event,'preset',${i},'${a.id}')"
-          onchange="D.bg[${i}].presetAttrs[${idx}].val=this.value;save();window.dispatchEvent(new Event('trpg-ui-update'))">
-        <button onclick="window.onWheelAdj({isUp:true},'preset',${i},'${a.id}')">+</button>
-      </div>
-      ${isEdit
-        ? `<button class="u-del-btn"
-             onclick="D.bg[${i}].presetAttrs.splice(${idx},1);save();renderBg()">✕</button>`
-        : '<button class="u-del-btn" style="visibility:hidden">✕</button>'}
-    </div>`).join('');
+function renderPlayerNumAttrs(index, bg, edit) {
+  const globalRows = renderNumAttrRows({
+    type: 'player',
+    entityId: index,
+    attrs: D.cardCfg.attrs,
+    values: bg.card.vals,
+    isEdit: edit,
+    updateFn: 'playerCardAttrEdit',
+    deleteFn: 'playerCardAttrDelete',
+    showVisibility: true,
+    onStructureChange: 'renderBg',
+    emptyText: '暂无全局属性'
+  });
 
-  const addBtns = isEdit ? `
-    <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
-      <button class="u-btn-sm" title="添加到所有玩家车卡"
-        onclick="D.cardCfg.attrs.push({id:uid(),name:'新属性',show:true});save();renderBg()">
-        + 添加全局属性
-      </button>
-      <button class="u-btn-sm" title="仅添加到当前玩家"
-        onclick="if(!D.bg[${i}].presetAttrs)D.bg[${i}].presetAttrs=[];
-                 D.bg[${i}].presetAttrs.push({id:uid(),name:'新属性',val:0,show:true});
-                 save();renderBg()">
-        + 添加专属属性
-      </button>
-    </div>` : '';
+  const presetRows = renderNumAttrRows({
+    type: 'preset',
+    entityId: index,
+    attrs: bg.presetAttrs || [],
+    isEdit: edit,
+    updateFn: 'playerPresetAttrEdit',
+    deleteFn: 'playerPresetAttrDelete',
+    showVisibility: true,
+    onStructureChange: 'renderBg',
+    emptyText: '暂无专属属性'
+  });
 
-  return cardRows + presetRows + addBtns;
-}
-
-// ════════════════════════════════════════════════════════════
-// 道具栏（玩家）
-// ════════════════════════════════════════════════════════════
-function renderItemsCard(i, isEdit) {
-  const owned = getAllItems().filter(it => it.owners.includes(i));
-  const sel   = isEdit
-    ? `<select class="u-select" onchange="if(this.value){toggleItemOwner(this.value,${i});this.value='';renderBg()}">
-         <option value="">+ 分配现有物资给TA...</option>
-         ${getAllItems().map(it => `<option value="${it.id}">${esc(it.name)}</option>`).join('')}
-       </select>`
-    : '';
-  const rows = owned.map(it => `
-    <div class="u-item-row" style="flex-direction:column;align-items:stretch;gap:6px;${it.consumed ? 'opacity:0.6;' : ''}">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-weight:bold;color:var(--${it.type === 'clue' ? 'clue' : 'item'})">
-          ${esc(it.name)}
-          ${it.consumed ? '<span style="font-size:11px;color:var(--mute);font-weight:normal">(已消耗)</span>' : ''}
-        </span>
-        <div style="display:flex;gap:6px;">
-          <button class="u-btn-sm" onclick="window.toggleConsumed('${it.id}');renderBg()">${it.consumed ? '恢复' : '消耗'}</button>
-          ${isEdit ? `<button class="u-btn-sm" onclick="toggleItemOwner('${it.id}',${i});renderBg()">移除</button>` : ''}
-        </div>
-      </div>
-      ${it.desc
-        ? `<div style="font-size:12px;color:var(--mute);background:rgba(0,0,0,0.15);padding:6px 8px;border-radius:4px;white-space:pre-wrap;word-break:break-word">${parseText(esc(it.desc))}</div>`
-        : ''}
-    </div>`).join('');
-  return sel + `<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">${rows}</div>`;
-}
-
-// ════════════════════════════════════════════════════════════
-// 通用实体详情 HTML 模板（三栏布局）
-// col3Html: 第三栏自定义内容（玩家传线索/道具栏，NPC传预设对话栏）
-// ════════════════════════════════════════════════════════════
-function renderEntityDetailHtml({
-  entityType, idx,
-  name, gender, hoLabel, hoVal, disposition, color, roomId,
-  identity, skills, goals, dmNote, textAttrs,
-  numAttrsHtml, itemsHtml, col3Html,
-  isEdit,
-}) {
-  const pfx   = entityType === 'player' ? `D.bg[${idx}]` : `D.npcs[${idx}]`;
-  const save_ = entityType === 'player' ? 'renderBg()' : 'renderNpcDetail()';
-
-  // 玩家：第三栏用线索/道具栏；NPC：第三栏用调用方传入的 col3Html
-  const thirdColContent = entityType === 'player'
-    ? `<div class="detail-section preset">
-         <div class="detail-section-head">
-           <span>🎒 线索/道具栏</span>
-           <span class="ds-badge">可发给玩家</span>
-         </div>
-         ${itemsHtml}
-       </div>`
-    : (col3Html || '');
-
-  // ── 顶部信息条字段 ──
-  const nameInput = entityType === 'player'
-    ? `<div class="ib-field" style="min-width:110px">
-         <label>角色姓名(PC)</label>
-         <input value="${esc(name)}"
-           oninput="${pfx}.card.name=this.value;window.renderBgNav?.();window.renderStrip?.()"
-           onchange="save()" ${isEdit ? '' : 'disabled'}>
-       </div>`
-    : `<div class="ib-field" style="min-width:110px">
-         <label>姓名</label>
-         <input value="${esc(name)}"
-           onchange="${pfx}.name=this.value;save();window.dispatchEvent(new Event('trpg-ui-update'))"
-           ${isEdit ? '' : 'disabled'}>
-       </div>`;
-
-  const hoInput = entityType === 'player'
-    ? `<div class="ib-field" style="min-width:90px">
-         <label>${hoLabel}</label>
-         <input value="${esc(hoVal)}"
-           oninput="${pfx}.ho=this.value;window.renderBgNav?.()"
-           onchange="save()" ${isEdit ? '' : 'disabled'}>
-       </div>`
-    : `<div class="ib-field" style="min-width:80px">
-         <label>身份类型</label>
-         <select onchange="${pfx}.category=this.value;save();window.dispatchEvent(new Event('trpg-ui-update'))" ${isEdit ? '' : 'disabled'}>
-           <option value="npc"     ${hoVal === 'npc'     ? 'selected' : ''}>NPC</option>
-           <option value="monster" ${hoVal === 'monster' ? 'selected' : ''}>怪物</option>
-           <option value="other"   ${hoVal === 'other'   ? 'selected' : ''}>其他</option>
-         </select>
-       </div>`;
-
-  const colorOnChange = entityType === 'player'
-    ? `oninput="${pfx}.color=this.value;window.renderBgNav?.();window.renderStrip?.()" onchange="save()"`
-    : `onchange="${pfx}.color=this.value;save();window.dispatchEvent(new Event('trpg-ui-update'))"`;
-
-  const roomOnChange = entityType === 'player'
-    ? `setPlayerRoom(${idx},this.value)`
-    : `npcSetRoom('${entityType === 'npc' ? hoVal : ''}',this.value)`;
-
-  // ── 技能/目的行 ──
-  const skillRows = isEdit
-    ? (skills || []).map((s, si) => `
-        <div class="u-row" style="align-items:flex-start">
-          <textarea class="u-input" rows="2" style="flex:1;resize:vertical;min-height:36px"
-            oninput="${pfx}.skills[${si}]=this.value;save()">${esc(s)}</textarea>
-          <button class="u-del-btn"
-            onclick="${pfx}.skills.splice(${si},1);save();${save_}">✕</button>
-        </div>`).join('')
-    : copyListHtml(skills);
-
-  const goalRows = isEdit
-    ? (goals || []).map((g, gi) => `
-        <div class="u-row" style="align-items:flex-start">
-          <textarea class="u-input" rows="2" style="flex:1;resize:vertical;min-height:36px"
-            oninput="${pfx}.goals[${gi}]=this.value;save()">${esc(g)}</textarea>
-          <button class="u-del-btn"
-            onclick="${pfx}.goals.splice(${gi},1);save();${save_}">✕</button>
-        </div>`).join('')
-    : copyListHtml(goals);
-
-  // ── 文本属性行 ──
-  const textAttrRows = (textAttrs || []).map((t, ti) => isEdit
-    ? `<div class="u-text-attr-row">
-         <input class="u-input" placeholder="类目" value="${esc(t.label)}"
-           onchange="${pfx}.textAttrs[${ti}].label=this.value;save()"
-           style="width:70px;font-weight:bold;padding:4px 6px">
-         <textarea class="u-textarea" placeholder="内容..."
-           onchange="${pfx}.textAttrs[${ti}].val=this.value;save()"
-           style="flex:1;min-height:28px;padding:4px 6px">${esc(t.val || '')}</textarea>
-         <button class="u-del-btn"
-           onclick="${pfx}.textAttrs.splice(${ti},1);save();${save_}">✕</button>
-       </div>`
-    : `<div class="u-field" style="margin-bottom:8px">
-         <label>${esc(t.label)}</label>${copyHtml(t.val)}
-       </div>`
-  ).join('');
+  const used = cardUsed(bg.card);
 
   return `
-    <!-- 顶部信息条 -->
+    <div class="hint">全局属性 · 已用 ${esc(used)} /
+      ${esc(D.cardCfg.points)} 点，剩余 ${esc(D.cardCfg.points - used)} 点</div>
+    ${globalRows}
+    <div class="hint" style="margin-top:10px">玩家专属属性</div>
+    ${presetRows}
+    ${edit ? `
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+        <button type="button" class="u-btn-sm"
+          onclick="addCardAttr();renderBg()">＋ 添加全局属性</button>
+        <button type="button" class="u-btn-sm"
+          onclick="addPlayerPresetAttr(${index})">＋ 添加专属属性</button>
+      </div>` : ''}`;
+}
+
+export function playerCardAttrEdit(entityId, index, field, value) {
+  const attr = D.cardCfg.attrs[index];
+  if (!attr || !['name', 'show'].includes(field)) return;
+  attr[field] = field === 'show' ? !!value : String(value);
+  save();
+}
+
+export function playerCardAttrDelete(entityId, index) {
+  const attr = D.cardCfg.attrs[index];
+  if (!attr) return;
+  if (!confirm(
+    `删除「${attr.name || '未命名属性'}」？\n此为全局属性，将影响所有玩家车卡。`
+  )) return;
+  delCardAttr(index);
+}
+
+export function playerPresetAttrEdit(value, index, field, input) {
+  const player = playerIndex(value);
+  const attr = player === null ? null : D.bg[player].presetAttrs?.[index];
+  if (!attr || !['name', 'show'].includes(field)) return;
+
+  attr[field] = field === 'show' ? !!input : String(input);
+  save();
+}
+
+export function playerPresetAttrDelete(value, index) {
+  const player = playerIndex(value);
+  if (player === null || !D.bg[player].presetAttrs?.[index]) return;
+
+  D.bg[player].presetAttrs.splice(index, 1);
+  save();
+}
+
+export function addPlayerPresetAttr(value) {
+  const index = playerIndex(value);
+  if (index === null) return;
+
+  D.bg[index].presetAttrs ??= [];
+  D.bg[index].presetAttrs.push({
+    id: uid(), name: '新属性', val: 0, show: true
+  });
+  save();
+  renderBg();
+}
+
+// ── 玩家物资栏 ────────────────────────────────────────────
+
+function renderItemsCard(index, edit) {
+  const all = getAllItems();
+  const owned = all.filter(item => item.owners.includes(index));
+  const available = all.filter(item => !item.owners.includes(index));
+
+  const picker = edit ? `
+    <select class="u-select" data-player-item-pick="${index}">
+      <option value="">＋ 分配现有物资给TA…</option>
+      ${available.map(item => `
+        <option value="${esc(item.id)}">
+          ${esc(item.name || '未命名物资')}
+        </option>`).join('')}
+    </select>` : '';
+
+  const rows = owned.map(item => `
+    <div class="u-item-row"
+      style="flex-direction:column;align-items:stretch;gap:6px;${item.consumed ? 'opacity:.6;' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <span style="font-weight:bold;color:var(--${item.type === 'clue' ? 'clue' : 'item'})">
+          ${esc(item.name || '未命名物资')}
+          ${item.consumed ? '<span class="hint">（已消耗）</span>' : ''}
+        </span>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="u-btn-sm"
+            data-player-item-action="consume"
+            data-item-id="${esc(item.id)}" data-player-index="${index}">
+            ${item.consumed ? '恢复' : '消耗'}
+          </button>
+          ${edit ? `
+            <button type="button" class="u-btn-sm"
+              data-player-item-action="remove"
+              data-item-id="${esc(item.id)}" data-player-index="${index}">
+              移除
+            </button>` : ''}
+        </div>
+      </div>
+      ${item.desc ? copyHtml(item.desc) : ''}
+    </div>`).join('');
+
+  return picker + `
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+      ${rows || '<p class="hint">暂无持有物资</p>'}
+    </div>`;
+}
+
+// ── 玩家 / NPC 共用详情模板 ───────────────────────────────
+
+function fieldControl(field, value, {
+  edit = true, textarea = false, live = false
+} = {}) {
+  const attrs = `data-detail-field="${field}"${live ? ' data-detail-live' : ''}`;
+  return textarea
+    ? `<textarea class="u-textarea" ${attrs}
+        ${edit ? '' : 'disabled'}>${esc(value)}</textarea>`
+    : `<input ${attrs} value="${esc(value)}" ${edit ? '' : 'disabled'}>`;
+}
+
+function listEditor(key, list, edit) {
+  if (!edit) return copyListHtml(list || []);
+
+  return (list || []).map((value, index) => `
+    <div class="u-row" style="align-items:flex-start">
+      <textarea class="u-input" rows="2"
+        style="flex:1;resize:vertical;min-height:36px"
+        data-detail-list="${key}" data-detail-index="${index}">${esc(value)}</textarea>
+      <button type="button" class="u-del-btn"
+        data-detail-action="list-remove"
+        data-detail-list="${key}" data-detail-index="${index}">✕</button>
+    </div>`).join('');
+}
+
+function listAddButton(key, edit) {
+  return edit ? `<button type="button" class="u-btn-sm"
+    data-detail-action="list-add" data-detail-list="${key}">＋ 添加</button>` : '';
+}
+
+function textAttrsEditor(list, edit) {
+  return (list || []).map((attr, index) => edit ? `
+    <div class="u-text-attr-row">
+      <input class="u-input" placeholder="类目" value="${esc(attr.label)}"
+        data-detail-text-field="label" data-detail-index="${index}"
+        style="width:70px;font-weight:bold;padding:4px 6px">
+      <textarea class="u-textarea" placeholder="内容…"
+        data-detail-text-field="val" data-detail-index="${index}"
+        style="flex:1;min-height:28px;padding:4px 6px">${esc(attr.val)}</textarea>
+      <button type="button" class="u-del-btn"
+        data-detail-action="text-remove" data-detail-index="${index}">✕</button>
+    </div>` : `
+    <div class="u-field" style="margin-bottom:8px">
+      <label>${esc(attr.label || '未命名类目')}</label>${copyHtml(attr.val)}
+    </div>`).join('');
+}
+
+export function renderEntityDetailHtml({
+  entityType, idx, entityId,
+  name = '', gender = '', hoLabel = '身份类型', hoVal = '',
+  disposition = '', color = '#888888', roomId = '',
+  identity = '', skills = [], goals = [], dmNote = '', textAttrs = [],
+  numAttrsHtml = '', itemsHtml = '', col3Html = '', isEdit = true
+}) {
+  const isPlayer = entityType === 'player';
+  // 兼容当前 npc.js 只传 idx 的接口，但事件绑定保存稳定 NPC ID。
+  const id = isPlayer ? idx : entityId ?? D.npcs[idx]?.id;
+  const entity = isPlayer
+    ? D.bg[idx]
+    : D.npcs.find(npc => String(npc.id) === String(id));
+
+  const disabled = isEdit ? '' : 'disabled';
+  const descriptionField = isPlayer ? 'identity' : 'desc';
+
+  const hoControl = isPlayer
+    ? fieldControl('ho', hoVal, { edit: isEdit, live: true })
+    : `<select data-detail-field="category" ${disabled}>
+        ${[['npc', 'NPC'], ['monster', '怪物'], ['other', '其他']]
+          .map(([value, label]) => `
+            <option value="${value}" ${value === hoVal ? 'selected' : ''}>
+              ${label}
+            </option>`).join('')}
+      </select>`;
+
+  const thirdColumn = isPlayer ? `
+    <div class="detail-section preset">
+      <div class="detail-section-head">
+        <span>🎒 线索/道具栏</span><span class="ds-badge">可发给玩家</span>
+      </div>
+      ${itemsHtml}
+    </div>` : col3Html;
+
+  return `<div data-entity-detail
+    data-detail-type="${isPlayer ? 'player' : 'npc'}"
+    data-detail-id="${esc(id)}"
+    style="display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden">
+
     <div class="detail-info-bar">
-      <input type="color" value="${esc(color)}" ${colorOnChange}
-        style="width:28px;height:28px;padding:2px;border:none;border-radius:50%;cursor:pointer;background:none;flex:none"
-        ${isEdit ? '' : 'disabled'}>
-      ${nameInput}
+      <input type="color" data-detail-field="color" data-detail-live
+        value="${validColor(color)}" ${disabled}
+        style="width:28px;height:28px;padding:2px;border:none;border-radius:50%;cursor:pointer;background:none;flex:none">
+
+      <div class="ib-field" style="min-width:110px">
+        <label>${isPlayer ? '角色姓名(PC)' : '姓名'}</label>
+        ${fieldControl('name', name, { edit: isEdit, live: true })}
+      </div>
+
       <div class="ib-field" style="min-width:60px">
         <label>性别</label>
-        <input value="${esc(gender)}"
-          onchange="${pfx}.gender=this.value;save()"
-          ${isEdit ? '' : 'disabled'}>
+        ${fieldControl('gender', gender, { edit: isEdit })}
       </div>
-      ${hoInput}
+
+      <div class="ib-field" style="min-width:90px">
+        <label>${esc(hoLabel)}</label>${hoControl}
+      </div>
+
       <div class="ib-field" style="min-width:60px">
         <label>立场</label>
-        <input value="${esc(disposition)}"
-          onchange="${pfx}.disposition=this.value;save();window.dispatchEvent(new Event('trpg-ui-update'))"
-          ${isEdit ? '' : 'disabled'}>
+        ${fieldControl('disposition', disposition, { edit: isEdit })}
       </div>
+
       <div class="ib-sep"></div>
       <div class="ib-field" style="min-width:130px">
         <label>当前所在房间</label>
-        <select onchange="${roomOnChange}">${roomSel(roomId)}</select>
+        <select data-detail-room>${roomSel(roomId)}</select>
       </div>
+
       <div class="ib-actions">
-        ${entityType === 'player'
-          ? `<button onclick="togglePlayerDeadLib(${idx})">${D?.bg?.[idx]?.dead ? '✅ 取消死亡' : '💀 标记死亡'}</button>
-             <button onclick="duplicatePlayer(${idx})">⧉ 复制</button>`
-          : `<button onclick="toggleNpcDead('${D?.npcs?.[idx]?.id}')">${D?.npcs?.[idx]?.dead ? '✅ 取消死亡' : '💀 标记死亡'}</button>
-             <button onclick="duplicateNpc('${D?.npcs?.[idx]?.id}')">⧉ 复制</button>`
-        }
+        <button type="button" data-detail-action="dead">
+          ${entity?.dead ? '✅ 取消死亡' : '💀 标记死亡'}
+        </button>
+        <button type="button" data-detail-action="duplicate">⧉ 复制</button>
       </div>
     </div>
 
-    <!-- 三栏内容 -->
     <div class="detail-3col">
-
-      <!-- 第一栏：模组预设内容 -->
       <div class="detail-col">
         <div class="detail-section preset">
           <div class="detail-section-head">
-            <span>📋 模组预设</span>
-            <span class="ds-badge">可发给玩家</span>
+            <span>📋 模组预设</span><span class="ds-badge">可发给玩家</span>
           </div>
-          <div class="u-field"><label>身份背景</label>
+
+          <div class="u-field">
+            <label>${isPlayer ? '身份背景' : '外观与描述'}</label>
             ${isEdit
-              ? `<textarea class="u-textarea"
-                   onchange="${pfx}.identity=this.value;save()">${esc(identity)}</textarea>`
+              ? fieldControl(descriptionField, identity, { textarea: true })
               : copyHtml(identity)}
           </div>
-          <div class="u-field"><label>技能/道具
-            ${isEdit ? `<button class="u-btn-sm"
-              onclick="${pfx}.skills.push('');save();${save_}">+ 添加</button>` : ''}
-          </label>${skillRows}</div>
-          <div class="u-field"><label>角色目的
-            ${isEdit ? `<button class="u-btn-sm"
-              onclick="${pfx}.goals.push('');save();${save_}">+ 添加</button>` : ''}
-          </label>${goalRows}</div>
+
+          <div class="u-field">
+            <label>技能/道具 ${listAddButton('skills', isEdit)}</label>
+            ${listEditor('skills', skills, isEdit)}
+          </div>
+
+          <div class="u-field">
+            <label>角色目的 ${listAddButton('goals', isEdit)}</label>
+            ${listEditor('goals', goals, isEdit)}
+          </div>
         </div>
 
         <div class="detail-section normal">
@@ -481,17 +659,15 @@ function renderEntityDetailHtml({
         </div>
       </div>
 
-      <!-- 第二栏：DM 专属 + 文本属性 -->
       <div class="detail-col">
         <div class="detail-section dm-only">
           <div class="detail-section-head">
-            <span>🔒 DM 专属</span>
-            <span class="ds-badge">不发给玩家</span>
+            <span>🔒 DM 专属</span><span class="ds-badge">不发给玩家</span>
           </div>
-          <div class="u-field"><label>DM 备注</label>
+          <div class="u-field">
+            <label>DM 备注</label>
             ${isEdit
-              ? `<textarea class="u-textarea" placeholder="DM 专属备注..."
-                   onchange="${pfx}.dmNote=this.value;save()">${esc(dmNote)}</textarea>`
+              ? fieldControl('dmNote', dmNote, { textarea: true })
               : copyHtml(dmNote, '暂无备注')}
           </div>
         </div>
@@ -499,75 +675,342 @@ function renderEntityDetailHtml({
         <div class="detail-section normal">
           <div class="detail-section-head">
             <span>📝 文本属性</span>
-            ${isEdit ? `<button class="u-btn-sm"
-              onclick="${pfx}.textAttrs.push({label:'',val:''});save();${save_}">+ 添加</button>` : ''}
+            ${isEdit ? `<button type="button" class="u-btn-sm"
+              data-detail-action="text-add">＋ 添加</button>` : ''}
           </div>
-          <div style="display:flex;flex-direction:column;gap:6px">${textAttrRows}</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${textAttrsEditor(textAttrs, isEdit)}
+          </div>
         </div>
       </div>
 
-      <!-- 第三栏：玩家=线索/道具栏，NPC=预设对话栏（由调用方传入） -->
-      <div class="detail-col">
-        ${thirdColContent}
-      </div>
-
-    </div>`;
+      <div class="detail-col">${thirdColumn}</div>
+    </div>
+  </div>`;
 }
 
-// 导出供 npc.js 复用
-export { renderEntityDetailHtml };
+// ── 通用详情数据操作 ──────────────────────────────────────
 
-// ════════════════════════════════════════════════════════════
-// 车卡配置
-// ════════════════════════════════════════════════════════════
-export function openCardCfg()    { document.getElementById('cardCfgDlg').showModal(); }
+function detailContext(element) {
+  const root = element.closest?.('[data-entity-detail]');
+  if (!root) return null;
+
+  const type = root.dataset.detailType;
+  const id = root.dataset.detailId;
+
+  if (type === 'player') {
+    const index = playerIndex(id);
+    return index === null ? null : {
+      root, type, id: index, entity: D.bg[index]
+    };
+  }
+
+  const entity = D.npcs.find(npc => String(npc.id) === id);
+  return entity ? { root, type: 'npc', id: entity.id, entity } : null;
+}
+
+function redrawDetail(context) {
+  if (context.type === 'player') {
+    renderBg();
+  } else {
+    // 结构变化不能被 renderNpcLib 的输入焦点保护跳过。
+    window.renderNpcLib?.();
+    window.renderNpcDetail?.();
+  }
+}
+
+function writeDetailInput(target, context) {
+  if (!uiState.edit) return false;
+
+  const { entity, type } = context;
+  const field = target.dataset.detailField;
+  const list = target.dataset.detailList;
+  const textField = target.dataset.detailTextField;
+  const index = Number(target.dataset.detailIndex);
+
+  if (field) {
+    const allowed = type === 'player'
+      ? ['name', 'gender', 'ho', 'disposition', 'color', 'identity', 'dmNote']
+      : ['name', 'gender', 'category', 'disposition', 'color', 'desc', 'dmNote'];
+
+    if (!allowed.includes(field)) return false;
+
+    const value = field === 'color' ? validColor(target.value) : target.value;
+    if (type === 'player' && field === 'name') {
+      entity.card.name = value;
+      entity.card.info ??= {};
+      entity.card.info.name = value;
+    } else {
+      entity[field] = value;
+    }
+    return true;
+  }
+
+  if (['skills', 'goals'].includes(list)) {
+    if (!Number.isInteger(index) || !entity[list]?.hasOwnProperty(index)) return false;
+    entity[list][index] = target.value;
+    return true;
+  }
+
+  if (['label', 'val'].includes(textField) && entity.textAttrs?.[index]) {
+    entity.textAttrs[index][textField] = target.value;
+    return true;
+  }
+
+  return false;
+}
+
+document.addEventListener('input', event => {
+  const target = event.target;
+  const context = detailContext(target);
+  if (!context || !writeDetailInput(target, context)) return;
+
+  lazySave();
+
+  if (context.type === 'player' && target.hasAttribute('data-detail-live')) {
+    renderBgNav();
+    renderStrip();
+  } else if (context.type === 'npc' && target.hasAttribute('data-detail-live')) {
+    window.renderNpcStrip?.();
+  }
+});
+
+document.addEventListener('change', event => {
+  const target = event.target;
+
+  if (target.matches?.('[data-player-item-pick]')) {
+    const index = playerIndex(target.dataset.playerItemPick);
+    const itemId = target.value;
+    target.value = '';
+
+    const item = getAllItems().find(value => String(value.id) === itemId);
+    if (uiState.edit && index !== null && item && !item.owners.includes(index)) {
+      toggleItemOwner(item.id, index);
+      renderBg();
+    }
+    return;
+  }
+
+  const context = detailContext(target);
+  if (!context) return;
+
+  if (target.matches?.('[data-detail-room]')) {
+    lazySave.flush();
+    if (context.type === 'player') {
+      setPlayerRoom(context.id, target.value);
+    } else {
+      window.npcSetRoom?.(context.id, target.value);
+    }
+    return;
+  }
+
+  if (writeDetailInput(target, context)) {
+    lazySave.cancel();
+    save();
+    if (context.type === 'player') renderBgNav();
+  }
+});
+
+document.addEventListener('click', event => {
+  const itemButton = event.target.closest?.('[data-player-item-action]');
+  if (itemButton) {
+    event.preventDefault();
+    const index = playerIndex(itemButton.dataset.playerIndex);
+    const item = getAllItems().find(value =>
+      String(value.id) === itemButton.dataset.itemId
+    );
+    if (index === null || !item || !item.owners.includes(index)) return;
+
+    if (itemButton.dataset.playerItemAction === 'consume') {
+      item.consumed = !item.consumed;
+      addLog('item',
+        `「${item.name || '未命名'}」${item.consumed ? '已消耗' : '恢复未消耗'}`);
+      save();
+      window.renderSide?.();
+    } else if (uiState.edit) {
+      toggleItemOwner(item.id, index);
+      window.renderSide?.();
+    }
+    renderBg();
+    return;
+  }
+
+  const button = event.target.closest?.('[data-detail-action]');
+  if (!button) return;
+
+  const context = detailContext(button);
+  if (!context) return;
+  event.preventDefault();
+  lazySave.flush();
+
+  const action = button.dataset.detailAction;
+  const entity = context.entity;
+
+  if (action === 'dead') {
+    if (context.type === 'player') togglePlayerDeadLib(context.id);
+    else {
+      window.toggleNpcDead?.(context.id);
+      redrawDetail(context);
+    }
+    return;
+  }
+
+  if (action === 'duplicate') {
+    if (context.type === 'player') duplicatePlayer(context.id);
+    else {
+      window.duplicateNpc?.(context.id);
+      redrawDetail(context);
+    }
+    return;
+  }
+
+  if (!uiState.edit) return;
+
+  const list = button.dataset.detailList;
+  const index = Number(button.dataset.detailIndex);
+
+  if (action === 'list-add' && ['skills', 'goals'].includes(list)) {
+    entity[list] ??= [];
+    entity[list].push('');
+  } else if (
+    action === 'list-remove' &&
+    ['skills', 'goals'].includes(list) &&
+    Number.isInteger(index) && index >= 0 && index < entity[list].length
+  ) {
+    entity[list].splice(index, 1);
+  } else if (action === 'text-add') {
+    entity.textAttrs ??= [];
+    entity.textAttrs.push({ label: '', val: '' });
+  } else if (
+    action === 'text-remove' &&
+    Number.isInteger(index) && index >= 0 && index < entity.textAttrs.length
+  ) {
+    entity.textAttrs.splice(index, 1);
+  } else {
+    return;
+  }
+
+  save();
+  redrawDetail(context);
+});
+
+// 编辑结束并离开详情区域后，刷新此前为保护焦点而跳过的界面。
+document.addEventListener('focusout', event => {
+  const context = detailContext(event.target);
+  if (!context) return;
+  if (event.relatedTarget && context.root.contains(event.relatedTarget)) return;
+
+  setTimeout(() => {
+    if (!context.root.isConnected) return;
+    if (context.root.contains(document.activeElement)) return;
+    lazySave.flush();
+    redrawDetail(context);
+  }, 0);
+});
+
+window.addEventListener('pagehide', () => lazySave.flush());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') lazySave.flush();
+});
+
+// ── 车卡配置与快捷栏配置 ──────────────────────────────────
+
+export function openCardCfg() {
+  showDialog('cardCfgDlg');
+}
 
 export function addCardAttr() {
   D.cardCfg.attrs.push({ id: uid(), name: '新属性', show: true });
   save();
 }
 
-export function delCardAttr(idx) {
-  const aid = D.cardCfg.attrs[idx].id;
-  D.cardCfg.attrs.splice(idx, 1);
-  D.bg.forEach(b => { delete b.card.vals[aid]; });
+export function delCardAttr(index) {
+  const attr = D.cardCfg.attrs[index];
+  if (!attr) return;
+
+  D.cardCfg.attrs.splice(index, 1);
+  D.bg.forEach(bg => { delete bg.card.vals[attr.id]; });
   save();
 }
 
-export function openStripCfg()  { renderStripCfg(); document.getElementById('stripDlg').showModal(); }
+export function openStripCfg() {
+  renderStripCfg();
+  showDialog('stripDlg');
+}
 
 export function renderStripCfg() {
-  const box = document.getElementById('stripCfgBox'); if (!box) return;
-  box.innerHTML =
-    `<label class="chkrow">
-       <input type="checkbox" ${D.ui.showChar ? 'checked' : ''}
-         onchange="D.ui.showChar=this.checked;save()">
-       <span>显示角色姓名</span>
-     </label>` +
-    D.cardCfg.attrs.map(a =>
-      `<label class="chkrow">
-         <input type="checkbox" ${a.show ? 'checked' : ''}
-           onchange="attrShow('${a.id}',this.checked)">
-         <span>${esc(a.name) || '（未命名）'}</span>
-       </label>`
-    ).join('');
+  const box = byId('stripCfgBox');
+  if (!box) return;
+
+  box.innerHTML = `
+    <label class="chkrow">
+      <input type="checkbox" ${D.ui.showChar !== false ? 'checked' : ''}
+        onchange="D.ui.showChar=this.checked;save()">
+      <span>显示角色姓名</span>
+    </label>` + D.cardCfg.attrs.map((attr, index) => `
+    <label class="chkrow">
+      <input type="checkbox" ${attr.show !== false ? 'checked' : ''}
+        onchange="playerCardAttrEdit(0,${index},'show',this.checked)">
+      <span>${esc(attr.name || '未命名属性')}</span>
+    </label>`).join('');
 }
 
-export function attrShow(id, v) {
-  const a = D.cardCfg.attrs.find(a => a.id === id);
-  if (a) { a.show = v; save(); renderStripCfg(); }
-}
-
-export function stripAll(v) {
-  D.cardCfg.attrs.forEach(a => a.show = v);
+export function attrShow(id, value) {
+  const attr = D.cardCfg.attrs.find(attr => attr.id === id);
+  if (!attr) return;
+  attr.show = !!value;
   save();
   renderStripCfg();
 }
 
+export function stripAll(value) {
+  D.cardCfg.attrs.forEach(attr => { attr.show = !!value; });
+  save();
+  renderStripCfg();
+}
+
+// ── 界面更新监听 ──────────────────────────────────────────
+
+window.addEventListener('trpg-ui-update', () => {
+  renderStrip();
+  updatePlayerBar();
+
+  const focused = document.activeElement;
+  if (byId('libTabBg')?.classList.contains('on')) {
+    renderBgNav();
+    if (!byId('bgMain')?.contains(focused)) renderBg();
+  }
+
+  if (
+    byId('playersDlg')?.open &&
+    !byId('playersBox')?.contains(focused)
+  ) {
+    renderPlayersBox();
+  }
+});
+
+window.addEventListener('trpg-data-loaded', () => {
+  // 联机替换数据后按新数据重绘，不能继续显示旧对象。
+  lazySave.cancel();
+  refreshPlayerPanels();
+});
+
+window.addEventListener('trpg-lib-tab-changed', event => {
+  if (event.detail?.sub === 'bg') renderBg();
+});
+
+// 静态 import 可放在模块顶层任意位置；不依赖 window 挂载时序。
+import { renderEntityCard } from './card.js';
+
 Object.assign(window, {
-  openStripCfg, attrShow, stripAll, setPlayerRoom, duplicatePlayer,
-  openPlayers, closePlayers, addPlayer, removePlayer, setPlayerCount,
-  openBg, renderBg, renderBgNav, togglePlayerDeadLib,
+  renderStrip, updatePlayerBar,
+  setPlayerRoom, duplicatePlayer, editPlayerMeta,
+  openPlayers, closePlayers, renderPlayersBox,
+  addPlayer, removePlayer, setPlayerCount,
+  openBg, selectPlayer, renderBg, renderBgNav, togglePlayerDeadLib,
+  playerCardAttrEdit, playerCardAttrDelete,
+  playerPresetAttrEdit, playerPresetAttrDelete, addPlayerPresetAttr,
   openCardCfg, addCardAttr, delCardAttr,
+  openStripCfg, renderStripCfg, attrShow, stripAll,
   renderEntityDetailHtml
 });

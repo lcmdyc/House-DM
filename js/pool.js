@@ -1,158 +1,336 @@
-// js/pool.js — 物资总览池与分配 (ES6 Module)
-import { D, esc, room, pname } from './data.js';
-import { uiState, save, newItem, findItem, getItem } from './core.js';
+// js/pool.js — 物资总览、搜索、编辑与安全移动
+import { D, esc, pname } from './data.js';
+import {
+  uiState, save, toast, newItem, findItem, getItem, createLazySave
+} from './core.js';
 
-// ════════════════════════════════════════════════════════════
-// 1. 局部状态与事件监听
-// ════════════════════════════════════════════════════════════
-// 将搜索状态挂载到 uiState (或者保持局部变量也可，这里为了统一模式)
-uiState.poolQ = '';
-uiState.poolT = '';
+const byId = id => document.getElementById(id);
+const sameId = (a, b) => String(a) === String(b);
+const lazySave = createLazySave(600);
+const EDIT_FIELDS = ['name', 'desc', 'cond'];
 
-window.addEventListener('trpg-ui-update', () => {
-  if (document.getElementById('sumDlg')?.open) {
-    renderPool();
-  }
-});
+uiState.poolQ ??= '';
+uiState.poolT ??= '';
 
-// ════════════════════════════════════════════════════════════
-// 2. 弹窗与渲染
-// ════════════════════════════════════════════════════════════
-export function openSummary() {
-  if (!Array.isArray(D.pool)) D.pool = [];
-  renderPool();
-  document.getElementById('sumDlg').showModal();
+let initialized = false;
+
+function editingRow() {
+  const focused = document.activeElement;
+  return !!byId('poolList')?.contains(focused) &&
+    !!focused?.matches?.('input, textarea, select');
 }
 
-function roomOpts(cur) {
-  return `<option value="">📥 未分配</option>` +
-    D.rooms.map(r =>
-      `<option value="${r.id}" ${r.id === cur ? 'selected' : ''}>${esc(r.name) || '未命名'} (${r.x},${r.y})</option>`
-    ).join('');
+function flushEdits() {
+  return lazySave.flush();
 }
 
-function poolRow(i, rid) {
-  const st = i.consumed
-    ? '已消耗'
-    : i.owners.length
-      ? '已给 ' + i.owners.map(n => esc(pname(n))).join('、')
-      : '';
-  return `<div class="prow2 ${i.type === 'clue' ? 'clue' : ''} ${i.consumed ? 'consumed' : ''}">
+function roomOpts(current) {
+  return '<option value="">📥 未分配</option>' +
+    D.rooms.map(room => `
+      <option value="${esc(room.id)}"
+        ${sameId(room.id, current) ? 'selected' : ''}>
+        ${esc(room.name || '未命名')} (${esc(room.x)},${esc(room.y)})
+      </option>`).join('');
+}
+
+function statusText(item) {
+  if (item.consumed) return '已消耗';
+  return item.owners?.length
+    ? '已给 ' + item.owners.map(index => pname(index)).join('、')
+    : '';
+}
+
+function poolRow(item, roomId) {
+  const clue = item.type === 'clue';
+  const status = statusText(item);
+
+  // 保留原总览弹窗的编辑行为，不在此次重构中改变模式权限。
+  return `<div
+    class="prow2 ${clue ? 'clue' : ''}${item.consumed ? ' consumed' : ''}"
+    data-pool-item-id="${esc(item.id)}">
     <div class="l1">
-      <button class="tag ${i.type}" onclick="poolType('${i.id}')">${i.type === 'clue' ? '线索' : '道具'}</button>
-      <input type="text" value="${esc(i.name)}" placeholder="物资名称" oninput="poolUpd('${i.id}','name',this.value)">
-      ${st ? `<span class="mini">${st}</span>` : ''}
-      <select onchange="moveItem('${i.id}',this.value)">${roomOpts(rid)}</select>
-      <button class="danger" onclick="poolDel('${i.id}')">🗑</button>
+      <button type="button" class="tag ${clue ? 'clue' : 'item'}"
+        data-pool-action="type" title="切换道具／线索">
+        ${clue ? '线索' : '道具'}
+      </button>
+      <input type="text" data-pool-field="name"
+        value="${esc(item.name)}"
+        placeholder="物资名称" aria-label="物资名称"
+        style="min-width:0">
+      ${status ? `<span class="hint">${esc(status)}</span>` : ''}
+      <select data-pool-room aria-label="物资所在房间">
+        ${roomOpts(roomId)}
+      </select>
+      <button type="button" class="danger"
+        data-pool-action="delete" title="删除物资"
+        aria-label="删除物资">🗑</button>
     </div>
     <div class="l2">
-      <input type="text" value="${esc(i.desc)}" placeholder="描述" oninput="poolUpd('${i.id}','desc',this.value)">
-      <input type="text" value="${esc(i.cond)}" placeholder="获取条件" oninput="poolUpd('${i.id}','cond',this.value)">
+      <input type="text" data-pool-field="desc"
+        value="${esc(item.desc)}"
+        placeholder="描述" aria-label="物资描述"
+        style="min-width:0">
+      <input type="text" data-pool-field="cond"
+        value="${esc(item.cond)}"
+        placeholder="获取条件" aria-label="获取条件"
+        style="min-width:0">
     </div>
   </div>`;
 }
 
-export function renderPool() {
-  if (!Array.isArray(D.pool)) D.pool = [];
+// ── 渲染与搜索 ────────────────────────────────────────────
 
-  const body = document.getElementById('poolList');
-  if (!body) return;
+export function renderPool(force = false) {
+  const list = byId('poolList');
+  if (!list) return;
 
-  const q = uiState.poolQ.trim().toLowerCase();
-  const ok = i =>
-    (!uiState.poolT || i.type === uiState.poolT) &&
-    (!q || [i.name, i.desc, i.cond].some(s => String(s || '').toLowerCase().includes(q)));
+  // 防抖保存或其他模块保存时，保护当前输入框与光标。
+  if (force !== true && editingRow()) return;
+
+  const query = String(uiState.poolQ || '').trim().toLowerCase();
+  const type = uiState.poolT || '';
+  const matches = item =>
+    (!type || item.type === type) &&
+    (!query || EDIT_FIELDS.some(field =>
+      String(item[field] || '').toLowerCase().includes(query)
+    ));
 
   const groups = [
-    { rid: '', name: '📥 未分配', list: D.pool, un: true },
-    ...D.rooms.map(r => ({ rid: r.id, name: '🚪 ' + (r.name || '未命名'), list: r.items }))
+    { rid: '', name: '📥 未分配', items: D.pool, unassigned: true },
+    ...D.rooms.map(room => ({
+      rid: room.id,
+      name: '🚪 ' + (room.name || '未命名'),
+      items: room.items,
+      unassigned: false
+    }))
   ];
 
-  let total = 0;
-  let h = '';
+  const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+  let matched = 0;
 
-  groups.forEach(g => {
-    const shown = g.list.filter(ok);
-    total += g.list.length;
-    if (!shown.length && !g.un) return;
-    h += `<div class="sec ${g.un ? 'un' : ''}"><span>${esc(g.name)}（${g.list.length}）</span></div>`;
-    h += shown.length
-      ? shown.map(i => poolRow(i, g.rid)).join('')
-      : '<p class="hint" style="margin:2px 0 6px">暂无</p>';
-  });
+  const html = groups.map(group => {
+    const shown = group.items.filter(matches);
+    matched += shown.length;
+    if (!shown.length && !group.unassigned) return '';
 
-  body.innerHTML = total
-    ? h
-    : h + '<p class="hint">还没有任何物资。</p>';
+    return `<div class="sec${group.unassigned ? ' un' : ''}">
+      <span>${esc(group.name)}（${group.items.length}）</span>
+    </div>` + (shown.length
+      ? shown.map(item => poolRow(item, group.rid)).join('')
+      : '<p class="hint" style="margin:2px 0 6px">暂无</p>');
+  }).join('');
+
+  const scroll = list.scrollTop;
+  list.innerHTML = html + (!total
+    ? '<p class="hint">还没有任何物资。</p>'
+    : !matched
+      ? '<p class="hint">没有符合搜索或筛选条件的物资。</p>'
+      : '');
+  list.scrollTop = scroll;
 }
 
-// ════════════════════════════════════════════════════════════
-// 3. 物资操作
-// ════════════════════════════════════════════════════════════
+export function openSummary() {
+  initPoolSearch();
+  flushEdits();
+
+  const query = byId('poolQ');
+  const type = byId('poolT');
+  if (query) query.value = uiState.poolQ;
+  if (type) type.value = uiState.poolT;
+
+  renderPool(true);
+  const dialog = byId('sumDlg');
+  if (dialog && !dialog.open) dialog.showModal();
+}
+
+function commit() {
+  // 内存包含所有编辑结果，本次直接保存，无需再执行旧定时器。
+  lazySave.cancel();
+  save();
+  renderPool(true);
+}
+
+// ── 物资操作：保留旧导出接口 ──────────────────────────────
+
 export function addPoolItem() {
-  if (!Array.isArray(D.pool)) D.pool = [];
   D.pool.push(newItem());
-  
+
   uiState.poolQ = '';
   uiState.poolT = '';
-  const qEl = document.getElementById('poolQ');
-  const tEl = document.getElementById('poolT');
-  if (qEl) qEl.value = '';
-  if (tEl) tEl.value = '';
-  
-  save(); // 触发 renderPool
-  
-  // 滚动到顶部需要在 DOM 更新后执行
-  setTimeout(() => {
-    const list = document.getElementById('poolList');
-    if (list) list.scrollTop = 0;
-  }, 0);
+  const query = byId('poolQ');
+  const type = byId('poolT');
+  if (query) query.value = '';
+  if (type) type.value = '';
+
+  commit();
+  const list = byId('poolList');
+  if (list) list.scrollTop = 0;
 }
 
 export function moveItem(id, to) {
-  const f = findItem(id);
-  if (!f) return;
-  f.list.splice(f.list.indexOf(f.item), 1);
-  (to === '' ? D.pool : room(to).items).push(f.item);
-  save();
+  const source = findItem(id);
+  if (!source) return false;
+
+  // 空字符串表示未分配池；其他值必须对应真实房间。
+  const destinationRoom = to === ''
+    ? null
+    : D.rooms.find(room => sameId(room.id, to));
+
+  const destination = to === ''
+    ? D.pool
+    : destinationRoom?.items;
+
+  if (!Array.isArray(destination)) {
+    toast('移动已取消：目标房间不存在');
+    renderPool(true);
+    return false;
+  }
+
+  if (source.list === destination) return false;
+  const index = source.list.indexOf(source.item);
+  if (index < 0) return false;
+
+  // 所有定位与验证完成后，才允许摘下源物资。
+  source.list.splice(index, 1);
+  try {
+    destination.push(source.item);
+  } catch (error) {
+    source.list.splice(index, 0, source.item);
+    console.error('物资移动失败，已恢复源位置：', error);
+    toast('移动失败，物资已恢复原位置');
+    renderPool(true);
+    return false;
+  }
+
+  commit();
+  return true;
 }
 
-export function poolUpd(id, k, v) {
-  const f = findItem(id);
-  if (!f) return;
-  f.item[k] = v;
-  save();
+export function poolUpd(id, field, input) {
+  if (!EDIT_FIELDS.includes(field)) return false;
+  const item = getItem(id);
+  if (!item) return false;
+
+  item[field] = String(input ?? '');
+  lazySave();
+  return true;
 }
 
 export function poolType(id) {
-  const i = getItem(id);
-  if (!i) return;
-  i.type = i.type === 'clue' ? 'item' : 'clue';
-  save();
+  const item = getItem(id);
+  if (!item) return false;
+
+  item.type = item.type === 'clue' ? 'item' : 'clue';
+  commit();
+  return true;
 }
 
 export function poolDel(id) {
-  if (!confirm('确定删除这件物资？')) return;
-  const f = findItem(id);
-  if (!f) return;
-  f.list.splice(f.list.indexOf(f.item), 1);
-  save();
+  const found = findItem(id);
+  if (!found) return false;
+  if (!confirm(`确定删除「${found.item.name || '未命名物资'}」？`)) {
+    return false;
+  }
+
+  const index = found.list.indexOf(found.item);
+  if (index < 0) return false;
+  found.list.splice(index, 1);
+  commit();
+  return true;
 }
 
-// ════════════════════════════════════════════════════════════
-// 4. 初始化与挂载
-// ════════════════════════════════════════════════════════════
+// ── 初始化与事件委托 ──────────────────────────────────────
+
 export function initPoolSearch() {
-  const qEl = document.getElementById('poolQ');
-  const tEl = document.getElementById('poolT');
-  if (qEl) qEl.addEventListener('input', e => { uiState.poolQ = e.target.value; renderPool(); });
-  if (tEl) tEl.addEventListener('change', e => { uiState.poolT = e.target.value; renderPool(); });
+  if (initialized) return;
+  const dialog = byId('sumDlg');
+  const list = byId('poolList');
+  if (!dialog || !list) return;
+  initialized = true;
+
+  const query = byId('poolQ');
+  const type = byId('poolT');
+
+  // 当前 index.html 仍用 poolQ / poolT 全局变量。
+  // 删除旧内联处理，改成唯一的一套 uiState 绑定。
+  query?.removeAttribute('oninput');
+  type?.removeAttribute('onchange');
+
+  query?.addEventListener('input', event => {
+    uiState.poolQ = event.target.value;
+    renderPool(true);
+  });
+
+  type?.addEventListener('change', event => {
+    uiState.poolT = event.target.value;
+    renderPool(true);
+  });
+
+  list.addEventListener('input', event => {
+    const target = event.target;
+    if (!target.matches?.('[data-pool-field]')) return;
+    const row = target.closest('[data-pool-item-id]');
+    if (!row) return;
+    poolUpd(row.dataset.poolItemId, target.dataset.poolField, target.value);
+  });
+
+  list.addEventListener('change', event => {
+    const target = event.target;
+    const row = target.closest?.('[data-pool-item-id]');
+    if (!row) return;
+
+    if (target.matches?.('[data-pool-room]')) {
+      moveItem(row.dataset.poolItemId, target.value);
+    } else if (target.matches?.('[data-pool-field]')) {
+      // 同时兼容只触发 change 的自动填充或旧业务入口。
+      poolUpd(row.dataset.poolItemId, target.dataset.poolField, target.value);
+      flushEdits();
+    }
+  });
+
+  list.addEventListener('click', event => {
+    const button = event.target.closest?.('[data-pool-action]');
+    if (!button) return;
+    const row = button.closest('[data-pool-item-id]');
+    if (!row) return;
+
+    event.preventDefault();
+    const id = row.dataset.poolItemId;
+    if (button.dataset.poolAction === 'type') poolType(id);
+    else if (button.dataset.poolAction === 'delete') poolDel(id);
+  });
+
+  list.addEventListener('focusout', event => {
+    if (!event.target.matches?.('[data-pool-field], [data-pool-room]')) return;
+
+    // 等待后续按钮点击，避免提前重建 DOM 导致点击丢失。
+    setTimeout(() => {
+      if (!dialog.open || editingRow()) return;
+      flushEdits();
+      renderPool();
+    }, 0);
+  });
+
+  dialog.addEventListener('close', flushEdits);
 }
 
-// 页面加载后自动初始化搜索绑定
-document.addEventListener('DOMContentLoaded', initPoolSearch);
+// 初始化只由 app.js 或 openSummary() 调用；
+// 不再自行注册 DOMContentLoaded。
+window.addEventListener('trpg-ui-update', () => {
+  if (byId('sumDlg')?.open) renderPool();
+});
 
-// 挂载全局方法
+window.addEventListener('trpg-data-loaded', () => {
+  lazySave.cancel();
+  if (byId('sumDlg')?.open) renderPool(true);
+});
+
+window.addEventListener('pagehide', flushEdits);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushEdits();
+});
+
 Object.assign(window, {
-  openSummary, addPoolItem, moveItem, poolUpd, poolType, poolDel
+  openSummary, renderPool, initPoolSearch,
+  addPoolItem, moveItem, poolUpd, poolType, poolDel
 });

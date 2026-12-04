@@ -1,29 +1,76 @@
-// js/npc.js — NPC侧栏 + NPC对象库 + NPC详情 (ES6 Module)
-import { D, uid, esc, rname, pname } from './data.js';
-import { uiState, save, toast, copyText, addLog, roomSel,
-         switchTab, switchLibTab, getAllItems, toggleItemOwner,
-         parseText, copyHtml, copyListHtml } from './core.js';
-import { renderAttrChips } from './attr.js';
+// js/npc.js — NPC 快捷栏、对象库与详情
+import { D, uid, esc, rname } from './data.js';
+import {
+  uiState, save, toast, addLog, roomSel,
+  switchTab, switchLibTab, copyHtml
+} from './core.js';
+import { renderAttrChips, renderNumAttrRows } from './attr.js';
 import { renderEntityCard } from './card.js';
 import { renderEntityDetailHtml } from './players.js';
+import { setAttrValue } from './wheel.js';
 
-window.addEventListener('trpg-ui-update', () => {
+const byId = id => document.getElementById(id);
+const sameId = (a, b) => String(a) === String(b);
+const getNpc = id => D.npcs.find(npc => sameId(npc.id, id));
+
+const safeColor = value =>
+  /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(value))
+    ? String(value)
+    : '#b27cd8';
+
+const CATEGORY_LABELS = {
+  npc: 'NPC', monster: '怪物', other: '其他'
+};
+
+const CATEGORY_ICONS = {
+  npc: '🧑 NPC', monster: '👹 怪物', other: '◆ 其他'
+};
+
+// JSON 字面量先交给 card.js 做 HTML 属性转义。
+// 不把用户输入直接拼入单引号包裹的 JavaScript。
+const jsId = id => JSON.stringify(id);
+
+function showDialog(id) {
+  const dialog = byId(id);
+  if (dialog && !dialog.open) dialog.showModal();
+}
+
+function visibleIds() {
+  D.ui.npcVisible ??= [];
+  return D.ui.npcVisible;
+}
+
+function redrawLibrary() {
   renderNpcStrip();
-  const focused      = document.activeElement;
-  const npcLibDetail = document.getElementById('npcLibDetail');
-  if (document.getElementById('libTabNpc')?.classList.contains('on')) {
-    if (!npcLibDetail?.contains(focused)) renderNpcLib();
-  }
-});
-window.addEventListener('trpg-data-loaded', renderNpcStrip);
-window.addEventListener('trpg-lib-tab-changed', e => { if (e.detail.sub === 'npc') renderNpcLib(); });
+  renderNpcLib();
+  if (byId('npcStripDlg')?.open) renderNpcStripCfg();
+}
+
+function validIndex(list, value) {
+  const index = Number(value);
+  return Number.isInteger(index) && index >= 0 && index < list.length
+    ? index
+    : null;
+}
+
+// ── NPC 工厂、复制与删除 ───────────────────────────────────
 
 export function newNpc() {
   return {
-    id: uid(), name: '新NPC', category: 'npc', disposition: '中立',
-    color: '#b27cd8', roomId: '', desc: '', dmNote: '',
-    gender: '', skills: [], goals: [], textAttrs: [],
-    dialogues: [],   // 预设对话
+    id: uid(),
+    name: '新NPC',
+    category: 'npc',
+    disposition: '中立',
+    color: '#b27cd8',
+    roomId: '',
+    dead: false,
+    desc: '',
+    dmNote: '',
+    gender: '',
+    skills: [],
+    goals: [],
+    textAttrs: [],
+    dialogues: [],
     attrs: [
       { id: uid(), name: 'HP', val: '10', show: true },
       { id: uid(), name: 'AC', val: '10', show: true }
@@ -31,235 +78,541 @@ export function newNpc() {
   };
 }
 
+function nextCopyName(sourceName) {
+  const base = String(sourceName || 'NPC').replace(/ [A-Z]$/, '');
+
+  for (let code = 65; code <= 90; code++) {
+    const candidate = `${base} ${String.fromCharCode(code)}`;
+    if (!D.npcs.some(npc => npc.name === candidate)) return candidate;
+  }
+
+  let suffix = 2;
+  while (D.npcs.some(npc => npc.name === `${base} 副本${suffix}`)) suffix++;
+  return `${base} 副本${suffix}`;
+}
+
 export function duplicateNpc(id) {
-  const src      = D.npcs.find(x => x.id === id); if (!src) return;
-  const base     = src.name.replace(/ [A-Z]$/, '');
-  const siblings = D.npcs.filter(n => n.id !== src.id && n.name.replace(/ [A-Z]$/, '') === base).length;
-  const copy     = JSON.parse(JSON.stringify(src));
-  copy.id        = uid();
-  copy.name      = base + ' ' + String.fromCharCode(65 + siblings);
-  copy.roomId    = '';
-  copy.attrs.forEach(a => a.id = uid());
-  D.npcs.splice(D.npcs.findIndex(x => x.id === id) + 1, 0, copy);
+  const source = getNpc(id);
+  if (!source) return;
+
+  const copy = JSON.parse(JSON.stringify(source));
+  copy.id = uid();
+  copy.name = nextCopyName(source.name);
+  copy.roomId = '';
+  copy.dead = false;
+  copy.attrs = (copy.attrs || []).map(attr => ({ ...attr, id: uid() }));
+
+  const index = D.npcs.indexOf(source);
+  D.npcs.splice(index + 1, 0, copy);
   uiState.selNpcId = copy.id;
+
+  // 不复制快捷栏选中状态、关系、位置或图谱隐藏状态。
   save();
+  redrawLibrary();
   toast(`📋 已复制为「${copy.name}」`);
 }
 
-// ════════════════════════════════════════════════════════════
-// NPC 快捷栏
-// ════════════════════════════════════════════════════════════
-export function renderNpcStrip() {
-  const s = document.getElementById('npcStrip'); if (!s || !D) return;
-  if (!Array.isArray(D.ui.npcVisible)) D.ui.npcVisible = [];
-  const visible = D.npcs.filter(n => D.ui.npcVisible.includes(n.id));
-  const cards   = visible.map(n => {
-    const attrsHtml = renderAttrChips('npc', n.id, n.attrs);
-    return `<div class="nc${n.dead ? ' dead' : ''}" style="border-left-color:${n.color||'#b27cd8'}" onclick="goNpcDetail('${n.id}')">
-      <div class="pn">${esc(n.name)} ${n.dead ? '<span class="dead-badge">💀 已死亡</span>' : ''}</div>
-      <div class="cn">${n.category==='monster'?'👹 怪物':n.category==='npc'?'🧑 NPC':'◆ 其他'} · ${esc(n.disposition)}</div>
-      <select class="prm" onclick="event.stopPropagation()" onchange="npcSetRoom('${n.id}',this.value)">
-        <option value="">📍 未定位</option>
-        ${D.rooms.map(r=>`<option value="${r.id}"${r.id===n.roomId?' selected':''}>${esc(r.name||'未命名')} (${r.x},${r.y})</option>`).join('')}
-      </select>
-      ${attrsHtml ? `<div class="as">${attrsHtml}</div>` : ''}
-    </div>`;
-  }).join('');
-  s.innerHTML = `<div class="sthead"><span style="margin-right:auto">👾 NPC</span><button title="设置显示哪些NPC" onclick="openNpcStripCfg()">⚙</button></div>
-    ${visible.length ? cards : '<p class="hint npc-strip-empty">点击 ⚙ 选择要显示的NPC</p>'}`;
+export function addNpcToLib() {
+  const npc = newNpc();
+  D.npcs.push(npc);
+  uiState.selNpcId = npc.id;
+  save();
+  redrawLibrary();
 }
 
-export function goNpcDetail(id) { uiState.selNpcId = id; switchTab('library'); switchLibTab('npc'); }
+export function deleteNpc(id) {
+  const npc = getNpc(id);
+  if (!npc) return;
+
+  if (!confirm(
+    `确认删除「${npc.name || '未命名NPC'}」？\n关联关系、图谱位置和快捷栏配置会一并清理。`
+  )) return;
+
+  const index = D.npcs.indexOf(npc);
+  D.npcs.splice(index, 1);
+
+  D.ui.npcVisible = visibleIds().filter(value => !sameId(value, npc.id));
+
+  D.relations = D.relations.filter(relation =>
+    !(
+      relation.fromType === 'npc' && sameId(relation.fromId, npc.id)
+    ) && !(
+      relation.toType === 'npc' && sameId(relation.toId, npc.id)
+    )
+  );
+
+  const nodeId = `n_${npc.id}`;
+  if (D.ui.relPositions) delete D.ui.relPositions[nodeId];
+  if (D.ui.relHidden) delete D.ui.relHidden[nodeId];
+
+  if (sameId(uiState.selNpcId, npc.id)) {
+    uiState.selNpcId =
+      D.npcs[Math.min(index, D.npcs.length - 1)]?.id ?? null;
+  }
+
+  save();
+  redrawLibrary();
+}
+
+// ── NPC 快捷栏 ────────────────────────────────────────────
+
+export function renderNpcStrip() {
+  const strip = byId('npcStrip');
+  if (!strip) return;
+
+  const ids = visibleIds();
+  const list = D.npcs.filter(npc =>
+    ids.some(id => sameId(id, npc.id))
+  );
+
+  strip.innerHTML = `
+    <div class="sthead">
+      <span style="margin-right:auto">👾 NPC</span>
+      <button type="button" title="选择显示的NPC"
+        onclick="openNpcStripCfg()">⚙</button>
+    </div>` + (list.length ? list.map(npc => {
+    const chips = renderAttrChips('npc', npc.id, npc.attrs || []);
+
+    return `<div class="nc${npc.dead ? ' dead' : ''}"
+      data-npc-open="${esc(npc.id)}"
+      style="border-left-color:${safeColor(npc.color)}">
+      <div class="pn">
+        ${esc(npc.name || '未命名NPC')}
+        ${npc.dead ? '<span class="dead-badge">💀 已死亡</span>' : ''}
+      </div>
+      <div class="cn">
+        ${CATEGORY_ICONS[npc.category] || CATEGORY_ICONS.other}
+        · ${esc(npc.disposition)}
+      </div>
+      <select class="prm" aria-label="NPC所在房间"
+        data-npc-room="${esc(npc.id)}">
+        ${roomSel(npc.roomId)}
+      </select>
+      ${chips ? `<div class="as">${chips}</div>` : ''}
+    </div>`;
+  }).join('') : `
+    <p class="hint npc-strip-empty">点击 ⚙ 选择要显示的NPC</p>`);
+}
+
+export function goNpcDetail(id) {
+  const npc = getNpc(id);
+  if (!npc) return;
+  uiState.selNpcId = npc.id;
+  switchTab('library');
+  switchLibTab('npc');
+}
+
+// 只重绘配置内容，不负责打开弹窗。
+export function renderNpcStripCfg() {
+  const box = byId('npcStripCfgBox');
+  if (!box) return;
+
+  const ids = visibleIds();
+  box.innerHTML = D.npcs.length ? D.npcs.map(npc => `
+    <label class="npc-vis-row">
+      <input type="checkbox" class="npc-vis-chk"
+        data-npc-visible="${esc(npc.id)}"
+        ${ids.some(id => sameId(id, npc.id)) ? 'checked' : ''}>
+      <span class="npc-vis-label"
+        style="border-left-color:${safeColor(npc.color)}">
+        ${esc(npc.name || '未命名NPC')}
+        <small class="npc-vis-type">
+          ${CATEGORY_LABELS[npc.category] || '其他'}
+        </small>
+      </span>
+    </label>`).join('') : `
+    <p class="hint npc-cfg-empty">还没有NPC，请先在对象库中新增。</p>`;
+}
 
 export function openNpcStripCfg() {
-  const box = document.getElementById('npcStripCfgBox'); if (!box) return;
-  box.innerHTML = D.npcs.length
-    ? D.npcs.map(n => `
-        <label class="npc-vis-row">
-          <input type="checkbox" ${D.ui.npcVisible.includes(n.id)?'checked':''} onchange="npcVisToggle('${n.id}',this.checked)" class="npc-vis-chk">
-          <span class="npc-vis-label" style="border-left-color:${n.color||'#b27cd8'}">${esc(n.name)}<small class="npc-vis-type">${n.category==='monster'?'怪物':'NPC'}</small></span>
-        </label>`).join('')
-    : '<p class="hint npc-cfg-empty">还没有NPC，请先在对象库中新增。</p>';
-  document.getElementById('npcStripDlg').showModal();
+  renderNpcStripCfg();
+  showDialog('npcStripDlg');
 }
 
 export function npcVisToggle(id, checked) {
-  if (checked) { if (!D.ui.npcVisible.includes(id)) D.ui.npcVisible.push(id); }
-  else D.ui.npcVisible = D.ui.npcVisible.filter(x => x !== id);
+  const npc = getNpc(id);
+  if (!npc) return;
+
+  const ids = visibleIds();
+  D.ui.npcVisible = ids.filter(value => !sameId(value, npc.id));
+  if (checked) D.ui.npcVisible.push(npc.id);
   save();
 }
-export function npcStripCheckAll(val) { D.ui.npcVisible = val ? D.npcs.map(n => n.id) : []; save(); openNpcStripCfg(); }
 
-// ════════════════════════════════════════════════════════════
-// NPC 对象库列表
-// ════════════════════════════════════════════════════════════
+export function npcStripCheckAll(value) {
+  D.ui.npcVisible = value ? D.npcs.map(npc => npc.id) : [];
+  save();
+  renderNpcStripCfg();
+}
+
+// ── NPC 对象库 ────────────────────────────────────────────
+
 export function renderNpcLib() {
-  const q      = document.getElementById('npcLibQ')?.value  || '';
-  const cat    = document.getElementById('npcLibCat')?.value || '';
-  const list   = D.npcs.filter(n => {
-    if (cat && n.category !== cat) return false;
-    if (q && !n.name.includes(q) && !(n.desc||'').includes(q)) return false;
-    return true;
-  });
-  const el       = document.getElementById('npcLibList');
-  const detailEl = document.getElementById('npcLibDetail');
-  if (!el || !detailEl) return;
+  const listElement = byId('npcLibList');
+  if (!listElement) return;
 
-  el.innerHTML = list.length
-    ? list.map(n => renderEntityCard({
-        id: n.id, dragType: 'npc',
-        name: n.name, color: n.color||'#b27cd8',
-        badge: n.category==='npc'?'NPC':n.category==='monster'?'怪物':'其他',
-        disposition: n.disposition, roomId: n.roomId,
-        isDead: n.dead, isSelected: uiState.selNpcId === n.id, rooms: D.rooms,
-        onSelect:    `selectNpc('${n.id}')`,
-        onRoomChange:`npcSetRoom('${n.id}',this.value)`,
-        onDuplicate: `duplicateNpc('${n.id}')`,
-        onDelete:    `deleteNpc('${n.id}')`,
-        onToggleDead:`toggleNpcDead('${n.id}')`
-      })).join('')
-    : '<p class="hint npc-lib-empty">暂无NPC/怪物，点击左上角新增</p>';
+  const query = (byId('npcLibQ')?.value || '').trim().toLowerCase();
+  const category = byId('npcLibCat')?.value || '';
 
+  const list = D.npcs.filter(npc =>
+    (!category || npc.category === category) &&
+    (!query || [npc.name, npc.desc].some(value =>
+      String(value || '').toLowerCase().includes(query)
+    ))
+  );
+
+  listElement.innerHTML = list.length ? list.map(npc => {
+    const id = jsId(npc.id);
+    return renderEntityCard({
+      id: npc.id,
+      dragType: 'npc',
+      name: npc.name,
+      color: safeColor(npc.color),
+      badge: CATEGORY_LABELS[npc.category] || '其他',
+      disposition: npc.disposition,
+      roomId: npc.roomId,
+      isDead: npc.dead,
+      isSelected: sameId(uiState.selNpcId, npc.id),
+      rooms: D.rooms,
+      onSelect: `selectNpc(${id})`,
+      onRoomChange: `npcSetRoom(${id},this.value)`,
+      onDuplicate: `duplicateNpc(${id})`,
+      onDelete: `deleteNpc(${id})`,
+      onToggleDead: `toggleNpcDead(${id})`
+    });
+  }).join('') : `
+    <p class="hint npc-lib-empty">
+      ${D.npcs.length ? '没有匹配的NPC/怪物' : '暂无NPC/怪物，点击左上角新增'}
+    </p>`;
+
+  // 用户正在输入详情时只刷新列表，保护焦点和未提交的输入。
+  if (!byId('npcLibDetail')?.contains(document.activeElement)) {
+    renderNpcDetail();
+  }
+}
+
+export function selectNpc(id) {
+  const npc = getNpc(id);
+  if (!npc) return;
+  uiState.selNpcId = npc.id;
+  renderNpcLib();
   renderNpcDetail();
 }
 
-export function selectNpc(id)    { uiState.selNpcId = id; renderNpcLib(); }
-export function addNpcToLib()    { const n = newNpc(); D.npcs.push(n); uiState.selNpcId = n.id; save(); }
-export function deleteNpc(id) {
-  if (!confirm('确认删除此NPC/怪物？')) return;
-  D.npcs = D.npcs.filter(n => n.id !== id);
-  D.ui.npcVisible = D.ui.npcVisible.filter(i => i !== id);
-  if (uiState.selNpcId === id) uiState.selNpcId = D.npcs.length ? D.npcs[D.npcs.length - 1].id : null;
-  save();
-}
+// ── 预设对话 ──────────────────────────────────────────────
 
-// ════════════════════════════════════════════════════════════
-// 预设对话栏渲染
-// ════════════════════════════════════════════════════════════
-function renderDialoguesHtml(n, isEdit) {
-  const nId    = n.id;
-  const dlgs   = n.dialogues || [];
-  const save_  = 'renderNpcDetail()';
-
-  const rows = dlgs.map((d, di) => isEdit
-    ? `<div class="u-text-attr-row">
-         <input class="u-input" placeholder="触发条件" value="${esc(d.label)}"
-           onchange="npcDialogueEdit('${nId}',${di},'label',this.value)"
-           style="width:80px;font-weight:bold;padding:4px 6px">
-         <textarea class="u-textarea" placeholder="对话内容..."
-           onchange="npcDialogueEdit('${nId}',${di},'val',this.value)"
-           style="flex:1;min-height:36px;padding:4px 6px">${esc(d.val || '')}</textarea>
-         <button class="u-del-btn"
-           onclick="npcDialogueDel('${nId}',${di});renderNpcDetail()">✕</button>
-       </div>`
-    : `<div class="u-field" style="margin-bottom:8px">
-         <label>${esc(d.label) || '（无标题）'}</label>${copyHtml(d.val)}
-       </div>`
-  ).join('');
-
-  const addBtn = isEdit
-    ? `<button class="u-btn-sm" style="margin-top:4px"
-         onclick="npcDialogueAdd('${nId}');renderNpcDetail()">+ 添加对话</button>`
-    : '';
+function renderDialoguesHtml(npc, edit) {
+  const rows = (npc.dialogues || []).map((dialogue, index) => edit ? `
+    <div class="u-text-attr-row">
+      <input class="u-input" placeholder="触发条件"
+        value="${esc(dialogue.label)}"
+        data-npc-dialogue-field="label"
+        data-npc-id="${esc(npc.id)}" data-dialogue-index="${index}"
+        style="width:80px;font-weight:bold;padding:4px 6px">
+      <textarea class="u-textarea" placeholder="对话内容…"
+        data-npc-dialogue-field="val"
+        data-npc-id="${esc(npc.id)}" data-dialogue-index="${index}"
+        style="flex:1;min-height:36px;padding:4px 6px">${esc(dialogue.val)}</textarea>
+      <button type="button" class="u-del-btn"
+        data-npc-dialogue-action="remove"
+        data-npc-id="${esc(npc.id)}" data-dialogue-index="${index}">✕</button>
+    </div>` : `
+    <div class="u-field" style="margin-bottom:8px">
+      <label>${esc(dialogue.label || '无标题')}</label>
+      ${copyHtml(dialogue.val)}
+    </div>`).join('');
 
   return `<div class="detail-section preset">
     <div class="detail-section-head">
       <span>💬 预设对话</span>
       <span class="ds-badge">可发给玩家</span>
     </div>
-    <div style="display:flex;flex-direction:column;gap:6px">${rows}</div>
-    ${addBtn}
+    <div style="display:flex;flex-direction:column;gap:6px">
+      ${rows || '<p class="hint">暂无预设对话</p>'}
+    </div>
+    ${edit ? `
+      <button type="button" class="u-btn-sm" style="margin-top:4px"
+        data-npc-dialogue-action="add"
+        data-npc-id="${esc(npc.id)}">＋ 添加对话</button>` : ''}
   </div>`;
 }
 
-// ════════════════════════════════════════════════════════════
-// NPC 详情面板
-// ════════════════════════════════════════════════════════════
+export function npcDialogueAdd(id) {
+  const npc = getNpc(id);
+  if (!npc) return;
+  npc.dialogues ??= [];
+  npc.dialogues.push({ label: '', val: '' });
+  save();
+  renderNpcDetail();
+}
+
+export function npcDialogueEdit(id, value, field, input) {
+  const npc = getNpc(id);
+  if (!npc || !['label', 'val'].includes(field)) return;
+
+  const index = validIndex(npc.dialogues || [], value);
+  if (index === null) return;
+
+  npc.dialogues[index][field] = String(input);
+  save();
+}
+
+export function npcDialogueDel(id, value) {
+  const npc = getNpc(id);
+  if (!npc) return;
+
+  const index = validIndex(npc.dialogues || [], value);
+  if (index === null) return;
+
+  npc.dialogues.splice(index, 1);
+  save();
+  renderNpcDetail();
+}
+
+// ── 详情与公共属性 ────────────────────────────────────────
+
 export function renderNpcDetail() {
-  const el   = document.getElementById('npcLibDetail'); if (!el) return;
-  const nIdx = D.npcs.findIndex(x => x.id === uiState.selNpcId);
-  if (nIdx === -1) { el.innerHTML = '<div class="npc-detail-empty">← 从左侧选择一个 NPC/怪物</div>'; return; }
-  const n      = D.npcs[nIdx];
-  const isEdit = uiState.edit;
+  const element = byId('npcLibDetail');
+  if (!element) return;
 
-  if (n.textAttrs?.some(t => t.label === '性别' || t.label === '姓名'))
-    n.textAttrs = n.textAttrs.filter(t => t.label !== '性别' && t.label !== '姓名');
+  const npc = getNpc(uiState.selNpcId);
+  if (!npc) {
+    element.innerHTML = `
+      <div class="npc-detail-empty">← 从左侧选择一个 NPC/怪物</div>`;
+    return;
+  }
 
-  // 确保 dialogues 字段存在
-  if (!Array.isArray(n.dialogues)) n.dialogues = [];
+  const edit = uiState.edit;
 
-  // 数值属性区（NPC 专用）
-  const numAttrsHtml = (n.attrs || []).map((a, idx) => `
-    <div class="u-row">
-      <input class="u-input" value="${esc(a.name)}"
-        onchange="npcAttrEdit('${n.id}',${idx},'name',this.value)" style="flex:1" ${isEdit?'':'disabled'}>
-      <div class="u-num-ctrl">
-        <button onclick="window.onWheelAdj({isUp:false},'npc','${n.id}','${a.id}')">-</button>
-        <input value="${+a.val||0}"
-          onwheel="window.onWheelAdj(event,'npc','${n.id}','${a.id}')"
-          onchange="npcAttrEdit('${n.id}',${idx},'val',this.value)">
-        <button onclick="window.onWheelAdj({isUp:true},'npc','${n.id}','${a.id}')">+</button>
-      </div>
-      ${isEdit
-        ? `<button class="u-del-btn" onclick="npcAttrDel('${n.id}',${idx});renderNpcDetail()">✕</button>`
-        : '<button class="u-del-btn" style="visibility:hidden">✕</button>'}
-    </div>`).join('') +
-    (isEdit ? `<button class="u-btn-sm" onclick="npcAttrAdd('${n.id}');renderNpcDetail()">+ 添加</button>` : '');
+  const numAttrsHtml = renderNumAttrRows({
+    type: 'npc',
+    entityId: npc.id,
+    attrs: npc.attrs || [],
+    isEdit: edit,
+    updateFn: 'npcAttrEdit',
+    deleteFn: 'npcAttrDel',
+    showVisibility: true,
+    onStructureChange: 'renderNpcDetail',
+    emptyText: '暂无数值属性'
+  }) + (edit ? `
+    <button type="button" class="u-btn-sm"
+      data-npc-attr-add="${esc(npc.id)}">＋ 添加属性</button>` : '');
 
-  el.innerHTML = renderEntityDetailHtml({
-    entityType:  'npc',
-    idx:          nIdx,
-    name:         n.name,
-    gender:       n.gender,
-    hoLabel:      '身份类型',
-    hoVal:        n.category,
-    disposition:  n.disposition,
-    color:        n.color,
-    roomId:       n.roomId,
-    identity:     n.desc,
-    skills:       n.skills,
-    goals:        n.goals,
-    dmNote:       n.dmNote,
-    textAttrs:    n.textAttrs || [],
+  element.innerHTML = renderEntityDetailHtml({
+    entityType: 'npc',
+    entityId: npc.id,
+    idx: D.npcs.indexOf(npc),
+    name: npc.name,
+    gender: npc.gender,
+    hoLabel: '身份类型',
+    hoVal: npc.category,
+    disposition: npc.disposition,
+    color: npc.color,
+    roomId: npc.roomId,
+    identity: npc.desc,
+    skills: npc.skills || [],
+    goals: npc.goals || [],
+    dmNote: npc.dmNote,
+    textAttrs: npc.textAttrs || [],
     numAttrsHtml,
-    itemsHtml:    '',   // NPC 不用道具栏，传空
-    col3Html:     renderDialoguesHtml(n, isEdit),
-    isEdit,
+    itemsHtml: '',
+    col3Html: renderDialoguesHtml(npc, edit),
+    isEdit: edit
   });
 }
 
-export function npcEdit(id, field, val)          { const n = D.npcs.find(x=>x.id===id); if(!n) return; n[field]=val; save(); }
-export function npcSetRoom(id, rid) {
-  const n = D.npcs.find(x=>x.id===id); if(!n) return;
-  const old = n.roomId;
-  n.roomId  = rid;
-  addLog('move', `[NPC]${n.name}：${rname(old)} → ${rname(rid)}`, n.color||'#b27cd8');
+export function npcAttrEdit(id, value, field, input) {
+  const npc = getNpc(id);
+  if (!npc) return;
+
+  const index = validIndex(npc.attrs || [], value);
+  if (index === null) return;
+  const attr = npc.attrs[index];
+
+  // 旧调用仍可传 val，但数值必须经过统一校验和日志逻辑。
+  if (field === 'val') {
+    return setAttrValue('npc', npc.id, attr.id, input);
+  }
+
+  if (!['name', 'show'].includes(field)) return;
+  attr[field] = field === 'show' ? !!input : String(input);
   save();
 }
-export function npcAttrEdit(id, idx, field, val) { const n=D.npcs.find(x=>x.id===id); if(!n) return; n.attrs[idx][field]=val; save(); }
-export function npcAttrAdd(id)                   { const n=D.npcs.find(x=>x.id===id); if(!n) return; n.attrs.push({id:uid(),name:'新属性',val:'0',show:true}); save(); }
-export function npcAttrDel(id, idx)              { const n=D.npcs.find(x=>x.id===id); if(!n) return; n.attrs.splice(idx,1); save(); }
 
-// 预设对话 CRUD
-export function npcDialogueAdd(id)               { const n=D.npcs.find(x=>x.id===id); if(!n) return; if(!n.dialogues)n.dialogues=[]; n.dialogues.push({label:'',val:''}); save(); }
-export function npcDialogueEdit(id, idx, field, val) { const n=D.npcs.find(x=>x.id===id); if(!n) return; n.dialogues[idx][field]=val; save(); }
-export function npcDialogueDel(id, idx)          { const n=D.npcs.find(x=>x.id===id); if(!n) return; n.dialogues.splice(idx,1); save(); }
+export function npcAttrAdd(id) {
+  const npc = getNpc(id);
+  if (!npc) return;
+
+  npc.attrs ??= [];
+  npc.attrs.push({ id: uid(), name: '新属性', val: '0', show: true });
+  save();
+  renderNpcDetail();
+}
+
+export function npcAttrDel(id, value) {
+  const npc = getNpc(id);
+  if (!npc) return;
+
+  const index = validIndex(npc.attrs || [], value);
+  if (index === null) return;
+
+  npc.attrs.splice(index, 1);
+  save();
+  // attr.js 删除回调之后调用 renderNpcDetail，避免重复重绘。
+}
+
+// ── 兼容原业务入口 ────────────────────────────────────────
+
+export function npcEdit(id, field, input) {
+  const npc = getNpc(id);
+  if (!npc) return;
+
+  if (field === 'roomId') return npcSetRoom(npc.id, input);
+
+  // 兼容旧模板把 NPC 描述写入 identity 的调用。
+  if (field === 'identity') field = 'desc';
+
+  const allowed = [
+    'name', 'gender', 'category', 'disposition',
+    'color', 'desc', 'dmNote'
+  ];
+  if (!allowed.includes(field)) return;
+
+  if (field === 'category' && !Object.hasOwn(CATEGORY_LABELS, input)) return;
+
+  npc[field] = field === 'color' ? safeColor(input) : String(input);
+  save();
+}
+
+export function npcSetRoom(id, roomId) {
+  const npc = getNpc(id);
+  if (!npc) return;
+  if (roomId && !D.rooms.some(room => room.id === roomId)) return;
+
+  const old = npc.roomId || '';
+  if (old === roomId) return;
+
+  npc.roomId = roomId;
+  addLog(
+    'move',
+    `[NPC]${npc.name}：${rname(old)} → ${rname(roomId)}`,
+    safeColor(npc.color)
+  );
+  save();
+  window.renderSide?.();
+}
 
 export function toggleNpcDead(id) {
-  const n = D.npcs.find(x=>x.id===id); if(!n) return;
-  n.dead = !n.dead;
+  const npc = getNpc(id);
+  if (!npc) return;
+
+  npc.dead = !npc.dead;
   save();
-  toast(n.dead ? `💀 ${n.name} 已标记死亡` : `✅ ${n.name} 已取消死亡标记`);
-  setTimeout(() => {
-    window.renderSide?.();
-    window.renderNpcLib?.();
-  }, 0);
+  redrawLibrary();
+  window.renderSide?.();
+
+  toast(npc.dead
+    ? `💀 ${npc.name} 已标记死亡`
+    : `✅ ${npc.name} 已取消死亡标记`);
 }
 
+// ── 事件委托 ──────────────────────────────────────────────
+
+document.addEventListener('click', event => {
+  const target = event.target;
+
+  const attrAdd = target.closest?.('[data-npc-attr-add]');
+  if (attrAdd) {
+    event.preventDefault();
+    if (uiState.edit) npcAttrAdd(attrAdd.dataset.npcAttrAdd);
+    return;
+  }
+
+  const dialogueButton = target.closest?.('[data-npc-dialogue-action]');
+  if (dialogueButton) {
+    event.preventDefault();
+    if (!uiState.edit) return;
+
+    const id = dialogueButton.dataset.npcId;
+    if (dialogueButton.dataset.npcDialogueAction === 'add') {
+      npcDialogueAdd(id);
+    } else {
+      npcDialogueDel(id, dialogueButton.dataset.dialogueIndex);
+    }
+    return;
+  }
+
+  const card = target.closest?.('[data-npc-open]');
+  if (!card) return;
+
+  // 属性加减和房间下拉不应触发打开详情。
+  if (target.closest?.('button, input, select, textarea, [data-attr-wheel]')) {
+    return;
+  }
+  goNpcDetail(card.dataset.npcOpen);
+});
+
+document.addEventListener('change', event => {
+  const target = event.target;
+
+  if (target.matches?.('[data-npc-room]')) {
+    npcSetRoom(target.dataset.npcRoom, target.value);
+    return;
+  }
+
+  if (target.matches?.('[data-npc-visible]')) {
+    npcVisToggle(target.dataset.npcVisible, target.checked);
+    return;
+  }
+
+  if (target.matches?.('[data-npc-dialogue-field]') && uiState.edit) {
+    npcDialogueEdit(
+      target.dataset.npcId,
+      target.dataset.dialogueIndex,
+      target.dataset.npcDialogueField,
+      target.value
+    );
+  }
+});
+
+// ── 数据与界面联动 ────────────────────────────────────────
+
+window.addEventListener('trpg-ui-update', () => {
+  renderNpcStrip();
+
+  if (byId('libTabNpc')?.classList.contains('on')) {
+    renderNpcLib();
+  }
+
+  if (
+    byId('npcStripDlg')?.open &&
+    !byId('npcStripCfgBox')?.contains(document.activeElement)
+  ) {
+    renderNpcStripCfg();
+  }
+});
+
+window.addEventListener('trpg-data-loaded', () => {
+  renderNpcStrip();
+  if (byId('libTabNpc')?.classList.contains('on')) {
+    renderNpcLib();
+    // 联机载入新对象后强制刷新详情，不能继续显示旧对象。
+    renderNpcDetail();
+  }
+  if (byId('npcStripDlg')?.open) renderNpcStripCfg();
+});
+
+window.addEventListener('trpg-lib-tab-changed', event => {
+  if (event.detail?.sub === 'npc') renderNpcLib();
+});
+
 Object.assign(window, {
-  goNpcDetail, openNpcStripCfg, npcVisToggle, npcStripCheckAll,
-  selectNpc, addNpcToLib, deleteNpc, duplicateNpc,
-  npcEdit, npcSetRoom, npcAttrEdit, npcAttrAdd, npcAttrDel,
+  newNpc, duplicateNpc,
+  renderNpcStrip, goNpcDetail,
+  renderNpcStripCfg, openNpcStripCfg, npcVisToggle, npcStripCheckAll,
+  renderNpcLib, selectNpc, addNpcToLib, deleteNpc,
+  renderNpcDetail, npcEdit, npcSetRoom,
+  npcAttrEdit, npcAttrAdd, npcAttrDel,
   npcDialogueAdd, npcDialogueEdit, npcDialogueDel,
-  toggleNpcDead, renderNpcLib, renderNpcDetail
+  toggleNpcDead
 });

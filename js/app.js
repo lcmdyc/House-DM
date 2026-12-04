@@ -1,63 +1,178 @@
-// js/app.js — 模块入口与全局绑定
-
-import * as data        from './data.js';
-import * as core        from './core.js';
-import * as theme       from './theme.js';
-import * as p2p         from './p2p.js';
-import * as map         from './map.js';
-import * as side        from './side.js';
-import * as npc         from './npc.js';
-import * as players     from './players.js';
-import * as schedule    from './schedule.js';
-import * as pool        from './pool.js';
-import * as relation    from './relation.js';
-import * as handbook    from './handbook.js';
-import * as wheel       from './wheel.js';
-import * as tour        from './tour.js';
-import * as marker      from './marker.js';
+// js/app.js — 明确的初始化流程与旧 HTML 全局接口兼容
+import * as data from './data.js';
+import * as core from './core.js';
+import * as theme from './theme.js';
+import * as p2p from './p2p.js';
+import * as map from './map.js';
+import * as side from './side.js';
+import * as npc from './npc.js';
+import * as players from './players.js';
+import * as schedule from './schedule.js';
+import * as pool from './pool.js';
+import * as relation from './relation.js';
+import * as handbook from './handbook.js';
+import * as wheel from './wheel.js';
+import * as tour from './tour.js';
+import * as marker from './marker.js';
 import * as moduleItems from './moduleItems.js';
-import './moduleDrag.js';   // ★ 拖拽排序（副作用导入，无需放进 allModules）
 
-const allModules = {
-  data, core, theme, p2p, map, side, npc,
-  players, schedule, pool, relation, handbook,
-  wheel, tour, marker, moduleItems
+// 拖拽模块通过事件委托工作，无需额外初始化。
+import './moduleDrag.js';
+
+// attr.js、card.js 已由 players.js / npc.js 静态导入，
+// 浏览器会确保同一个 ES Module 只执行一次。
+const modules = {
+  data,
+  core,
+  theme,
+  p2p,
+  map,
+  side,
+  npc,
+  players,
+  schedule,
+  pool,
+  relation,
+  handbook,
+  wheel,
+  tour,
+  marker,
+  moduleItems
 };
 
-// 1. 批量挂载所有模块导出到 window
-Object.values(allModules).forEach(mod => Object.assign(window, mod));
+// ── 兼容现有 HTML 的全局函数 ──────────────────────────────
 
-window.addEventListener('DOMContentLoaded', () => {
-  console.log('🚀 DM 工具模块加载完毕，开始初始化...');
+function exposeModules() {
+  const owners = new Map();
 
-  // 2. 自动扫描并调用所有 init* / bind* / setup* 函数
-  Object.values(allModules).forEach(mod => {
-    Object.keys(mod).forEach(fnName => {
-      if (typeof mod[fnName] === 'function' &&
-         (fnName.startsWith('init') || fnName.startsWith('bind') || fnName.startsWith('setup'))) {
-        try {
-          mod[fnName]();
-          console.log(`✅ ${fnName}`);
-        } catch(e) {
-          console.warn(`⚠️ ${fnName}:`, e);
-        }
+  Object.entries(modules).forEach(([moduleName, exports]) => {
+    Object.entries(exports).forEach(([name, value]) => {
+      const previous = owners.get(name);
+
+      if (previous && previous.value !== value) {
+        console.warn(
+          `[app] 全局导出重名：${previous.moduleName}.${name} 与 ` +
+          `${moduleName}.${name}；沿用后者`
+        );
       }
+
+      // 保持原 app.js 的挂载顺序，兼容 window.D、
+      // 内联事件及 attr.js 的全局业务回调。
+      window[name] = value;
+      owners.set(name, { moduleName, value });
     });
   });
+}
 
-  // 3. 初始渲染
-  ['loadData','init','renderMap','renderSide','renderStrip',
-   'renderNpcStrip','renderDays','renderPool','renderModule'].forEach(fn => {
-    if (typeof window[fn] === 'function') {
-      try { window[fn](); }
-      catch (e) { console.warn(`⚠️ ${fn}:`, e); }
-    }
+exposeModules();
+
+// 当前 pool.js 同时在自身 DOMContentLoaded 回调中初始化。
+// 移除这一个已知回调，交由入口统一调用；不影响其他事件监听。
+document.removeEventListener('DOMContentLoaded', pool.initPoolSearch);
+
+// ── 启动任务执行与错误记录 ────────────────────────────────
+
+let started = false;
+
+function runTask(name, callback, errors) {
+  try {
+    callback();
+    return true;
+  } catch (error) {
+    errors.push({ name, error });
+    console.error(`[app] ${name} 失败：`, error);
+    return false;
+  }
+}
+
+function runTasks(tasks, errors) {
+  tasks.forEach(([name, callback]) => {
+    runTask(name, callback, errors);
   });
+}
 
-  // 4. 显示默认页（工作台）并高亮页签
-  try { core.switchTab('workbench'); }
-  catch (e) { console.warn('⚠️ switchTab:', e); }
+function restoreTheme() {
+  // theme.js 已在模块求值时应用主题。
+  // 此处重用当前主题，确保 DOM 就绪后按钮文字也得到更新。
+  theme.applyTheme(
+    document.documentElement.getAttribute('data-theme') || 'dark'
+  );
+}
 
-  window.dispatchEvent(new CustomEvent('trpg-data-loaded'));
-  window.dispatchEvent(new CustomEvent('trpg-ui-update'));
-});
+// ── 明确的启动流程 ────────────────────────────────────────
+
+function startApp() {
+  if (started) return;
+  started = true;
+
+  const errors = [];
+  console.info('[app] 开始初始化 House-DM');
+
+  // data.js 已在模块加载阶段读取并迁移本地数据。
+  // 此处不能再次读取，也不调用不存在的 loadData / init。
+  runTasks([
+    ['初始化核心界面', core.initCore],
+    ['恢复主题按钮', restoreTheme],
+    ['绑定地图交互', map.initMapEvents],
+    ['绑定物资搜索', pool.initPoolSearch]
+  ], errors);
+
+  // 先显示工作台，再计算地图尺寸，避免隐藏容器尺寸为零。
+  runTask(
+    '显示工作台',
+    () => core.switchTab('workbench'),
+    errors
+  );
+
+  runTasks([
+    ['渲染玩家快捷栏', players.renderStrip],
+    ['更新玩家人数按钮', players.updatePlayerBar],
+    ['渲染 NPC 快捷栏', npc.renderNpcStrip],
+    ['渲染地图', map.renderMap],
+    ['渲染房间侧栏', side.renderSide],
+    ['渲染实体侧栏', side.renderEntitySide],
+    ['渲染日程', schedule.renderDays],
+    ['渲染物资总览', pool.renderPool],
+    ['渲染模组事项', moduleItems.renderModule],
+
+    // 地图首次渲染可能调整 pan；
+    // 标记层必须在地图之后初始化。
+    ['初始化地图标记', marker.initMarker]
+  ], errors);
+
+  // 关系图谱与角色详情由页签切换事件按需渲染。
+  // 不在工作台启动时创建隐藏的 Canvas 或写入随机图谱位置。
+
+  // 基础界面先就绪，再启动可能接收远端存档的联机模块。
+  runTasks([
+    ['初始化多人协作', p2p.initP2PSync],
+    ['初始化新手引导', tour.initTour]
+  ], errors);
+
+  if (errors.length) {
+    console.warn(
+      `[app] 初始化结束，${errors.length} 个任务失败：`,
+      errors
+    );
+    core.toast('部分功能初始化失败，请查看控制台；不要重置存档');
+  } else {
+    console.info('[app] 初始化任务执行完毕');
+  }
+
+  // 仅表示入口同步初始化流程已结束。
+  // 不表示 PeerJS 已连接，也不表示全部功能测试通过。
+  // 不使用 trpg-data-loaded，避免把启动误当作远端数据替换。
+  window.dispatchEvent(new CustomEvent('trpg-app-ready', {
+    detail: {
+      ok: errors.length === 0,
+      failedTasks: errors.map(({ name }) => name)
+    }
+  }));
+}
+
+// 兼容普通 module 加载，以及 DOM 就绪后的动态导入。
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startApp, { once: true });
+} else {
+  startApp();
+}

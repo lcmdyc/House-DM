@@ -110,11 +110,7 @@ body.edit .cell:hover .add { display: flex; }
   cursor: grabbing;
 }
 
-/* 带团模式下不可拖拽 */
-body:not(.edit) .map-marker {
-  cursor: default;
-  pointer-events: none;
-}
+/* 两种模式均支持图钉操作，与 marker.js 保持一致。 */
 
 /* 标记内显示字 */
 .map-marker-text {
@@ -198,7 +194,7 @@ body:not(.edit) .map-marker {
 
 .marker-bar-label {
   font-size: 12px;
-  color: var(--hint);
+  color: var(--mute);
   white-space: nowrap;
   margin-right: 2px;
 }
@@ -220,7 +216,7 @@ body:not(.edit) .map-marker {
 }
 
 .marker-bar-btn:hover {
-  background: var(--hover);
+  background: var(--card-hover);
   transform: translateY(-1px);
 }
 
@@ -249,7 +245,7 @@ body:not(.edit) .map-marker {
   border-radius: 16px;
   border: 1px dashed var(--line);
   background: transparent;
-  color: var(--hint);
+  color: var(--mute);
   cursor: pointer;
   white-space: nowrap;
 }

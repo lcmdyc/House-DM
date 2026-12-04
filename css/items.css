@@ -3,7 +3,7 @@
 /* ==========================================================================
    4. items.css — 通用 .item 卡片、标签、拖拽、物资、日程、车卡
    ========================================================================== */
-.item {
+.item:not(.tag) {
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -16,11 +16,13 @@
   transition: var(--transition);
   box-shadow: var(--shadow-sm);
 }
-.item:last-child { margin-bottom: 0; }
-.item:hover { box-shadow: var(--shadow-md); border-color: var(--mute); }
+.item:not(.tag):last-child { margin-bottom: 0; }
+.item:not(.tag):hover { box-shadow: var(--shadow-md); border-color: var(--mute); }
 
 .item.clue { border-left: 4px solid var(--clue); }
-.item.item  { border-left: 4px solid var(--item); }
+.item[data-side-item]:not(.clue) {
+  border-left: 4px solid var(--item);
+}
 .item.npc   { border-left: 4px solid var(--npc); cursor: pointer; }
 .item.rd    { border-left: 4px solid var(--accent); cursor: pointer; }
 .item.consumed, .item.done { opacity: .55; background: rgba(0,0,0,.1); box-shadow: none; }

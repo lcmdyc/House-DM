@@ -78,10 +78,12 @@
 /* ── 三栏内容区 ── */
 .detail-3col {
   flex: 1; display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0; overflow: hidden; min-height: 0;
 }
 .detail-col {
+  min-width: 0;
+  min-height: 0;
   display: flex; flex-direction: column;
   overflow-y: auto; padding: 10px 10px; gap: 10px;
   border-right: 1px solid var(--line);
@@ -277,4 +279,18 @@
     flex-direction: column;
     max-height: 75vh;
   }
+}
+
+/* HOUSE_DM_DETAIL_LAYOUT_V2 */
+/* 详情分组保持自然高度，由所在列负责滚动。 */
+#bgMain,
+#npcLibDetail {
+  min-width: 0;
+}
+[data-entity-detail] .detail-col > * {
+  flex-shrink: 0;
+}
+[data-entity-detail] .detail-section {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

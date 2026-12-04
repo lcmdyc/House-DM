@@ -1,144 +1,409 @@
-// js/moduleDrag.js — 导图拖拽：条目组排序/换板块，事件排序/跨组/变成子事件
-import { D } from './data.js';
-import { uiState, save, toast } from './core.js';
-import { modUnfold, modFindEv } from './moduleItems.js';
+// js/moduleDrag.js — 导图拖拽：组排序、换板块及事件树移动
+import { D, MOD_SECTIONS } from './data.js';
+import { uiState, save, toast, withDayIndexFix } from './core.js';
+import {
+  modUnfold, modFindEv, renderModule
+} from './moduleItems.js';
 
-let drag = null;   // { kind, did, eid, el }
-let drop = null;
+let drag = null; // { kind, did, eid, el }
 
-const MARKS = ['drop-before', 'drop-after', 'drop-into', 'drop-tab', 'mm-dragging'];
+const MARKS = [
+  'drop-before', 'drop-after', 'drop-into',
+  'drop-tab', 'mm-dragging'
+];
+
+const dayById = id => D.days.find(day => String(day.id) === String(id));
+const sameId = (a, b) => String(a) === String(b);
+const validSection = section =>
+  MOD_SECTIONS.some(([key]) => key === section);
+
 function clearMarks() {
-  document.querySelectorAll(MARKS.map(c => '.' + c).join(',')).forEach(el => el.classList.remove(...MARKS));
+  document.querySelectorAll(
+    MARKS.map(name => `.${name}`).join(',')
+  ).forEach(element => element.classList.remove(...MARKS));
 }
 
-const dayById = id => D.days.find(d => d.id === id);
-const contains = (ev, id) => (ev.children || []).some(c => c.id === id || contains(c, id));
-
-function withIndexFix(fn) {
-  const curId  = D.days[D.curDay]?.id;
-  const viewId = D.days[uiState.dayView]?.id;
-  fn();
-  const ci = D.days.findIndex(d => d.id === curId);
-  if (ci >= 0) D.curDay = ci;
-  const vi = D.days.findIndex(d => d.id === viewId);
-  uiState.dayView = vi >= 0 ? vi : Math.min(uiState.dayView, D.days.length - 1);
+function finishDrag() {
+  clearMarks();
+  drag = null;
 }
+
+// 使用迭代遍历，避免递归深度过大；兼顾异常循环数据。
+function contains(root, id) {
+  const stack = [...(root.children || [])];
+  const visited = new Set();
+
+  while (stack.length) {
+    const event = stack.pop();
+    if (!event || visited.has(event)) continue;
+    visited.add(event);
+    if (sameId(event.id, id)) return true;
+    stack.push(...(event.children || []));
+  }
+  return false;
+}
+
+function findGroupNode(did) {
+  // 存档 ID 不直接拼进 CSS 选择器。
+  return Array.from(
+    document.querySelectorAll('#modBody .mm-group[data-did]')
+  ).find(element => sameId(element.dataset.did, did));
+}
+
+function persistMove() {
+  try {
+    save();
+  } catch (error) {
+    // 移动已发生；保留内存中的结果，不伪装成已成功保存。
+    console.error('导图移动后的保存失败：', error);
+    toast('移动已完成，但保存失败；请勿刷新，先导出备份');
+  }
+  renderModule();
+}
+
+// ── 条目组操作 ────────────────────────────────────────────
 
 function moveGroupTo(did, targetDid, after) {
-  if (did === targetDid) return;
-  withIndexFix(() => {
-    const from = D.days.findIndex(d => d.id === did);
-    if (from < 0) return;
-    const [m] = D.days.splice(from, 1);
-    const to = D.days.findIndex(d => d.id === targetDid);
-    if (to < 0) { D.days.push(m); return; }
-    D.days.splice(after ? to + 1 : to, 0, m);
+  const source = dayById(did);
+  const target = dayById(targetDid);
+  if (!source || !target || source === target) return false;
+
+  const sourceIndex = D.days.indexOf(source);
+  const targetIndex = D.days.indexOf(target);
+
+  // 已经处于所需位置时，不触发重复保存。
+  if ((!after && sourceIndex === targetIndex - 1) ||
+      (after && sourceIndex === targetIndex + 1)) {
+    return false;
+  }
+
+  withDayIndexFix(() => {
+    D.days.splice(sourceIndex, 1);
+    const insertion = D.days.indexOf(target) + (after ? 1 : 0);
+    D.days.splice(insertion, 0, source);
   });
-  save();
+
+  persistMove();
+  return true;
 }
 
-function moveGroupToSection(did, sec) {
-  const d = dayById(did);
-  if (!d || d.section === sec) return;
-  d.section = sec;
-  save();
-  toast('已移动到「' + (document.querySelector(`.mod-tab[data-sec="${sec}"]`)?.firstChild?.textContent.trim() || sec) + '」');
+function moveGroupToSection(did, section) {
+  const day = dayById(did);
+  if (!day || !validSection(section) || day.section === section) {
+    return false;
+  }
+
+  day.section = section;
+  persistMove();
+
+  const label = MOD_SECTIONS.find(([key]) => key === section)?.[1];
+  toast(`已移动到「${label || section}」`);
+  return true;
 }
 
-/** mode: before | after | into；targetEid 为空表示追加到 toDid 条目组末尾 */
-function moveEventTo(fromDid, eid, toDid, targetEid, mode) {
-  const src = modFindEv(fromDid, eid);
-  if (!src || eid === targetEid) return;
-  if (targetEid && contains(src.ev, targetEid)) { toast('不能把事件移动到自己的子事件里'); return; }
+// ── 事件移动预检 ──────────────────────────────────────────
 
-  src.list.splice(src.list.indexOf(src.ev), 1);   // 先摘下，再定位目标
+/**
+ * 在修改源列表之前定位全部对象。
+ * targetEid 为空：追加到条目组；
+ * into：追加为目标事件的子事件；
+ * before / after：插入目标事件所在列表。
+ */
+function prepareEventMove(fromDid, eid, toDid, targetEid, mode) {
+  if (!['before', 'after', 'into'].includes(mode)) return null;
+
+  const sourceDay = dayById(fromDid);
+  const targetDay = dayById(toDid);
+  if (!sourceDay || !targetDay) return null;
+
+  const source = modFindEv(sourceDay.id, eid);
+  if (!source || !Array.isArray(source.list)) return null;
+
+  const sourceIndex = source.list.indexOf(source.ev);
+  if (sourceIndex < 0) return null;
 
   if (!targetEid) {
-    dayById(toDid)?.events.push(src.ev);
-    modUnfold(toDid);
-  } else {
-    const t = modFindEv(toDid, targetEid);
-    if (!t) { dayById(toDid)?.events.push(src.ev); }
-    else if (mode === 'into') {
-      (t.ev.children = t.ev.children || []).push(src.ev);
-      modUnfold(t.ev.id);
-    } else {
-      t.list.splice(t.list.indexOf(t.ev) + (mode === 'after' ? 1 : 0), 0, src.ev);
-    }
+    if (!Array.isArray(targetDay.events)) return null;
+    return {
+      source, sourceIndex, targetDay,
+      destination: targetDay.events, target: null, mode
+    };
   }
-  save();
+
+  const target = modFindEv(targetDay.id, targetEid);
+  if (!target || source.ev === target.ev ||
+      sameId(source.ev.id, target.ev.id)) {
+    return null;
+  }
+
+  if (contains(source.ev, target.ev.id)) return null;
+
+  if (mode === 'into') {
+    if (target.ev.children != null &&
+        !Array.isArray(target.ev.children)) {
+      return null;
+    }
+    return {
+      source, sourceIndex, targetDay, target,
+      destination: target.ev.children ?? null, mode
+    };
+  }
+
+  if (!Array.isArray(target.list) ||
+      target.list.indexOf(target.ev) < 0) {
+    return null;
+  }
+
+  return {
+    source, sourceIndex, targetDay, target,
+    destination: target.list, mode
+  };
 }
 
-// ── 事件委托 ──
-document.addEventListener('dragstart', e => {
-  const el = e.target.closest?.('[data-drag]');
-  if (!el || !uiState.edit) return;
-  drag = { kind: el.dataset.drag, did: el.dataset.did, eid: el.dataset.eid || null, el };
-  e.dataTransfer.effectAllowed = 'move';
-  e.dataTransfer.setData('text/plain', drag.eid || drag.did);
-  setTimeout(() => el.classList.add('mm-dragging'), 0);
-});
+function moveEventTo(fromDid, eid, toDid, targetEid, mode) {
+  const plan = prepareEventMove(
+    fromDid, eid, toDid, targetEid, mode
+  );
 
-document.addEventListener('dragover', e => {
-  if (!drag) return;
-  clearMarks();
-  drag.el.classList.add('mm-dragging');
-  drop = null;
-
-  const tab = e.target.closest?.('.mod-tab[data-sec]');
-  if (tab) {
-    if (drag.kind === 'group' && tab.dataset.sec !== uiState.modSec) {
-      e.preventDefault();
-      tab.classList.add('drop-tab');
-      drop = { type: 'tab', sec: tab.dataset.sec };
-    }
-    return;
+  if (!plan) {
+    toast('移动已取消：目标无效，或目标属于事件自身及其后代');
+    return false;
   }
 
-  const node = e.target.closest?.('[data-drag]');
-  if (!node || node === drag.el) return;
-  const rect = node.getBoundingClientRect();
-  const y = (e.clientY - rect.top) / rect.height;
+  const { source, sourceIndex, targetDay, target } = plan;
+  let destination = plan.destination;
+
+  if (destination === source.list) {
+    const targetIndex = target
+      ? destination.indexOf(target.ev)
+      : destination.length;
+
+    if (!target && sourceIndex === destination.length - 1) {
+      return false;
+    }
+    if (target &&
+        ((mode === 'before' && sourceIndex === targetIndex - 1) ||
+         (mode === 'after' && sourceIndex === targetIndex + 1))) {
+      return false;
+    }
+  }
+
+  // 目标完全验证后，才允许创建缺少的 children 字段。
+  const createdChildren = !!target &&
+    mode === 'into' && destination === null;
+
+  if (createdChildren) {
+    destination = [];
+    target.ev.children = destination;
+  }
+
+  source.list.splice(sourceIndex, 1);
+
+  try {
+    // 同级移动时，删除源节点会改变目标下标，必须重新计算。
+    const insertion = target && mode !== 'into'
+      ? destination.indexOf(target.ev) + (mode === 'after' ? 1 : 0)
+      : destination.length;
+
+    if (target && mode !== 'into' &&
+        destination.indexOf(target.ev) < 0) {
+      throw new Error('目标事件已不在目标列表中');
+    }
+
+    destination.splice(insertion, 0, source.ev);
+  } catch (error) {
+    // 插入失败恢复源位置，不让事件脱离存档树。
+    source.list.splice(sourceIndex, 0, source.ev);
+    if (createdChildren) delete target.ev.children;
+    console.error('事件移动失败，已恢复源位置：', error);
+    toast('移动失败，事件已恢复原位置');
+    return false;
+  }
+
+  modUnfold(targetDay.id);
+  if (target && mode === 'into') modUnfold(target.ev.id);
+  target?.anc?.forEach(id => modUnfold(id));
+
+  persistMove();
+  return true;
+}
+
+// ── 拖放目标计算 ──────────────────────────────────────────
+
+function getDropTarget(event) {
+  if (!drag || !uiState.edit || !drag.el.isConnected) return null;
+
+  const tab = event.target.closest?.('#modTabs .mod-tab[data-sec]');
+  if (tab) {
+    const day = dayById(drag.did);
+    if (drag.kind !== 'group' || !day ||
+        !validSection(tab.dataset.sec) ||
+        day.section === tab.dataset.sec) {
+      return null;
+    }
+    return {
+      type: 'tab', sec: tab.dataset.sec,
+      element: tab, mark: 'drop-tab'
+    };
+  }
+
+  const node = event.target.closest?.('#modBody [data-drag]');
+  if (!node || node === drag.el) return null;
 
   if (drag.kind === 'group') {
-    const gNode = node.dataset.drag === 'group'
+    const group = node.dataset.drag === 'group'
       ? node
-      : document.querySelector(`.mm-group[data-did="${node.dataset.did}"]`);
-    if (!gNode || gNode === drag.el) return;
-    e.preventDefault();
-    const gr = gNode.getBoundingClientRect();
-    const gAfter = e.clientY > gr.top + gr.height / 2;
-    gNode.classList.add(gAfter ? 'drop-after' : 'drop-before');
-    drop = { type: 'group-pos', targetDid: gNode.dataset.did, after: gAfter };
+      : findGroupNode(node.dataset.did);
+
+    if (!group || sameId(group.dataset.did, drag.did) ||
+        !dayById(group.dataset.did)) return null;
+
+    const rect = group.getBoundingClientRect();
+    const after = event.clientY > rect.top + rect.height / 2;
+
+    return {
+      type: 'group-pos', targetDid: group.dataset.did, after,
+      element: group, mark: after ? 'drop-after' : 'drop-before'
+    };
+  }
+
+  if (drag.kind !== 'event') return null;
+
+  let targetEid = null;
+  let mode = 'into';
+
+  if (node.dataset.drag === 'event') {
+    targetEid = node.dataset.eid;
+    const rect = node.getBoundingClientRect();
+    if (!rect.height) return null;
+    const ratio = (event.clientY - rect.top) / rect.height;
+    mode = ratio < 0.25 ? 'before' : ratio > 0.75 ? 'after' : 'into';
+  } else if (node.dataset.drag !== 'group') {
+    return null;
+  }
+
+  if (!prepareEventMove(
+    drag.did, drag.eid, node.dataset.did, targetEid, mode
+  )) return null;
+
+  return {
+    type: 'event',
+    toDid: node.dataset.did, targetEid, mode,
+    element: node, mark: `drop-${mode}`
+  };
+}
+
+// ── 事件委托 ──────────────────────────────────────────────
+
+document.addEventListener('dragstart', event => {
+  const element = event.target.closest?.('#modBody [data-drag]');
+  if (!element) return;
+
+  finishDrag();
+
+  if (!uiState.edit || !event.dataTransfer ||
+      !['group', 'event'].includes(element.dataset.drag)) {
+    event.preventDefault();
     return;
   }
 
-  // 拖的是事件
-  if (node.dataset.drag === 'group') {
-    e.preventDefault();
-    node.classList.add('drop-into');
-    drop = { type: 'event', toDid: node.dataset.did, targetEid: null, mode: 'into' };
-  } else {
-    e.preventDefault();
-    const mode = y < 0.25 ? 'before' : y > 0.75 ? 'after' : 'into';
-    node.classList.add('drop-' + mode);
-    drop = { type: 'event', toDid: node.dataset.did, targetEid: node.dataset.eid, mode };
+  const day = dayById(element.dataset.did);
+  const eid = element.dataset.eid || null;
+  if (!day || (element.dataset.drag === 'event' &&
+      !modFindEv(day.id, eid))) {
+    event.preventDefault();
+    return;
   }
+
+  event.stopPropagation();
+
+  const current = {
+    kind: element.dataset.drag,
+    did: day.id,
+    eid,
+    el: element
+  };
+  drag = current;
+
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setData(
+    'application/x-house-dm-module',
+    JSON.stringify({ kind: current.kind, did: current.did, eid })
+  );
+  event.dataTransfer.setData('text/plain', String(eid || day.id));
+
+  // 延后添加样式，避免影响浏览器生成拖拽预览。
+  setTimeout(() => {
+    if (drag === current && element.isConnected) {
+      element.classList.add('mm-dragging');
+    }
+  }, 0);
 });
 
-document.addEventListener('drop', e => {
-  if (!drag || !drop) return;
-  e.preventDefault();
-  const d = drag, p = drop;
+document.addEventListener('dragover', event => {
+  if (!drag) return;
+
   clearMarks();
-  drag = drop = null;
+  if (drag.el.isConnected) drag.el.classList.add('mm-dragging');
 
-  if (d.kind === 'group') {
-    if (p.type === 'tab')            moveGroupToSection(d.did, p.sec);
-    else if (p.type === 'group-pos') moveGroupTo(d.did, p.targetDid, p.after);
-  } else if (p.type === 'event') {
-    moveEventTo(d.did, d.eid, p.toDid, p.targetEid, p.mode);
+  const target = getDropTarget(event);
+  if (!target) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  target.element.classList.add(target.mark);
+});
+
+document.addEventListener('dragleave', event => {
+  if (!drag) return;
+
+  const element = event.target.closest?.(
+    '#modBody [data-drag], #modTabs .mod-tab[data-sec]'
+  );
+  if (!element || (event.relatedTarget &&
+      element.contains(event.relatedTarget))) return;
+
+  element.classList.remove(
+    'drop-before', 'drop-after', 'drop-into', 'drop-tab'
+  );
+});
+
+document.addEventListener('drop', event => {
+  if (!drag) return;
+
+  // 不沿用上一次 dragover 的目标，按实际落点重新检查。
+  const source = drag;
+  const target = getDropTarget(event);
+  event.preventDefault();
+  event.stopPropagation();
+  finishDrag();
+
+  if (!target || !uiState.edit) return;
+
+  if (source.kind === 'group') {
+    if (target.type === 'tab') {
+      moveGroupToSection(source.did, target.sec);
+    } else if (target.type === 'group-pos') {
+      moveGroupTo(source.did, target.targetDid, target.after);
+    }
+  } else if (target.type === 'event') {
+    moveEventTo(
+      source.did, source.eid,
+      target.toDid, target.targetEid, target.mode
+    );
   }
 });
 
-document.addEventListener('dragend', () => { clearMarks(); drag = drop = null; });
+document.addEventListener('dragend', finishDrag);
+window.addEventListener('blur', finishDrag);
+window.addEventListener('pagehide', finishDrag);
+window.addEventListener('trpg-data-loaded', finishDrag);
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') finishDrag();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') finishDrag();
+});

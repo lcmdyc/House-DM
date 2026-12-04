@@ -298,3 +298,9 @@
   #pageModule.reader-open #modBody { padding-right: 24px; }
   #modReader { width: 100%; max-width: 100%; }
 }
+
+/* HOUSE_DM_MODULE_HIDDEN_V2 */
+/* display 声明不能让 hidden 的空时间、空摘要重新占位。 */
+#pageModule [hidden] {
+  display: none !important;
+}
