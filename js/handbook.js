@@ -7,7 +7,7 @@ import {
 import {
   toast, flattenEvents, lostEventIds, getAllItems
 } from './core.js';
-import { HB_CSS, HB_DUP, kpBookCss, KP_MODULE_STYLE } from './handbook-css.js';
+import { HB_CSS, HB_DUP, dmBookCss, DM_MODULE_STYLE } from './handbook-css.js';
 
 const byId = id => document.getElementById(id);
 const sameId = (a, b) => String(a) === String(b);
@@ -19,66 +19,66 @@ const roomById = id => D.rooms.find(room => sameId(room.id, id));
 let hbMode = 'dm';
 
 
-// HOUSE_DM_KP_DETAIL_POLISH_V2
-const KP_DETAIL_CSS = `
-.kp-item{
+// HOUSE_DM_DETAIL_POLISH_V2
+const DM_DETAIL_CSS = `
+.dm-item{
   margin:4mm 0 5mm;
   padding:0 0 3mm;
   border-bottom:.5pt solid #c5c5c5;
   break-inside:auto;page-break-inside:auto;
 }
-.kp-item-head{
+.dm-item-head{
   margin:0 0 2mm;
   font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;
   font-size:11pt;line-height:1.5;
   break-after:avoid-page;page-break-after:avoid;
 }
-.kp-item-kind{
+.dm-item-kind{
   display:inline-block;margin-right:2mm;
   padding:.3mm 1.5mm;
   border:.5pt solid #888;border-radius:.7mm;
   font-size:8pt;font-weight:normal;vertical-align:1pt;
   color:#444;
 }
-.kp-item-desc{
+.dm-item-desc{
   white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;
   font-size:10.5pt;line-height:1.75;
   orphans:3;widows:3;
 }
-.kp-item-condition{
+.dm-item-condition{
   margin-top:2.5mm;padding:2mm 3mm;
   border-left:1.5pt solid #999;background:#f4f4f4;
   font-size:9pt;line-height:1.6;
   white-space:pre-wrap;overflow-wrap:anywhere;
   break-inside:auto;
 }
-.kp-item-condition b{
+.dm-item-condition b{
   font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;
   font-size:8.5pt;
 }
-.kp-doors{
+.dm-doors{
   margin:1.5mm 0 3mm;
   border-top:.5pt solid #ccc;border-bottom:.5pt solid #ccc;
   padding:1mm 0;
   font-size:9pt;line-height:1.55;
 }
-.kp-door{
+.dm-door{
   margin:0;padding:.8mm 0;
   overflow-wrap:anywhere;
   break-inside:avoid-page;page-break-inside:avoid;
 }
-.kp-door b{margin-right:1.5mm}
-.kp-door-note{color:#555;font-size:8.5pt}
-.kp-static-map{
+.dm-door b{margin-right:1.5mm}
+.dm-door-note{color:#555;font-size:8.5pt}
+.dm-static-map{
   margin:3mm 0 4mm;
   break-inside:avoid-page;page-break-inside:avoid;
 }
-.kp-static-map svg{
+.dm-static-map svg{
   display:block;width:100%;height:auto;
   max-height:170mm!important;
   background:#fff!important;border:none!important;
 }
-.kp-map-legend{
+.dm-map-legend{
   margin:2mm 0 5mm;color:#555;
   font-size:8pt;line-height:1.5;
 }
@@ -476,8 +476,19 @@ function buildRelations(options) {
 
 // ── 地图、房间与固定实体 ───────────────────────────────────
 
+// HOUSE_DM_HB_ROOM_ORDER_V1
+function hbOrderedRooms() {
+  const base = D.rooms.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+  const saved = Array.isArray(D.hbRoomOrder) ? D.hbRoomOrder.map(String) : [];
+  if (!saved.length) return base;
+  const rank = new Map(saved.map((id, i) => [id, i]));
+  const known = base.filter(r => rank.has(String(r.id)))
+    .sort((a, b) => rank.get(String(a.id)) - rank.get(String(b.id)));
+  return [...known, ...base.filter(r => !rank.has(String(r.id)))];
+}
+
 function roomContext() {
-  const rooms = D.rooms.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+  const rooms = hbOrderedRooms();
   const numbers = new Map(rooms.map((room, index) => [text(room.id), index + 1]));
   const coordinates = new Map();
   rooms.forEach(room => {
@@ -579,7 +590,7 @@ function buildMap(options, context) {
     </g>`;
   }).join('');
 
-  return `<div class="kp-static-map">
+  return `<div class="dm-static-map">
     <svg xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 ${width} ${height}"
       width="100%" preserveAspectRatio="xMidYMid meet"
@@ -588,7 +599,7 @@ function buildMap(options, context) {
       ${roomSvg}
     </svg>
   </div>
-  <p class="kp-map-legend">
+  <p class="dm-map-legend">
     上北下南，左西右东。编号对应下方场景正文。
     门＝双向门；通＝敞开通道；锁＝锁住的门；箭头＝单向通行。
     未标记的边为墙；门也可通往外部。
@@ -604,24 +615,24 @@ function ownerText(item, options) {
 
 function itemTable(items, options) {
   return items.map(item => `
-    <article class="kp-item">
-      <h4 class="kp-item-head">
-        <span class="kp-item-kind">${esc(typeLabel(item.type))}</span>
+    <article class="dm-item">
+      <h4 class="dm-item-head">
+        <span class="dm-item-kind">${esc(typeLabel(item.type))}</span>
         ${esc(item.name || '未命名物资')}
       </h4>
       ${hasText(item.desc)
-        ? `<div class="kp-item-desc kp-prose">${kpProse(item.desc)}</div>`
+        ? `<div class="dm-item-desc dm-prose">${dmProse(item.desc)}</div>`
         : '<p class="note">（暂无描述）</p>'}
       ${options.dm && hasText(item.cond)
-        ? `<div class="kp-item-condition"><b>获取条件／KP 提示</b>
+        ? `<div class="dm-item-condition"><b>获取条件／DM 提示</b>
 ${esc(item.cond)}</div>` : ''}
     </article>`).join('');
 }
 
-function kpCompactDoorsHtml(room, options, context) {
+function dmCompactDoorsHtml(room, options, context) {
   const exits = doors(room);
   if (!exits.length) return '<p class="note">无门，封闭空间。</p>';
-  return `<div class="kp-doors">${exits.map(([side, label, dx, dy]) => {
+  return `<div class="dm-doors">${exits.map(([side, label, dx, dy]) => {
     const door = room.doors[side];
     const type = doorType(door);
     const target = neighbor(context, room, dx, dy);
@@ -629,10 +640,10 @@ function kpCompactDoorsHtml(room, options, context) {
       ? `${roomNumber(context, target)} · ${target.name || '未命名'}`
       : '外部／未绘制区域';
     const verb = type === 'in' ? '来自' : '通往';
-    return `<div class="kp-door">
+    return `<div class="dm-door">
       <b>${esc(label)}</b>${esc(DOOR_T[type])} · ${verb} ${esc(destination)}
       ${options.dm && hasText(door.note)
-        ? `<span class="kp-door-note"> — ${esc(door.note)}</span>` : ''}
+        ? `<span class="dm-door-note"> — ${esc(door.note)}</span>` : ''}
     </div>`;
   }).join('')}</div>`;
 }
@@ -671,13 +682,13 @@ function buildRooms(options, context) {
       <div class="meta2">坐标 ${esc(`(${room.x},${room.y})`)}
         ${here.length ? `　｜　当前在此：${here.map(value => esc(pname(value))).join('、')}` : ''}
       </div>
-      <div class="lb">场景描述（可念给玩家）</div>${hasText(room.desc) ? `<div class="kp-prose kp-prose-box">${kpProse(room.desc)}</div>` : textBox(room.desc)}
+      <div class="lb">场景描述（可念给玩家）</div>${hasText(room.desc) ? `<div class="dm-prose dm-prose-box">${dmProse(room.desc)}</div>` : textBox(room.desc)}
       ${array(room.entities).length ? `<div class="lb">🎭 固定实体 / 遭遇</div>
         ${room.entities.map(entity => entityBlock(entity, options)).join('')}` : ''}
       ${options.dm ? `<div class="lb">🔒 DM 专属内容</div>${textBox(room.dm, 3, 'dm')}
         <div class="lb">物资判定 / 备注</div>${textBox(room.poolNote, 1)}` : ''}
       <div class="lb">门与通道</div>
-      ${kpCompactDoorsHtml(room, options, context)}
+      ${dmCompactDoorsHtml(room, options, context)}
       <div class="lb">物资清单</div>
       ${room.items.length ? itemTable(room.items, options)
         : '<p class="note">（此房间没有物资）</p>'}
@@ -760,7 +771,7 @@ function documentHtml(title, body, options) {
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <title>${esc(title)}</title>
-      <style>${HB_CSS}${options.dup && !options._kpBook ? HB_DUP : ''}${EXTRA_CSS}${options._kpBook ? KP_DETAIL_CSS : ''}${options._kpBook ? kpBookCss(options._kpPaper) : ''}${options._kpBook ? KP_MODULE_STYLE : ''}</style>
+      <style>${HB_CSS}${options.dup && !options._dmBook ? HB_DUP : ''}${EXTRA_CSS}${options._dmBook ? DM_DETAIL_CSS : ''}${options._dmBook ? dmBookCss(options._dmPaper) : ''}${options._dmBook ? DM_MODULE_STYLE : ''}</style>
     </head><body class="${options.dup ? 'dup' : ''}">${body}</body></html>`;
 }
 
@@ -770,14 +781,14 @@ function chapterNumber(index) {
 }
 
 
-// HOUSE_DM_KP_MODULE_STYLE_V1
-// 正文分段：空行分段；* 开头为 KP 提示；#/##/### 为小标题。
-function kpProse(value) {
+// HOUSE_DM_MODULE_STYLE_V1
+// 正文分段：空行分段；* 开头为 DM 提示；#/##/### 为小标题。
+function dmProse(value) {
   const out = [];
   let note = [];
   const flush = () => {
     if (!note.length) return;
-    out.push(`<div class="kp-note">${note.map(line =>
+    out.push(`<div class="dm-note">${note.map(line =>
       `<p>${esc(line)}</p>`).join('')}</div>`);
     note = [];
   };
@@ -792,34 +803,34 @@ function kpProse(value) {
     flush();
     const head = /^(#{1,3})\s+(.+)$/.exec(line);
     out.push(head
-      ? `<p class="kp-h kp-h${head[1].length}">${esc(head[2])}</p>`
+      ? `<p class="dm-h dm-h${head[1].length}">${esc(head[2])}</p>`
       : `<p>${esc(line)}</p>`);
   }
   flush();
   return out.join('');
 }
 
-// HOUSE_DM_KP_B5_BOOK_V1
-function kpEventBookHtml(days, options) {
+// HOUSE_DM_B5_BOOK_V1
+function dmEventBookHtml(days, options) {
   if (!days.length) return '<p class="note">（暂无内容）</p>';
   return days.map(day => {
     const events = flattenEvents(day.events);
     return `<div class="day-block">
       <h3 class="day-title">${esc(day.title || '未命名条目组')}
-        ${day.exclusive ? '<span class="kp-event-tags"> · 顶层分支择一</span>' : ''}
+        ${day.exclusive ? '<span class="dm-event-tags"> · 顶层分支择一</span>' : ''}
       </h3>
       ${events.length ? events.map(({ e: event, depth, path }) => `
-        <article class="kp-event${depth ? ' kp-event-depth' : ''}">
-          ${depth ? `<div class="kp-event-time">${path.map(esc).join(' › ')}</div>` : ''}
-          <h4 class="kp-event-title">${esc(event.title || '未命名事件')}
+        <article class="dm-event${depth ? ' dm-event-depth' : ''}">
+          ${depth ? `<div class="dm-event-time">${path.map(esc).join(' › ')}</div>` : ''}
+          <h4 class="dm-event-title">${esc(event.title || '未命名事件')}
             ${event.exclusive
-              ? '<span class="kp-event-tags"> · 子分支择一</span>' : ''}
+              ? '<span class="dm-event-tags"> · 子分支择一</span>' : ''}
           </h4>
           ${hasText(event.time)
-            ? `<div class="kp-event-time">时间／触发：${esc(event.time)}</div>` : ''}
+            ? `<div class="dm-event-time">时间／触发：${esc(event.time)}</div>` : ''}
           ${hasText(event.detail)
-            ? `<div class="kp-prose">${kpProse(event.detail)}</div>` : ''}
-          ${options.dm ? `<div class="kp-event-entries">
+            ? `<div class="dm-prose">${dmProse(event.detail)}</div>` : ''}
+          ${options.dm ? `<div class="dm-event-entries">
             ${outcomesHtml(event.entries)}
           </div>` : ''}
         </article>`).join('') : '<p class="note">（暂无事件）</p>'}
@@ -827,7 +838,7 @@ function kpEventBookHtml(days, options) {
   }).join('');
 }
 
-function kpModuleBookHtml(options) {
+function dmModuleBookHtml(options) {
   const boards = [
     ['intro', '模组简介'],
     ['rules', '模组规则'],
@@ -840,25 +851,25 @@ function kpModuleBookHtml(options) {
   return boards.map(([key, label]) => {
     const days = D.days.filter(day => (day.section || '') === key);
     if (!days.length) return '';
-    return `<section class="kp-board">
-      <h2 class="kp-board-title">${esc(label)}</h2>
-      ${kpEventBookHtml(days, options)}
+    return `<section class="dm-board">
+      <h2 class="dm-board-title">${esc(label)}</h2>
+      ${dmEventBookHtml(days, options)}
     </section>`;
   }).join('') || '<p class="note">没有纳入导出的模组事项。</p>';
 }
 
 // HOUSE_DM_HB_PAPER_B5_A4_V1
-function kpBookControls() {
-  if (byId('kpBookLayout')) return;
+function dmBookControls() {
+  if (byId('dmBookLayout')) return;
   const container = byId('hbOptDm');
   if (!container) return;
   const controls = document.createElement('div');
-  controls.id = 'kpBookLayout';
+  controls.id = 'dmBookLayout';
   controls.style.cssText =
     'padding:10px 0;display:flex;flex-direction:column;gap:8px';
   controls.innerHTML = `
-    <label>KP 手册纸张
-      <select id="kpBookPaper">
+    <label>DM 手册纸张
+      <select id="dmBookPaper">
         <option value="b5">B5：176 × 250 mm</option>
         <option value="a4">A4：210 × 297 mm</option>
       </select>
@@ -875,10 +886,10 @@ function kpBookControls() {
 function hbHtml(options) {
   const title = D.title || '未命名模组';
   const context = roomContext();
-  // KP 书稿展示资料，而不是带团时的实时位置和完成状态。
+  // DM 书稿展示资料，而不是带团时的实时位置和完成状态。
   const bookOptions = { ...options, st: false };
   const chapters = [
-    ['模组事项', () => kpModuleBookHtml(bookOptions)],
+    ['模组事项', () => dmModuleBookHtml(bookOptions)],
     ['地图与场景', () =>
       buildMap(bookOptions, context) +
       '<h3 class="sub">场景详解</h3>' +
@@ -907,17 +918,17 @@ function hbHtml(options) {
         ${backgroundBlock(index)}
         ${cardBlock(index, playerOptions.st)}
         ${options.dm && hasText(bg.dmNote)
-          ? `<div class="lb">🔒 KP 备注</div>${textBox(bg.dmNote, 2, 'dm')}` : ''}
+          ? `<div class="lb">🔒 DM 备注</div>${textBox(bg.dmNote, 2, 'dm')}` : ''}
       </div>`;
     }).join('');
   }
 
   const notice = options.dm
-    ? 'KP 专用文件，包含幕后信息与剧透，请勿直接发给玩家。'
+    ? 'DM 专用文件，包含幕后信息与剧透，请勿直接发给玩家。'
     : '已排除指定幕后内容，但仍可能包含剧透，发放前请人工审查。';
   let body = `<section class="cover">
     <h1>${esc(title)}</h1>
-    <div class="sub">KP 模组文件</div>
+    <div class="sub">DM 模组文件</div>
     <div class="meta">
       模组事项 · 地图与场景 · 对象库<br>
       玩家 ${D.players.length} 人 · 场景 ${D.rooms.length} 处<br>
@@ -938,11 +949,11 @@ function hbHtml(options) {
   body += chapters.map(([label, build], index) =>
     section(`${chapterNumber(index)}　${label}`, build())
   ).join('');
-  body += section('KP 笔记', lines(18));
-  return documentHtml(`${title} · KP 模组文件`, body, {
+  body += section('DM 笔记', lines(18));
+  return documentHtml(`${title} · DM 模组文件`, body, {
     ...options,
-    _kpBook: true,
-    _kpPaper: byId('kpBookPaper')?.value === 'a4' ? 'a4' : 'b5'
+    _dmBook: true,
+    _dmPaper: byId('dmBookPaper')?.value === 'a4' ? 'a4' : 'b5'
   });
 }
 
@@ -1010,7 +1021,7 @@ function updateModeUI() {
 }
 
 export function openHandbook() {
-  kpBookControls();
+  dmBookControls();
   hbMode = 'dm';
   updateModeUI();
   refreshHandbook();

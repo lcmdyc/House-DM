@@ -92,7 +92,7 @@ body.dup .f{break-before:auto!important;page-break-before:auto!important}
 
 // 正常打印纸张：B5 176×250mm / A4 210×297mm。
 // HOUSE_DM_HB_PAPER_B5_A4_V1
-export function kpBookCss(paper = 'b5') {
+export function dmBookCss(paper = 'b5') {
   const isA4 = paper === 'a4';
   const width = isA4 ? 210 : 176;
   const height = isA4 ? 297 : 250;
@@ -150,27 +150,27 @@ h3.sub{
   margin:6mm 0 3mm;padding-left:3mm;border-left:3pt solid #444;
 }
 h4{font-size:10.5pt;margin:4mm 0 2mm}
-.kp-board+.kp-board{break-before:page;page-break-before:always}
-.kp-board-title{font-size:16pt;margin-bottom:4mm}
-.kp-intro{font-size:9pt;color:#555;margin-bottom:5mm}
+.dm-board+.dm-board{break-before:page;page-break-before:always}
+.dm-board-title{font-size:16pt;margin-bottom:4mm}
+.dm-intro{font-size:9pt;color:#555;margin-bottom:5mm}
 .day-block{
   border:none;border-top:1pt solid #777;border-radius:0;
   padding:4mm 0 0;margin:5mm 0 0;
   break-inside:auto;
 }
 .day-title{font-size:12pt;line-height:1.4;margin-bottom:3mm}
-.kp-event{
+.dm-event{
   margin:0 0 4mm;padding:0 0 3mm;
   border-bottom:.5pt solid #ddd;break-inside:auto;
 }
-.kp-event-title{font-size:10.5pt;line-height:1.45;margin:0 0 1.5mm}
-.kp-event-time{font-size:8.5pt;color:#666;margin-bottom:1.5mm}
-.kp-event .pre{line-height:1.7}
-.kp-event-entries{margin-top:2.5mm;font-size:9.5pt}
-.kp-event-depth{
+.dm-event-title{font-size:10.5pt;line-height:1.45;margin:0 0 1.5mm}
+.dm-event-time{font-size:8.5pt;color:#666;margin-bottom:1.5mm}
+.dm-event .pre{line-height:1.7}
+.dm-event-entries{margin-top:2.5mm;font-size:9.5pt}
+.dm-event-depth{
   padding-left:3mm;border-left:.5pt solid #bbb;
 }
-.kp-event-tags{font-size:8pt;font-weight:normal;color:#555}
+.dm-event-tags{font-size:8pt;font-weight:normal;color:#555}
 .rm,.player,.hp,.hpb{
   break-before:page;page-break-before:always;
 }
@@ -249,9 +249,9 @@ svg{
 }
 
 
-// HOUSE_DM_KP_MODULE_STYLE_V1
-// KP 模组文件的模组式排版：标题分级、首行缩进、KP 提示红框。
-export const KP_MODULE_STYLE = `
+// HOUSE_DM_MODULE_STYLE_V1
+// DM 模组文件的模组式排版：标题分级、首行缩进、DM 提示红框。
+export const DM_MODULE_STYLE = `
 @page{@bottom-center{content:counter(page);font:9pt sans-serif;color:#777}}
 
 /* ── 章 / 板块 / 条目组标题 ── */
@@ -262,11 +262,11 @@ export const KP_MODULE_STYLE = `
   padding:3mm 0;margin:0 0 7mm;
   box-shadow:inset 0 -.75pt 0 #222;
 }
-.kp-board-title{
+.dm-board-title{
   text-align:center;font-style:italic;font-weight:800;
   font-size:17pt;margin:8mm 0 5mm;letter-spacing:1pt;
 }
-.kp-board-title::after{
+.dm-board-title::after{
   content:"";display:block;width:24mm;margin:2mm auto 0;
   border-bottom:1.25pt solid #222;
 }
@@ -275,58 +275,58 @@ h3.day-title{
   font-style:italic;font-weight:800;font-size:13pt;
   margin:0 0 3mm;padding-bottom:1mm;border-bottom:.5pt solid #aaa;
 }
-.kp-event{border-bottom:none;padding-bottom:1mm;margin-bottom:5mm}
-h4.kp-event-title{
+.dm-event{border-bottom:none;padding-bottom:1mm;margin-bottom:5mm}
+h4.dm-event-title{
   font-size:11pt;font-weight:800;margin:0 0 2mm;
   padding-left:2.5mm;border-left:2.5pt solid #333;
 }
-.kp-event-depth{margin-left:2mm}
-.kp-event-depth h4.kp-event-title{
+.dm-event-depth{margin-left:2mm}
+.dm-event-depth h4.dm-event-title{
   font-size:10.5pt;font-weight:700;border-left-color:#999;
 }
-.kp-event-time{font-style:italic}
+.dm-event-time{font-style:italic}
 
 /* ── 正文 ── */
-.kp-prose{font-size:10.5pt;line-height:1.9}
-.kp-prose p{
+.dm-prose{font-size:10.5pt;line-height:1.9}
+.dm-prose p{
   margin:0 0 2mm;text-indent:2em;text-align:justify;
   overflow-wrap:anywhere;orphans:3;widows:3;
 }
-.kp-prose-box{padding:0}
-.kp-prose .kp-h{
+.dm-prose-box{padding:0}
+.dm-prose .dm-h{
   text-indent:0;text-align:left;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;
   font-style:italic;font-weight:800;break-after:avoid-page;page-break-after:avoid;
 }
-.kp-prose .kp-h1{font-size:13pt;margin:5mm 0 2mm}
-.kp-prose .kp-h2{font-size:11.5pt;margin:4mm 0 1.5mm}
-.kp-prose .kp-h3{font-size:10.5pt;margin:3mm 0 1mm}
+.dm-prose .dm-h1{font-size:13pt;margin:5mm 0 2mm}
+.dm-prose .dm-h2{font-size:11.5pt;margin:4mm 0 1.5mm}
+.dm-prose .dm-h3{font-size:10.5pt;margin:3mm 0 1mm}
 
-/* ── 给 KP 的提醒：红色虚线框 ── */
-.kp-note,
-.kp-event-entries .hb-outcome,
-.kp-item-condition,
+/* ── 给 DM 的提醒：红色虚线框 ── */
+.dm-note,
+.dm-event-entries .hb-outcome,
+.dm-item-condition,
 .tx.dm{
   border:.75pt dashed #b03030;border-left:.75pt dashed #b03030;
   background:#fff;color:#a02424;font-style:italic;
   padding:2.5mm 3.5mm;margin:3mm 0;border-radius:.8mm;
   break-inside:avoid-page;page-break-inside:avoid;
 }
-.kp-note::before,
-.kp-event-entries .hb-outcome::before,
-.kp-item-condition::before{
-  content:"KP 提示";display:block;margin-bottom:1mm;
+.dm-note::before,
+.dm-event-entries .hb-outcome::before,
+.dm-item-condition::before{
+  content:"DM 提示";display:block;margin-bottom:1mm;
   font:bold 8pt "Noto Sans SC","Microsoft YaHei",sans-serif;
   font-style:normal;letter-spacing:1pt;color:#b03030;
 }
-.kp-item-condition b{display:none}
-.kp-note p{margin:0 0 1mm;text-indent:0;text-align:left}
-.kp-event-entries .hb-outcome + .hb-outcome{
+.dm-item-condition b{display:none}
+.dm-note p{margin:0 0 1mm;text-indent:0;text-align:left}
+.dm-event-entries .hb-outcome + .hb-outcome{
   margin-top:3mm;padding-top:2.5mm;border-top:.75pt dashed #b03030;
 }
-.kp-event-entries .hb-outcome-row b{font-style:normal}
+.dm-event-entries .hb-outcome-row b{font-style:normal}
 
 /* ── 物资 / 条目 ── */
-.kp-item{border-bottom:.5pt dotted #aaa}
-.kp-item-head{font-style:italic}
-.kp-item-desc{text-indent:0}
+.dm-item{border-bottom:.5pt dotted #aaa}
+.dm-item-head{font-style:italic}
+.dm-item-desc{text-indent:0}
 `;

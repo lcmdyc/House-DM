@@ -1,6 +1,6 @@
 // HOUSE_DM_HANDBOOK_PAGE_V1
-// 独立「手册」页：可编辑的 KP 模组文件，文档与存档双向联动。
-import { D, esc, pname, characterName, MOD_SECTIONS, SIDES, DOOR_T } from './data.js';
+// 独立「手册」页：可编辑的 DM 模组文件，文档与存档双向联动。
+import { D, esc, pname, pcolor, characterName, MOD_SECTIONS, SIDES, DOOR_T, doorSym } from './data.js';
 import { uiState, toast, flattenEvents, createLazySave } from './core.js';
 
 const PAGE_ID = 'pageHandbook';
@@ -86,14 +86,17 @@ const DOC_CSS = `
 .hbp-prose .hbp-h2{font-size:11.5pt;margin:4mm 0 1.5mm}
 .hbp-prose .hbp-h3{font-size:10.5pt;margin:3mm 0 1mm}
 .hbp-ml p{text-indent:0}
+.hbp-svgwrap{margin:2mm 0 4mm;break-inside:avoid-page;page-break-inside:avoid}
+.hbp-svgwrap svg{display:block;width:100%;height:auto;max-height:165mm}
+.hbp-legend{margin:2mm 0 5mm;color:#555;font-size:8pt;line-height:1.5}
 
-.hbp-note,.hbp-kp{border:.75pt dashed #b03030;background:#fff;color:#a02424;font-style:italic;
+.hbp-note,.hbp-dm{border:.75pt dashed #b03030;background:#fff;color:#a02424;font-style:italic;
   padding:2.5mm 3.5mm;margin:3mm 0;border-radius:.8mm;break-inside:avoid-page;page-break-inside:avoid}
-.hbp-note::before,.hbp-kp-lab{content:"KP 提示";display:block;margin-bottom:1mm;
+.hbp-note::before,.hbp-dm-lab{content:"DM 提示";display:block;margin-bottom:1mm;
   font:bold 8pt "Noto Sans SC","Microsoft YaHei",sans-serif;font-style:normal;letter-spacing:1pt;color:#b03030}
-.hbp-kp-lab{content:none}
-.hbp-note p,.hbp-kp .hbp-prose p{text-indent:0;text-align:left;margin:0 0 1mm}
-.hbp-kp .hbp-line{font-style:italic}
+.hbp-dm-lab{content:none}
+.hbp-note p,.hbp-dm .hbp-prose p{text-indent:0;text-align:left;margin:0 0 1mm}
+.hbp-dm .hbp-line{font-style:italic}
 .hbp-entry{padding:1.5mm 0;border-bottom:.5pt dashed #e0a0a0}
 .hbp-entry:last-child{border-bottom:none}
 .hbp-row{display:flex;gap:2mm;align-items:baseline}
@@ -121,15 +124,38 @@ const CHROME_CSS = `
 .hbp-banner{flex:none;padding:6px 16px;font-size:12px;color:var(--mute);background:var(--card);
   border-bottom:1px solid var(--line)}
 .hbp-scroll{flex:1;min-height:0;overflow:auto;padding:24px;background:var(--bg)}
+.hbp-body{flex:1;min-height:0;display:flex;overflow:hidden}
+.hbp-body .hbp-scroll{flex:1;min-width:0}
+.hbp-nav{width:230px;flex:none;display:flex;flex-direction:column;min-height:0;
+  background:var(--panel);border-right:1px solid var(--line)}
+.hbp-body.nav-off .hbp-nav{display:none}
+.hbp-nav-head{flex:none;display:flex;flex-direction:column;gap:8px;padding:12px;
+  border-bottom:1px solid var(--line)}
+.hbp-nav-head b{font-size:13px;color:var(--accent)}
+.hbp-nav-head input{width:100%}
+.hbp-nav-list{flex:1;min-height:0;overflow-y:auto;padding:8px;display:flex;
+  flex-direction:column;gap:2px;scrollbar-width:thin}
+.hbp-nav-item{display:block;width:100%;text-align:left;justify-content:flex-start;
+  white-space:normal;overflow-wrap:anywhere;line-height:1.45;font-size:12px;
+  padding:5px 8px;border:none;border-left:2px solid transparent;border-radius:4px;
+  background:transparent;color:var(--mute);box-shadow:none}
+.hbp-nav-item:hover{background:var(--card-hover);color:var(--text);transform:none}
+.hbp-nav-item.lv0{font-weight:700;color:var(--text);margin-top:6px}
+.hbp-nav-item.lv1{padding-left:18px}
+.hbp-nav-item.lv2{padding-left:30px;font-size:11.5px}
+.hbp-nav-item.on{border-left-color:var(--accent);background:rgba(var(--accent-rgb),.12);
+  color:var(--accent)}
+.hbp-nav-item[hidden]{display:none}
+.hbp-nav-empty{padding:12px;font-size:12px;color:var(--mute)}
 `;
 
 // ── 正文标记 ↔ 文本 ───────────────────────────────────────
 
-function proseHtml(value, markup, kp) {
+function proseHtml(value, markup, dm) {
   const out = [];
   let note = [];
   const flush = () => {
-    if (note.length && kp) out.push('<div class="hbp-note">' + note.join('') + '</div>');
+    if (note.length && dm) out.push('<div class="hbp-note">' + note.join('') + '</div>');
     note = [];
   };
   for (const raw of text(value).split(/\r?\n/)) {
@@ -191,7 +217,7 @@ function fld(ctx, kind, get, set, o = {}) {
   const val = text(get());
   const base = ((kind === 'line' ? 'hbp-line' : kind === 'ml' ? 'hbp-prose hbp-ml' : 'hbp-prose') +
     ' ' + (o.cls || '')).trim();
-  const inner = kind === 'line' ? esc(val) : proseHtml(val, kind === 'prose', ctx.kp);
+  const inner = kind === 'line' ? esc(val) : proseHtml(val, kind === 'prose', ctx.dm);
 
   if (!ctx.edit) {
     if (!val.trim()) return '';
@@ -205,10 +231,10 @@ function fld(ctx, kind, get, set, o = {}) {
 
 const sec = (label, inner) => inner ? '<div class="hbp-lab">' + label + '</div>' + inner : '';
 
-function kpBox(ctx, label, inner) {
+function dmBox(ctx, label, inner) {
   if (!inner) return '';
-  if (!ctx.edit && !ctx.kp) return '';
-  return '<div class="hbp-kp"><div class="hbp-kp-lab" style="content:none;display:block;margin-bottom:1mm;' +
+  if (!ctx.edit && !ctx.dm) return '';
+  return '<div class="hbp-dm"><div class="hbp-dm-lab" style="content:none;display:block;margin-bottom:1mm;' +
     'font:bold 8pt sans-serif;font-style:normal;letter-spacing:1pt;color:#b03030">' +
     esc(label) + '</div>' + inner + '</div>';
 }
@@ -235,7 +261,7 @@ function entryRows(ctx, n) {
 function chModule(ctx) {
   const label = k => MOD_SECTIONS.find(([key]) => key === k)?.[1] || k;
   const order = ['intro', 'rules', 'truth', 'endings']
-    .filter(k => ctx.edit || ctx.kp || !['truth', 'endings'].includes(k))
+    .filter(k => ctx.edit || ctx.dm || !['truth', 'endings'].includes(k))
     .map(k => [k, label(k)]);
   order.push(['', '其他日程与事件']);
 
@@ -254,14 +280,14 @@ function chModule(ctx) {
         return '<article class="hbp-ev hbp-d' + Math.min(depth, 3) + '">' +
           (title || '') +
           (time ? '<div class="hbp-timeline">时间／触发：' + time + '</div>' : '') +
-          detail + kpBox(ctx, '若／则 条目', entries) + '</article>';
+          detail + dmBox(ctx, '若／则 条目', entries) + '</article>';
       }).join('');
       const dayTitle = fld(ctx, 'line', () => day.title, v => { day.title = v; },
         { tag: 'h3', cls: 'hbp-h3' });
       return '<div class="hbp-day">' + dayTitle + events + '</div>';
     }).join('');
 
-    return '<section class="hbp-board"><h2 class="hbp-board-t">' + esc(name) + '</h2>' + body + '</section>';
+    return '<section class="hbp-board"><h2 class="hbp-board-t">' + esc(name) + '</h2>' + (key === 'endings' ? hbpFlows(days) : '') + body + '</section>';
   }).join('') || '<p>没有可显示的模组事项。</p>';
 }
 
@@ -277,7 +303,7 @@ function entityHtml(ctx, e) {
   }).join('');
   const note = fld(ctx, 'prose', () => e.dmNote, v => { e.dmNote = v; });
   return '<div class="hbp-entity"><h4 class="hbp-h4">【' + esc(CAT[e.category] || e.category || '') + '】' +
-    name + '</h4>' + desc + kpBox(ctx, '触发行为', acts) + kpBox(ctx, '幕后备注', note) + '</div>';
+    name + '</h4>' + desc + dmBox(ctx, '触发行为', acts) + dmBox(ctx, '幕后备注', note) + '</div>';
 }
 
 function itemHtml(ctx, it) {
@@ -286,11 +312,11 @@ function itemHtml(ctx, it) {
   const cond = fld(ctx, 'ml', () => it.cond, v => { it.cond = v; });
   return '<div class="hbp-item"><h4 class="hbp-h4"><span class="hbp-kind">' +
     (it.type === 'clue' ? '线索' : '道具') + '</span>' + name + '</h4>' +
-    desc + kpBox(ctx, '获取条件／KP 提示', cond) + '</div>';
+    desc + dmBox(ctx, '获取条件／DM 提示', cond) + '</div>';
 }
 
 function chRooms(ctx) {
-  const rooms = [...D.rooms].sort((a, b) => a.y - b.y || a.x - b.x);
+  const rooms = hbpOrderedRooms();
   return rooms.map((r, i) => {
     const name = fld(ctx, 'line', () => r.name, v => { r.name = v; });
     const desc = fld(ctx, 'prose', () => r.desc, v => { r.desc = v; });
@@ -307,8 +333,8 @@ function chRooms(ctx) {
       '<div class="hbp-meta2">坐标 (' + esc(r.x) + ',' + esc(r.y) + ')</div>' +
       sec('场景描述（可念给玩家）', desc) +
       sec('固定实体／遭遇', ents) +
-      kpBox(ctx, 'DM 专属内容', dm) +
-      kpBox(ctx, '物资判定／备注', pool) +
+      dmBox(ctx, 'DM 专属内容', dm) +
+      dmBox(ctx, '物资判定／备注', pool) +
       (doors ? '<div class="hbp-doors">门与通道：' + doors + '</div>' : '') +
       sec('物资清单', items) + '</section>';
   }).join('');
@@ -331,7 +357,7 @@ function chPlayers(ctx) {
     return '<section class="hbp-player"><h3 class="hbp-h3">' + title + '</h3>' +
       (role ? '<div class="hbp-kv"><b>角色姓名：</b>' + role + '</div>' : '') +
       sec('身份背景', identity) + sec('技能／道具', listHtml(ctx, bg.skills)) +
-      sec('角色目的', listHtml(ctx, bg.goals)) + kpBox(ctx, 'DM 备注', dm) + '</section>';
+      sec('角色目的', listHtml(ctx, bg.goals)) + dmBox(ctx, 'DM 备注', dm) + '</section>';
   }).join('');
 }
 
@@ -352,14 +378,302 @@ function chNpcs(ctx) {
       '<div class="hbp-meta2">' + esc(CAT[n.category] || '其他') + ' · 立场：' + esc(n.disposition || '中立') + '</div>' +
       sec('外观与描述', desc) + sec('技能／道具', listHtml(ctx, n.skills)) +
       sec('文本属性', pairRows(ctx, n.textAttrs)) + sec('预设对话', pairRows(ctx, n.dialogues)) +
-      kpBox(ctx, 'DM 备注', dm) + '</section>';
+      dmBox(ctx, 'DM 备注', dm) + '</section>';
   }).join('');
+}
+
+// HOUSE_DM_HANDBOOK_FIGURES_V2
+// 手册中的静态图（内联 SVG）：地图、关系图、结局路线图。只读存档，不修改数据。
+const HBP_FONT = "'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif";
+
+const hbpColor = (v, f) =>
+  /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(text(v)) ? text(v) : f;
+
+function hbpInk(color) {
+  let h = hbpColor(color, '#888888').slice(1);
+  if (h.length === 3) h = [...h].map(c => c + c).join('');
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#1d1d1d' : '#ffffff';
+}
+
+function hbpWrap(value, perLine, maxLines) {
+  const chars = [...text(value).replace(/\s+/g, ' ').trim()];
+  const lines = [];
+  for (let i = 0; i < chars.length && lines.length < maxLines; i += perLine) {
+    lines.push(chars.slice(i, i + perLine).join(''));
+  }
+  if (chars.length > perLine * maxLines && lines.length) {
+    const last = lines[lines.length - 1];
+    lines[lines.length - 1] = last.slice(0, -1) + '…';
+  }
+  return lines;
+}
+
+// ── 地图 ──
+function chMap() {
+  const rooms = hbpOrderedRooms();
+  if (!rooms.length) return '';
+  if (rooms.some(r => !Number.isSafeInteger(Number(r.x)) || !Number.isSafeInteger(Number(r.y)))) {
+    return '<p>地图坐标含无效数值，无法生成静态地图；房间正文仍保留。</p>';
+  }
+  const xs = rooms.map(r => Number(r.x));
+  const ys = rooms.map(r => Number(r.y));
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const cw = 150, ch = 108, gap = 16, pad = 18;
+  const W = (maxX - minX + 1) * (cw + gap) - gap + pad * 2;
+  const H = (maxY - minY + 1) * (ch + gap) - gap + pad * 2;
+
+  const body = rooms.map((room, index) => {
+    const x = pad + (Number(room.x) - minX) * (cw + gap);
+    const y = pad + (Number(room.y) - minY) * (ch + gap);
+    const lines = hbpWrap(room.name || '未命名', 9, 3);
+    const size = lines.length > 2 ? 11 : 12;
+    const lh = size * 1.35;
+    const top = y + 60 - (lines.length - 1) * lh / 2;
+
+    const doorSvg = SIDES.filter(([side]) => room.doors?.[side]).map(([side]) => {
+      const type = Object.prototype.hasOwnProperty.call(DOOR_T, room.doors[side].t)
+        ? room.doors[side].t : 'door';
+      const at = {
+        N: [x + cw / 2, y], S: [x + cw / 2, y + ch],
+        E: [x + cw, y + ch / 2], W: [x, y + ch / 2]
+      }[side];
+      const dark = type === 'lock';
+      return '<rect x="' + (at[0] - 9) + '" y="' + (at[1] - 9) + '" width="18" height="18"' +
+        ' fill="' + (dark ? '#333' : '#fff') + '" stroke="#333"' +
+        (type === 'open' ? ' stroke-dasharray="3 2"' : '') + '/>' +
+        '<text x="' + at[0] + '" y="' + (at[1] + 4) + '" text-anchor="middle" font-size="11"' +
+        ' fill="' + (dark ? '#fff' : '#222') + '">' + esc(doorSym(type, side)) + '</text>';
+    }).join('');
+
+    return '<g><rect x="' + x + '" y="' + y + '" width="' + cw + '" height="' + ch +
+      '" rx="4" fill="#fafafa" stroke="#444" stroke-width="1.5"/>' +
+      '<text x="' + (x + 12) + '" y="' + (y + 22) + '" font-size="12" font-weight="bold" fill="#555">' +
+      (index + 1) + '</text>' +
+      '<text text-anchor="middle" font-size="' + size + '" fill="#222">' +
+      lines.map((line, i) => '<tspan x="' + (x + cw / 2) + '" y="' + (top + i * lh) + '">' +
+        esc(line) + '</tspan>').join('') + '</text>' + doorSvg + '</g>';
+  }).join('');
+
+  return '<div class="hbp-svgwrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H +
+    '" width="100%" role="img" aria-label="房间平面图" style="font-family:' + HBP_FONT + '">' +
+    body + '</svg></div>' +
+    '<p class="hbp-legend">上北下南，左西右东；编号对应下方场景。门＝双向门；通＝敞开通道；' +
+    '锁＝锁住的门；箭头＝单向通行。未标记的边为墙。</p>';
+}
+
+// ── 关系图 ──
+const HBP_REL = {
+  normal: { label: '普通', color: '#777777', dash: false },
+  ally: { label: '盟友', color: '#2f9e7a', dash: false },
+  hostile: { label: '敌对', color: '#d04a48', dash: false },
+  family: { label: '亲属', color: '#c98a1f', dash: false },
+  secret: { label: '秘密', color: '#8e5db3', dash: true }
+};
+
+function hbpEdgeEnd(c, o, hw, hh) {
+  const dx = o.x - c.x, dy = o.y - c.y;
+  if (!dx && !dy) return { x: c.x, y: c.y };
+  const t = Math.min(
+    dx ? (hw + 3) / Math.abs(dx) : Infinity,
+    dy ? (hh + 3) / Math.abs(dy) : Infinity, 1);
+  return { x: c.x + dx * t, y: c.y + dy * t };
+}
+
+function chRelations(ctx) {
+  const key = (type, id) => type === 'player' ? 'p_' + id : 'n_' + id;
+  const hidden = D.ui?.relHidden || {};
+  const nodes = [
+    ...D.players.map((_, i) => ({
+      id: key('player', i),
+      name: characterName(i) ? characterName(i) + '(' + pname(i) + ')' : pname(i),
+      color: hbpColor(pcolor(i), '#888888'), dead: !!D.bg[i]?.dead
+    })),
+    ...D.npcs.map(n => ({
+      id: key('npc', n.id), name: text(n.name || '未知'),
+      color: hbpColor(n.color, '#b27cd8'), dead: !!n.dead
+    }))
+  ].filter(n => !hidden[n.id]);
+  if (!nodes.length) return '<p>没有可见的关系节点。</p>';
+
+  const byKey = new Map(nodes.map(n => [n.id, n]));
+  const pos = new Map();
+  nodes.forEach((n, i) => {
+    const s = D.ui?.relPositions?.[n.id];
+    const x = Number(s?.x), y = Number(s?.y);
+    const a = i * Math.PI * 2 / nodes.length;
+    pos.set(n.id, Number.isFinite(x) && Number.isFinite(y)
+      ? { x, y } : { x: 400 + Math.cos(a) * 260, y: 300 + Math.sin(a) * 200 });
+    n.hw = Math.max(40, [...n.name].length * 13 + 24) / 2;
+  });
+
+  const exists = k => k.startsWith('p_')
+    ? D.players[Number(k.slice(2))] !== undefined
+    : D.npcs.some(n => 'n_' + n.id === k);
+  let skipped = 0;
+  const rels = [];
+  for (const r of D.relations) {
+    const a = key(r.fromType, r.fromId), b = key(r.toType, r.toId);
+    if (!ctx.dm && r.style === 'secret') continue;
+    if (a === b) continue;
+    if (!byKey.has(a) || !byKey.has(b)) {
+      if (!exists(a) || !exists(b)) skipped++;
+      continue;
+    }
+    rels.push({ r, a, b, style: HBP_REL[r.style] ? r.style : 'normal' });
+  }
+  if (!rels.length) return '<p>没有纳入导出的关系。</p>';
+
+  const groups = new Map();
+  rels.forEach(item => {
+    const k = [item.a, item.b].sort().join('|');
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(item);
+  });
+
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  nodes.forEach(n => {
+    const p = pos.get(n.id);
+    minX = Math.min(minX, p.x - n.hw); maxX = Math.max(maxX, p.x + n.hw);
+    minY = Math.min(minY, p.y - 18); maxY = Math.max(maxY, p.y + 18);
+  });
+
+  const used = new Set(rels.map(i => i.style));
+  const defs = '<defs>' + Object.entries(HBP_REL).filter(([k]) => used.has(k)).map(([k, s]) =>
+    '<marker id="hbp-arr-' + k + '" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11"' +
+    ' refX="10" refY="5.5" orient="auto-start-reverse"><path d="M0 0 L11 5.5 L0 11 Z" fill="' +
+    s.color + '"/></marker>').join('') + '</defs>';
+
+  let edges = '';
+  for (const list of groups.values()) {
+    list.forEach((item, i) => {
+      const s = HBP_REL[item.style];
+      const A = pos.get(item.a), B = pos.get(item.b);
+      const na = byKey.get(item.a), nb = byKey.get(item.b);
+      const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1;
+      const sign = item.a < item.b ? 1 : -1;
+      const shift = (i - (list.length - 1) / 2) * 16 * sign;
+      const ox = -dy / len * shift, oy = dx / len * shift;
+      const A2 = { x: A.x + ox, y: A.y + oy }, B2 = { x: B.x + ox, y: B.y + oy };
+      const p1 = hbpEdgeEnd(A2, B2, na.hw, 16);
+      const p2 = hbpEdgeEnd(B2, A2, nb.hw, 16);
+      edges += '<line x1="' + p1.x + '" y1="' + p1.y + '" x2="' + p2.x + '" y2="' + p2.y +
+        '" stroke="' + s.color + '" stroke-width="2"' +
+        (s.dash ? ' stroke-dasharray="8 6"' : '') +
+        ' marker-end="url(#hbp-arr-' + item.style + ')"' +
+        (item.r.dir === 'both' ? ' marker-start="url(#hbp-arr-' + item.style + ')"' : '') + '/>';
+      const label = text(item.r.label);
+      if (label) {
+        const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        const lw = [...label].length * 12 + 16;
+        minX = Math.min(minX, mx - lw / 2); maxX = Math.max(maxX, mx + lw / 2);
+        edges += '<rect x="' + (mx - lw / 2) + '" y="' + (my - 10) + '" width="' + lw +
+          '" height="20" rx="10" fill="#fff" stroke="' + s.color + '"/>' +
+          '<text x="' + mx + '" y="' + my + '" fill="' + s.color + '" font-size="11"' +
+          ' text-anchor="middle" dominant-baseline="central">' + esc(label) + '</text>';
+      }
+    });
+  }
+
+  const nodeSvg = nodes.map(n => {
+    const p = pos.get(n.id);
+    const fill = n.dead ? '#999999' : n.color;
+    return '<rect x="' + (p.x - n.hw) + '" y="' + (p.y - 16) + '" width="' + n.hw * 2 +
+      '" height="32" rx="16" fill="' + fill + '" stroke="#fff" stroke-width="3"/>' +
+      '<text x="' + p.x + '" y="' + p.y + '" fill="' + hbpInk(fill) + '" font-size="13"' +
+      ' font-weight="bold" text-anchor="middle" dominant-baseline="central">' + esc(n.name) + '</text>';
+  }).join('');
+
+  const w = Math.max(400, maxX - minX + 80), h = Math.max(300, maxY - minY + 80);
+  const legend = Object.entries(HBP_REL)
+    .filter(([k]) => used.has(k)).map(([, s]) => s.label + (s.dash ? '（虚线）' : '')).join(' · ');
+  const listHtml = '<ul class="hbp-list">' + rels.map(item =>
+    '<li>' + esc(byKey.get(item.a).name) + (item.r.dir === 'both' ? ' ↔ ' : ' → ') +
+    esc(byKey.get(item.b).name) +
+    (text(item.r.label).trim() ? '：' + esc(item.r.label) : '') +
+    '（' + HBP_REL[item.style].label + '）</li>').join('') + '</ul>';
+
+  return '<div class="hbp-svgwrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="' +
+    (minX - 40) + ' ' + (minY - 40) + ' ' + w + ' ' + h + '" width="100%" role="img"' +
+    ' aria-label="人物关系图" style="font-family:' + HBP_FONT + '">' +
+    defs + edges + nodeSvg + '</svg></div>' +
+    '<p class="hbp-legend">关系类型：' + esc(legend) + '。箭头表示方向；节点位置沿用“关系图谱”页保存的布局。' +
+    (skipped ? '有 ' + skipped + ' 条关系引用了不存在的对象，已在图中跳过（存档未改动）。' : '') + '</p>' +
+    '<div class="hbp-lab">关系清单</div>' + listHtml;
+}
+
+// ── 结局路线图 ──
+function hbpFlow(day) {
+  const W = 176, H = 58, CG = 46, RG = 14, pad = 12;
+  let row = 0;
+  const all = [];
+
+  function place(item, depth, root) {
+    const node = {
+      depth, root, kids: [],
+      title: root ? (item.title || '未命名条目组') : (item.title || '未命名事件'),
+      sub: [root ? '' : text(item.time).trim(), item.exclusive ? '⑂ 子分支择一' : '']
+        .filter(Boolean).join(' · ')
+    };
+    all.push(node);
+    const kids = (root ? item.events : item.children) || [];
+    if (depth < 12 && Array.isArray(kids)) {
+      kids.forEach(k => node.kids.push(place(k, depth + 1, false)));
+    }
+    node.y = node.kids.length
+      ? (node.kids[0].y + node.kids[node.kids.length - 1].y) / 2 : row++;
+    return node;
+  }
+
+  if (!Array.isArray(day.events) || !day.events.length) return '';
+  place(day, 0, true);
+
+  const maxDepth = Math.max(...all.map(n => n.depth));
+  const width = (maxDepth + 1) * W + maxDepth * CG + pad * 2;
+  const height = (row - 1) * (H + RG) + H + pad * 2;
+  const px = n => pad + n.depth * (W + CG);
+  const py = n => pad + n.y * (H + RG);
+
+  let links = '', boxes = '';
+  all.forEach(n => {
+    n.kids.forEach(k => {
+      const x1 = px(n) + W, y1 = py(n) + H / 2, x2 = px(k), y2 = py(k) + H / 2;
+      const xm = x1 + CG / 2;
+      links += '<path d="M' + x1 + ' ' + y1 + ' H' + xm + ' V' + y2 + ' H' + x2 +
+        '" fill="none" stroke="#777" stroke-width="1.5"/>';
+    });
+    const end = !n.root && !n.kids.length;
+    const fill = n.root ? '#222' : end ? '#fff' : '#f3f3f3';
+    const stroke = n.root ? '#222' : end ? '#222' : '#888';
+    const ink = n.root ? '#fff' : '#1d1d1d';
+    const lines = hbpWrap(n.title, 12, 2);
+    const sub = hbpWrap(n.sub, 15, 1)[0] || '';
+    boxes += '<rect x="' + px(n) + '" y="' + py(n) + '" width="' + W + '" height="' + H +
+      '" rx="8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (end ? 2.5 : 1.5) + '"/>' +
+      lines.map((line, i) => '<text x="' + (px(n) + 10) + '" y="' + (py(n) + 19 + i * 16) +
+        '" font-size="13" font-weight="bold" fill="' + ink + '">' + esc(line) + '</text>').join('') +
+      (sub ? '<text x="' + (px(n) + 10) + '" y="' + (py(n) + H - 8) + '" font-size="10" fill="' +
+        (n.root ? '#ccc' : '#666') + '">' + esc(sub) + '</text>' : '');
+  });
+
+  return '<div class="hbp-lab">' + esc(day.title || '未命名条目组') + ' · 路线图</div>' +
+    '<div class="hbp-svgwrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + ' ' + height +
+    '" width="100%" role="img" aria-label="结局路线图" style="font-family:' + HBP_FONT + '">' +
+    links + boxes + '</svg></div>';
+}
+
+function hbpFlows(days) {
+  const charts = days.map(hbpFlow).join('');
+  return charts
+    ? charts + '<p class="hbp-legend">深色＝条目组；粗框＝终点（没有后续分支）；⑂＝子分支择一。下方为可编辑的路线正文。</p>'
+    : '';
 }
 
 const NUM = ['一', '二', '三', '四', '五', '六', '七', '八'];
 
-function buildDoc(edit, kp) {
-  const ctx = { edit, kp, B: [] };
+function buildDoc(edit, dm) {
+  const ctx = { edit, dm, B: [] };
   const title = fld(ctx, 'line', () => D.title, v => {
     D.title = v;
     const input = byId('modTitle');
@@ -367,16 +681,17 @@ function buildDoc(edit, kp) {
   });
 
   const chapters = [['模组事项', () => chModule(ctx)]];
-  if (D.rooms.length) chapters.push(['地图与场景', () => chRooms(ctx)]);
+  if (D.rooms.length) chapters.push(['地图与场景', () => chMap() + chRooms(ctx)]);
   chapters.push(['对象库 · 玩家角色', () => chPlayers(ctx)]);
   if (D.npcs.length) chapters.push(['对象库 · NPC／怪物', () => chNpcs(ctx)]);
+  if (D.relations.length) chapters.push(['对象库 · 关系图谱', () => chRelations(ctx)]);
 
   const bodies = chapters.map(([label, build], i) =>
     '<section class="hbp-ch"><h2 class="hbp-part">' + NUM[i] + '　' + esc(label) + '</h2>' + build() + '</section>');
 
   const html =
     '<section class="hbp-cover"><h1>' + (title || '未命名模组') + '</h1>' +
-    '<div class="hbp-sub">KP 模组文件</div>' +
+    '<div class="hbp-sub">DM 模组文件</div>' +
     '<div class="hbp-meta">玩家 ' + D.players.length + ' 人 · 场景 ' + D.rooms.length +
     ' 处 · NPC／怪物 ' + D.npcs.length + ' 个<br>整理日期：' +
     esc(new Date().toLocaleDateString('zh-CN')) + '</div></section>' +
@@ -398,7 +713,7 @@ function updateBanner() {
   const el = byId('hbpBanner');
   if (!el) return;
   el.textContent = uiState.edit
-    ? '✏️ 编辑模式：点击文字即可修改，改动实时写回模组数据。行首 * 为 KP 提示红框；行首 # / ## / ### 为小标题。增删条目、事件、房间请在对应页面操作。'
+    ? '✏️ 编辑模式：点击文字即可修改，改动实时写回模组数据。行首 * 为 DM 提示红框；行首 # / ## / ### 为小标题。增删条目、事件、房间请在对应页面操作。'
     : '👁️ 带团模式：本页只读。切换到编辑模式后才能修改文字。';
 }
 
@@ -414,6 +729,7 @@ function render() {
   scroller.scrollTop = top;
   dirty = false;
   updateBanner();
+  buildNav();
 }
 
 function flushNow() {
@@ -433,11 +749,11 @@ function exportCss() {
 }
 
 function standaloneHtml() {
-  const kp = byId('hbpKP')?.checked !== false;
-  const { html } = buildDoc(false, kp);
+  const dm = byId('hbpDM')?.checked !== false;
+  const { html } = buildDoc(false, dm);
   const title = text(D.title || '手册');
   return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>' +
-    esc(title) + ' · KP 模组文件</title><style>' + DOC_CSS + exportCss() +
+    esc(title) + ' · DM 模组文件</title><style>' + DOC_CSS + exportCss() +
     '</style></head><body><div class="hbp-paper hbp-' + paper + '">' + html + '</div></body></html>';
 }
 
@@ -457,7 +773,7 @@ function downloadDoc() {
   const url = URL.createObjectURL(new Blob([standaloneHtml()], { type: 'text/html;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = name + '_KP模组文件.html';
+  a.download = name + '_DM模组文件.html';
   document.body.append(a);
   a.click();
   a.remove();
@@ -466,6 +782,313 @@ function downloadDoc() {
 }
 
 // ── 挂载 ──────────────────────────────────────────────────
+
+// HOUSE_DM_HANDBOOK_NAV_V1
+// 左侧目录导航：只读取预览文档中的标题，不修改文档内容与存档。
+let navItems = [];
+let navFilter = '';
+let navTicking = false;
+let navActive = -1;
+const NAV_KEY = 'house_dm_hbp_nav_off';
+
+function navLabel(el) {
+  const copy = el.cloneNode(true);
+  const no = copy.querySelector('.hbp-no');
+  const number = no ? no.textContent.trim() : '';
+  if (no) no.remove();
+  const label = copy.textContent.replace(/\s+/g, ' ').trim() || '（未命名）';
+  return number ? number + ' ' + label : label;
+}
+
+function applyNavFilter() {
+  const list = byId('hbpNavList');
+  if (!list) return;
+  let shown = 0;
+  list.querySelectorAll('[data-nav]').forEach(button => {
+    const item = navItems[Number(button.dataset.nav)];
+    const match = !navFilter || (item && item.label.toLowerCase().includes(navFilter));
+    button.hidden = !match;
+    if (match) shown++;
+  });
+  let empty = list.querySelector('.hbp-nav-empty');
+  if (!shown && navItems.length) {
+    if (!empty) {
+      empty = document.createElement('div');
+      empty.className = 'hbp-nav-empty';
+      empty.textContent = '没有匹配的标题';
+      list.append(empty);
+    }
+  } else if (empty) {
+    empty.remove();
+  }
+}
+
+function setNavActive(index) {
+  const list = byId('hbpNavList');
+  if (!list || index === navActive) return;
+  navActive = index;
+  list.querySelectorAll('.hbp-nav-item').forEach(button => {
+    button.classList.toggle('on', Number(button.dataset.nav) === index);
+  });
+  const current = list.querySelector('.hbp-nav-item.on');
+  if (current && !current.hidden) {
+    const top = current.offsetTop;
+    const bottom = top + current.offsetHeight;
+    if (top < list.scrollTop) list.scrollTop = top - 8;
+    else if (bottom > list.scrollTop + list.clientHeight) {
+      list.scrollTop = bottom - list.clientHeight + 8;
+    }
+  }
+}
+
+function navSync() {
+  navTicking = false;
+  const scroller = byId('hbpScroll');
+  if (!scroller || !navItems.length) return;
+  let current = 0;
+  if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4 &&
+      scroller.scrollTop > 0) {
+    current = navItems.length - 1;
+  } else {
+    const base = scroller.getBoundingClientRect().top + 40;
+    navItems.forEach((item, index) => {
+      if (item.el.isConnected && item.el.getBoundingClientRect().top <= base) {
+        current = index;
+      }
+    });
+  }
+  setNavActive(current);
+}
+
+function navJump(index) {
+  const item = navItems[index];
+  const scroller = byId('hbpScroll');
+  if (!item || !item.el.isConnected || !scroller) return;
+  const top = item.el.getBoundingClientRect().top -
+    scroller.getBoundingClientRect().top + scroller.scrollTop - 16;
+  scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+}
+
+function buildNav() {
+  const list = byId('hbpNavList');
+  const doc = byId('hbpDoc');
+  if (!list || !doc) return;
+  const keep = list.scrollTop;
+
+  navItems = [];
+  const cover = doc.querySelector('.hbp-cover');
+  if (cover) navItems.push({ el: cover, level: 0, label: '封面' });
+
+  doc.querySelectorAll('.hbp-part, .hbp-board-t, .hbp-h3').forEach(el => {
+    const level = el.classList.contains('hbp-part') ? 0
+      : el.classList.contains('hbp-board-t') ? 1
+      : el.closest('.hbp-board') ? 2 : 1;
+    navItems.push({ el, level, label: navLabel(el) });
+  });
+
+  list.innerHTML = navItems.map((item, index) =>
+    '<button type="button" class="hbp-nav-item lv' + item.level +
+    '" data-nav="' + index + '" title="' + esc(item.label) + '">' +
+    esc(item.label) + '</button>').join('');
+
+  navActive = -1;
+  applyNavFilter();
+  list.scrollTop = keep;
+  navSync();
+}
+
+function bindNav() {
+  const nav = byId('hbpNav');
+  if (!nav || nav.dataset.ready) return;
+  nav.dataset.ready = '1';
+
+  nav.innerHTML =
+    '<div class="hbp-nav-head"><b>📑 目录</b>' +
+    '<input type="text" id="hbpNavQ" placeholder="筛选标题…" aria-label="筛选目录"></div>' +
+    '<div id="hbpNavList" class="hbp-nav-list"></div>';
+
+  nav.addEventListener('click', event => {
+    const button = event.target.closest?.('[data-nav]');
+    if (button) navJump(Number(button.dataset.nav));
+  });
+
+  byId('hbpNavQ').addEventListener('input', event => {
+    navFilter = event.target.value.trim().toLowerCase();
+    applyNavFilter();
+  });
+
+  byId('hbpScroll')?.addEventListener('scroll', () => {
+    if (navTicking) return;
+    navTicking = true;
+    requestAnimationFrame(navSync);
+  }, { passive: true });
+
+  // 工具栏开关
+  const body = nav.parentElement;
+  const bar = document.querySelector('#pageHandbook .hbp-bar');
+  if (bar && body) {
+    try {
+      if (localStorage.getItem(NAV_KEY) === '1') body.classList.add('nav-off');
+    } catch (error) { /* 忽略 */ }
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.id = 'hbpNavToggle';
+    toggle.title = '显示／隐藏目录';
+    toggle.textContent = '☰ 目录';
+    toggle.addEventListener('click', () => {
+      const off = body.classList.toggle('nav-off');
+      try { localStorage.setItem(NAV_KEY, off ? '1' : '0'); } catch (error) { /* 忽略 */ }
+      if (!off) navSync();
+    });
+    const title = bar.querySelector('b');
+    if (title) title.after(toggle); else bar.prepend(toggle);
+  }
+
+  buildNav();
+}
+
+// HOUSE_DM_HB_ROOM_ORDER_V1
+// 手册场景排序：只改变手册里的序号与顺序，不改房间坐标，不影响地图功能。
+function hbpOrderedRooms() {
+  const base = [...D.rooms].sort((a, b) => a.y - b.y || a.x - b.x);
+  const saved = Array.isArray(D.hbRoomOrder) ? D.hbRoomOrder.map(String) : [];
+  if (!saved.length) return base;
+  const rank = new Map(saved.map((id, i) => [id, i]));
+  const known = base.filter(r => rank.has(String(r.id)))
+    .sort((a, b) => rank.get(String(a.id)) - rank.get(String(b.id)));
+  return [...known, ...base.filter(r => !rank.has(String(r.id)))];
+}
+
+function hbpOrderRows() {
+  const box = byId('hbpOrderList');
+  if (!box) return;
+  const rooms = hbpOrderedRooms();
+  box.innerHTML = rooms.length ? rooms.map((r, i) =>
+    '<div data-room="' + esc(r.id) + '" draggable="true" style="display:flex;align-items:center;gap:8px;cursor:grab;' +
+    'padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card)">' +
+    '<span title="拖动排序" style="flex:none;color:var(--mute);font-size:16px;line-height:1;user-select:none">⠿</span>' +
+    '<span class="hbp-no" style="flex:none;background:var(--accent);color:#fff">' + (i + 1) + '</span>' +
+    '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+    esc(r.name || '未命名') + ' <span class="hint">(' + esc(r.x) + ',' + esc(r.y) + ')</span></span>' +
+    '<button type="button" data-ord="top" title="置顶"' + (i ? '' : ' disabled') + '>⇱</button>' +
+    '<button type="button" data-ord="up" title="上移"' + (i ? '' : ' disabled') + '>↑</button>' +
+    '<button type="button" data-ord="down" title="下移"' + (i < rooms.length - 1 ? '' : ' disabled') + '>↓</button>' +
+      '<button type="button" data-ord="bottom" title="置底"' + (i < rooms.length - 1 ? '' : ' disabled') + '>⇲</button>' +
+    '</div>').join('') : '<p class="hint">还没有房间。</p>';
+}
+
+function hbpSetOrder(ids) {
+  D.hbRoomOrder = ids;
+  try { window.save(); } catch (error) { console.error(error); }
+  hbpOrderRows();
+}
+
+// HOUSE_DM_HB_ROOM_DRAG_V1
+// 场景排序弹窗：拖拽排序。事件委托在弹窗上，只处理 [data-room] 行。
+function hbpBindOrderDrag(dlg) {
+  if (dlg.dataset.dragReady) return;
+  dlg.dataset.dragReady = '1';
+  let dragId = null;
+
+  const rowOf = target => target.closest?.('#hbpOrderList [data-room]');
+  const clearMarks = () => dlg.querySelectorAll('#hbpOrderList [data-room]').forEach(el => {
+    el.style.boxShadow = '';
+    el.style.opacity = '';
+  });
+  const after = (event, row) => {
+    const rect = row.getBoundingClientRect();
+    return event.clientY > rect.top + rect.height / 2;
+  };
+
+  dlg.addEventListener('dragstart', event => {
+    const row = rowOf(event.target);
+    if (!row || !event.dataTransfer) return;
+    dragId = row.dataset.room;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', dragId);
+    setTimeout(() => { if (dragId !== null) row.style.opacity = '.4'; }, 0);
+  });
+
+  dlg.addEventListener('dragover', event => {
+    if (dragId === null) return;
+    const row = rowOf(event.target);
+    if (!row) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    clearMarks();
+    const source = dlg.querySelector('#hbpOrderList [data-room="' + CSS.escape(dragId) + '"]');
+    if (source) source.style.opacity = '.4';
+    if (row.dataset.room === dragId) return;
+    row.style.boxShadow = after(event, row)
+      ? '0 3px 0 var(--accent)' : '0 -3px 0 var(--accent)';
+  });
+
+  dlg.addEventListener('drop', event => {
+    if (dragId === null) return;
+    const row = rowOf(event.target);
+    if (!row) return;
+    event.preventDefault();
+    const moved = dragId;
+    const targetId = row.dataset.room;
+    const below = after(event, row);
+    dragId = null;
+    clearMarks();
+    if (moved === targetId) return;
+
+    const ids = hbpOrderedRooms().map(r => String(r.id));
+    const from = ids.indexOf(String(moved));
+    if (from < 0 || !ids.includes(String(targetId))) return;
+    ids.splice(from, 1);
+    const to = ids.indexOf(String(targetId)) + (below ? 1 : 0);
+    ids.splice(to, 0, String(moved));
+    hbpSetOrder(ids);
+  });
+
+  dlg.addEventListener('dragend', () => {
+    dragId = null;
+    clearMarks();
+  });
+}
+
+function openRoomOrder() {
+  let dlg = byId('hbpOrderDlg');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'hbpOrderDlg';
+    dlg.style.cssText = 'width:480px;max-width:94vw';
+    dlg.innerHTML =
+      '<div class="tabs"><b style="color:var(--accent);font-size:15px">🔢 手册场景排序</b>' +
+      '<div class="spacer"></div>' +
+      '<button type="button" data-ord="reset" title="恢复为按坐标排序">恢复默认</button>' +
+      '<button type="button" data-ord="close">✕ 完成</button></div>' +
+      '<p class="hint" style="margin:0 0 8px">只改变手册里的场景序号与顺序，不影响地图、房间位置和其他功能。新增房间排在最后。</p>' +
+      '<div id="hbpOrderList" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto;padding-right:4px"></div>';
+    document.body.append(dlg);
+    dlg.addEventListener('click', event => {
+      const button = event.target.closest?.('[data-ord]');
+      if (!button) return;
+      const act = button.dataset.ord;
+      if (act === 'close') return dlg.close();
+      if (act === 'reset') {
+        D.hbRoomOrder = [];
+        try { window.save(); } catch (error) { console.error(error); }
+        return hbpOrderRows();
+      }
+      const id = button.closest('[data-room]')?.dataset.room;
+      const ids = hbpOrderedRooms().map(r => String(r.id));
+      const i = ids.indexOf(String(id));
+      if (i < 0) return;
+      const [moved] = ids.splice(i, 1);
+      const to = act === 'top' ? 0 : act === 'bottom' ? ids.length : act === 'up' ? Math.max(0, i - 1) : Math.min(ids.length, i + 1);
+      ids.splice(to, 0, moved);
+      hbpSetOrder(ids);
+    });
+  }
+  hbpBindOrderDrag(dlg);
+  hbpOrderRows();
+  if (!dlg.open) dlg.showModal();
+}
 
 function mount() {
   if (mounted) return;
@@ -493,16 +1116,18 @@ function mount() {
   page.style.display = 'none';
   page.innerHTML =
     '<div class="hbp-bar">' +
-    '<b style="color:var(--accent)">📖 KP 模组文件</b>' +
+    '<b style="color:var(--accent)">📖 DM 模组文件</b>' +
     '<label>纸张 <select id="hbpPaper"><option value="b5">B5 176×250</option><option value="a4">A4 210×297</option></select></label>' +
-    '<label><input type="checkbox" id="hbpKP" checked>导出包含 KP 内容</label>' +
+    '<label><input type="checkbox" id="hbpDM" checked>导出包含 DM 内容</label>' +
     '<div class="spacer"></div>' +
+    '<button type="button" data-hbp-act="roomorder" title="指定房间在手册中的序号与顺序">🔢 场景排序</button>' +
     '<button type="button" data-hbp-act="refresh">🔄 刷新</button>' +
     '<button type="button" data-hbp-act="legacy" title="含静态地图与关系图谱的原导出窗口">🗺 完整导出（含地图／关系图）</button>' +
     '<button type="button" data-hbp-act="print">🖨 打印/PDF</button>' +
     '<button type="button" class="primary" data-hbp-act="download">⬇ 下载 HTML</button>' +
     '</div><div id="hbpBanner" class="hbp-banner"></div>' +
-    '<div id="hbpScroll" class="hbp-scroll"><div id="hbpDoc" class="hbp-paper hbp-b5"></div></div>';
+    '<div class="hbp-body"><aside id="hbpNav" class="hbp-nav" aria-label="目录导航"></aside>' +
+    '<div id="hbpScroll" class="hbp-scroll"><div id="hbpDoc" class="hbp-paper hbp-b5"></div></div></div>';
   const replayPage = byId('pageReplay');
   if (replayPage) replayPage.after(page); else document.body.append(page);
 
@@ -515,7 +1140,8 @@ function mount() {
     const button = event.target.closest?.('[data-hbp-act]');
     if (!button) return;
     const act = button.dataset.hbpAct;
-    if (act === 'refresh') { flushNow(); render(); }
+    if (act === 'roomorder') openRoomOrder();
+    else if (act === 'refresh') { flushNow(); render(); }
     else if (act === 'print') printDoc();
     else if (act === 'download') downloadDoc();
     else if (act === 'legacy') window.openHandbook?.();
@@ -577,6 +1203,7 @@ function mount() {
   });
 
   updateBanner();
+  bindNav();
 }
 
 // 系统 → 文档
