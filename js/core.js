@@ -1,17 +1,17 @@
-import { uiState } from './state/ui.js';
-export { uiState } from './state/ui.js';
-import { toast, copyText, showDialog } from './shared/dom.js';
-export { toast, copyText } from './shared/dom.js';
-import { configureTimeline, clampIndex, dayById, withDayIndexFix, flattenEvents, findEvent, findEventAnywhere, lostEventIds, eventStats, setEventDone } from './state/timeline.js';
-export { dayById, withDayIndexFix, flattenEvents, findEvent, findEventAnywhere, lostEventIds, eventStats, setEventDone } from './state/timeline.js';
+import { uiState } from './base/state.js';
+export { uiState } from './base/state.js';
+import { toast, copyText, showDialog } from './base/utils.js';
+export { toast, copyText } from './base/utils.js';
+import { configureTimeline, clampIndex, dayById, withDayIndexFix, flattenEvents, findEvent, findEventAnywhere, lostEventIds, eventStats, setEventDone } from './base/state.js';
+export { dayById, withDayIndexFix, flattenEvents, findEvent, findEventAnywhere, lostEventIds, eventStats, setEventDone } from './base/state.js';
 
 // js/core.js — UI 状态、公共保存、事件树、引用重映射与通用业务
 // HOUSE_DM_REPLAY_BASELINE_V2
-import { ensureReplayBaseline } from './replayRecord.js';
+import { ensureReplayBaseline } from './replay/model.js';
 import {
   D, KEY, saveData, migrate, uid, esc,
   pcolor, pname, characterName, playerDisplayName, dayLabel
-} from './data.js';
+} from './base/data.js';
 
 const byId = id => document.getElementById(id);
 const sameId = (a, b) => String(a) === String(b);

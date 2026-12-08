@@ -1,3 +1,6 @@
+/* base.css — 合并自：base.css, layout.css, dialogs.css, misc.css */
+
+/* ═══════ 源自 base.css ═══════ */
 /* ==========================================================================
    1. base.css — CSS变量、reset、全局元素
    ========================================================================== */
@@ -194,3 +197,257 @@ input.title:focus {
 .lg .lx { flex: 1; word-break: break-all; }
 .lg .cdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
 .lg.day { background: rgba(var(--accent-rgb), .12); border-left: 2px solid var(--accent); }
+
+/* ═══════ 源自 layout.css ═══════ */
+/* ==========================================================================
+   5. layout.css — 整体布局：header、main、tabs、toolbar、side
+   ========================================================================== */
+header {
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  padding: 10px 16px; display: flex; gap: 10px; align-items: center;
+  flex-wrap: wrap; z-index: 10; flex: none;
+  box-shadow: var(--shadow-sm);
+}
+
+main { flex: 1; display: flex; position: relative; overflow: hidden; }
+
+/* 页签栏 */
+#tabBar {
+  display: flex; gap: 0; background: var(--panel);
+  border-bottom: 1px solid var(--line); padding: 0 16px; flex: none; z-index: 9;
+}
+.tab-btn {
+  background: transparent; border: none; border-bottom: 3px solid transparent;
+  border-radius: 0; padding: 10px 24px; font-size: 14px; font-weight: 600;
+  color: var(--mute); cursor: pointer; margin-bottom: -1px;
+  transition: var(--transition); box-shadow: none;
+}
+.tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.02); transform: none; }
+.tab-btn.on { color: var(--accent); border-bottom-color: var(--accent); background: transparent; }
+
+.tab-page { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+
+/* 工作台工具栏 */
+#wbToolbar {
+  background: var(--panel); border-bottom: 1px solid var(--line);
+  padding: 8px 16px; display: flex; gap: 10px; align-items: center;
+  flex-wrap: wrap; flex: none;
+}
+
+#wbMain { flex: 1; display: flex; position: relative; overflow: hidden; min-height: 0; }
+
+/* 侧边详情栏 */
+#side, #entitySide {
+  width: 380px; background: var(--panel); border-left: 1px solid var(--line);
+  display: flex; flex-direction: column; padding: 16px; gap: 16px;
+  overflow-y: auto; flex: none; z-index: 6;
+  transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: absolute; top: 0; bottom: 0; right: 0;
+}
+#side.open { position: relative; transform: translateX(0); }
+#entitySide.open { transform: translateX(0); box-shadow: -8px 0 24px rgba(0,0,0,.3); }
+
+.sidehead { display: flex; gap: 10px; align-items: center; flex: none; }
+.sidehead input[type=text] {
+  flex: 1; font-size: 16px; font-weight: bold; background: var(--card);
+  border: 1px solid var(--line); color: var(--text); padding: 6px 10px; border-radius: var(--radius-sm);
+}
+
+/* 卡片容器 */
+.card {
+  background: var(--card); border-radius: var(--radius-md); padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm); transition: var(--transition);
+}
+.card:hover { box-shadow: var(--shadow-md); border-color: var(--mute); }
+.card h3 { margin: 0; font-size: 14px; color: var(--accent); display: flex; align-items: center; justify-content: space-between; }
+
+label.s { font-size: 11.5px; color: var(--mute); margin-bottom: -4px; }
+
+.here { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; }
+.here span { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); padding: 4px 8px; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+
+.drow { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.drow b { width: 20px; color: var(--mute); flex: none; }
+.drow select { width: 120px; flex: none; }
+.drow input[type=text] { flex: 1; }
+
+.sec { background: var(--bg); padding: 6px 10px; font-size: 12px; font-weight: bold; color: var(--accent); border-radius: var(--radius-sm); margin: 10px 0 6px; border: 1px solid var(--line); }
+.sec.un { color: var(--mute); }
+
+.sec-label { font-size: 12.5px; color: var(--mute); margin: 12px 0 6px; font-weight: 600; letter-spacing: .3px; }
+
+/* 玩家状态区 */
+.players-status { flex-wrap: wrap; gap: 6px; padding: 4px 0; }
+.players-empty  { font-size: 12.5px; color: var(--mute); }
+
+.pbtn { font-size: 11px; padding: 2px 8px; border-radius: var(--radius-sm); background: transparent; color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+.pbtn.on { font-weight: bold; border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb), 0.1); }
+.pbtn-away { opacity: 0.5; font-style: italic; }
+.pbtn-away:hover { opacity: 0.8; }
+
+.cbtn { font-size: 11px; padding: 2px 8px; border-radius: var(--radius-sm); margin-left: auto; border-color: var(--line); box-shadow: none; }
+.cbtn.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+.status { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+
+/* 实体侧栏 */
+.entity-side-title { color: var(--accent); font-size: 16px; font-weight: bold; }
+.entity-name-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.entity-cat-sel { width: 120px; flex: none; }
+.entity-disp-row { display: flex; gap: 8px; align-items: center; }
+.entity-disp-label { font-size: 12.5px; color: var(--mute); flex: none; }
+.entity-attr-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.entity-attr-name { width: 110px; flex: none; }
+.entity-attr-val  { flex: 1; }
+
+/* ═══════ 源自 dialogs.css ═══════ */
+/* ==========================================================================
+   3. dialogs.css — 弹窗、tabs、prow、chkrow
+   ========================================================================== */
+dialog {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-lg);
+  transition: var(--transition);
+}
+dialog::backdrop {
+  background: rgba(10, 12, 16, .7);
+  backdrop-filter: blur(4px); /* 现代化毛玻璃效果 */
+}
+
+.tabs {
+  display: flex; gap: 12px; align-items: center;
+  margin-bottom: 16px; border-bottom: 1px solid var(--line); padding-bottom: 12px;
+}
+
+.chkrow { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 0; cursor: pointer; transition: var(--transition); }
+.chkrow:hover { color: var(--accent); }
+
+.prow { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.prow span { width: 20px; font-size: 12px; color: var(--mute); text-align: center; }
+.prow input[type=color] { width: 28px; height: 28px; border: none; background: transparent; cursor: pointer; padding: 0; border-radius: var(--radius-sm); }
+.prow input[type=text] { flex: 1; }
+.prow select { width: 140px; }
+
+/* HOUSE_DM_LOG_UI_FIX_V1 */
+/* 日志弹窗：操作区与筛选区分行，避免标题和按钮互相挤压。 */
+#logDlg {
+  width: 960px !important;
+  max-width: calc(100vw - 48px) !important;
+  max-height: calc(100vh - 48px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+#logDlg > .tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, max-content);
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+}
+
+#logDlg > .tabs > b {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+#logDlg > .tabs > .spacer {
+  display: none;
+}
+
+#logDlg > .tabs > button {
+  grid-row: 1;
+  white-space: nowrap;
+}
+
+#logDlg > .tabs > button:nth-of-type(1) {
+  grid-column: 2;
+}
+
+#logDlg > .tabs > button:nth-of-type(2) {
+  grid-column: 3;
+}
+
+#logDlg > .tabs > button:nth-of-type(3) {
+  grid-column: 4;
+}
+
+#logDlg #logTabs {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px !important;
+  min-width: 0;
+  margin-left: 0 !important;
+}
+
+#logDlg #logTabs > button {
+  flex: none;
+  min-height: 32px;
+  padding: 6px 12px;
+}
+
+#logDlg #logList {
+  width: 100%;
+  min-width: 0;
+  max-height: 62vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 4px;
+  user-select: text;
+}
+
+#logDlg .lg {
+  flex: none;
+  align-items: baseline;
+  min-width: 0;
+  padding: 8px 10px;
+  line-height: 1.6;
+}
+
+#logDlg .lg .ld,
+#logDlg .lg .lt {
+  flex: none;
+  white-space: nowrap;
+}
+
+#logDlg .lg .lx {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* ═══════ 源自 misc.css ═══════ */
+/* ==========================================================================
+   8. misc.css — 其余零散样式
+   ========================================================================== */
+.pb-chip { font-size: 12px; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); }
+.pb-chip .cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+
+.player-row { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.player-row input[type=text] { flex: 1; }
+.player-row input[type=color] { width: 28px; height: 28px; border: none; background: transparent; cursor: pointer; padding: 0; border-radius: var(--radius-sm); }
+
+.dlg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 15px; font-weight: bold; }
+
+.bg-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.bg-tab { padding: 6px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--card); color: var(--mute); font-size: 13px; cursor: pointer; transition: var(--transition); }
+.bg-tab:hover { color: var(--text); background: var(--card-hover); border-color: var(--mute); }
+.bg-tab.on    { font-weight: bold; border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb), 0.1); }
+.bg-tab.dead  { opacity: .5; text-decoration: line-through; }
+.bg-body      { display: flex; flex-direction: column; gap: 14px; }

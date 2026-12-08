@@ -1,27 +1,27 @@
 // js/app.js — 明确的初始化流程与旧 HTML 全局接口兼容
-import * as data from './data.js';
+import * as data from './base/data.js';
 import * as core from './core.js';
-import * as theme from './theme.js';
+import * as theme from './ui/theme.js';
 import * as p2p from './p2p.js';
-import * as map from './map.js';
-import * as side from './side.js';
-import * as npc from './npc.js';
-import * as players from './players.js';
-import * as schedule from './schedule.js';
-import * as pool from './pool.js';
-import * as relation from './relation.js';
-import * as handbook from './handbook.js';
-import * as wheel from './wheel.js';
-import * as tour from './tour.js';
-import * as marker from './marker.js';
-import * as moduleItems from './moduleItems.js';
+import * as map from './workbench/map.js';
+import * as side from './workbench/side.js';
+import * as npc from './library/npc.js';
+import * as players from './library/players.js';
+import * as schedule from './workbench/schedule.js';
+import * as pool from './workbench/pool.js';
+import * as relation from './library/relation.js';
+import * as handbook from './handbook/dialog.js';
+import * as wheel from './ui/attributes.js';
+import * as tour from './ui/tour.js';
+import * as marker from './workbench/marker.js';
+import * as moduleItems from './modpage/items.js';
 
 // 拖拽模块通过事件委托工作，无需额外初始化。
-import './moduleDrag.js';
-import './handbookPage.js';   // 手册页（HOUSE_DM_HANDBOOK_PAGE_V1）
-import './npcPresets.js';   // 云对象库（HOUSE_DM_NPC_PRESETS_V1）
+import './modpage/drag.js';
+import './handbook/page.js';   // 手册页（HOUSE_DM_HANDBOOK_PAGE_V1）
+import './library/presets.js';   // 云对象库（HOUSE_DM_NPC_PRESETS_V1）
 // HOUSE_DM_REPLAY_V1
-import { initReplay } from './replay.js';
+import { initReplay } from './replay/studio.js';
 
 // attr.js、card.js 已由 players.js / npc.js 静态导入，
 // 浏览器会确保同一个 ES Module 只执行一次。

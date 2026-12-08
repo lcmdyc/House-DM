@@ -1,5 +1,381 @@
+/* library.css — 合并自：bg.css, npc.css, library.css, relation.css */
+
+/* ═══════ 源自 bg.css ═══════ */
+/* ==========================================================================
+   2. bg.css — 玩家背景/车卡资料库
+   ========================================================================== */
+#libPageBg { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+
+#bgNav {
+  width: 200px;
+  flex: none;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--panel);
+}
+
+.bgnav-row { display: flex; align-items: center; gap: 6px; }
+.bgnav-row .bgnav-btn {
+  flex: 1; border: 1px solid var(--line); background: var(--card);
+  padding: 8px 10px; border-radius: var(--radius-sm);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: var(--transition);
+}
+.bgnav-row .bgnav-btn:hover { background: var(--card-hover); border-color: var(--mute); }
+.bgnav-row .bgnav-btn.on {
+  background: rgba(var(--accent-rgb), .12);
+  border-color: var(--accent); font-weight: bold;
+}
+.bgnav-row .npc-dup-btn {
+  flex: none; padding: 6px 8px; font-size: 12px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); color: var(--mute);
+  cursor: pointer; transition: var(--transition); line-height: 1;
+}
+.bgnav-row .npc-dup-btn:hover { background: var(--card-hover); color: var(--text); border-color: var(--mute); }
+
+/* ── bgMain：三栏布局容器 ── */
+/* ✅ 修复：不能用 bgwrap-main 的 overflow-y:auto，需要 flex 列布局 + overflow:hidden */
+#bgMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── 顶部信息条 ── */
+.detail-info-bar {
+  flex: none; display: flex; align-items: center;
+  gap: 10px; flex-wrap: wrap;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.detail-info-bar .ib-field {
+  display: flex; flex-direction: column; gap: 2px; min-width: 80px;
+}
+.detail-info-bar .ib-field label {
+  font-size: 10px; color: var(--mute); font-weight: 600; letter-spacing: .3px;
+}
+.detail-info-bar .ib-field input,
+.detail-info-bar .ib-field select {
+  background: transparent; border: none;
+  border-bottom: 1px solid var(--line);
+  color: var(--text); font-size: 13px;
+  padding: 2px 0; outline: none; width: 100%;
+}
+.detail-info-bar .ib-field input:focus,
+.detail-info-bar .ib-field select:focus { border-bottom-color: var(--accent); }
+.detail-info-bar .ib-sep {
+  width: 1px; height: 28px; background: var(--line); flex: none;
+}
+.detail-info-bar .ib-actions {
+  margin-left: auto; display: flex; gap: 6px; align-items: center;
+}
+
+/* ── 三栏内容区 ── */
+.detail-3col {
+  flex: 1; display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0; overflow: hidden; min-height: 0;
+}
+.detail-col {
+  min-width: 0;
+  min-height: 0;
+  display: flex; flex-direction: column;
+  overflow-y: auto; padding: 10px 10px; gap: 10px;
+  border-right: 1px solid var(--line);
+}
+.detail-col:last-child { border-right: none; }
+.detail-col::-webkit-scrollbar { width: 4px; }
+.detail-col::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
+
+/* ── 区域分组标题 ── */
+.detail-section { display: flex; flex-direction: column; gap: 8px; }
+.detail-section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 8px; border-radius: var(--radius-sm);
+  font-size: 11px; font-weight: 700; letter-spacing: .3px;
+}
+/* 模组预设：accent 色，提示"注意甄别哪些可直接发送给玩家" */
+.detail-section.preset > .detail-section-head {
+  border-left: 3px solid var(--accent);
+  background: rgba(var(--accent-rgb), .07);
+  color: var(--accent);
+}
+/* DM 专属：mute 色，提示"不发给玩家" */
+.detail-section.dm-only > .detail-section-head {
+  border-left: 3px solid var(--mute);
+  background: rgba(139,146,164,.07);
+  color: var(--mute);
+}
+/* 普通区块 */
+.detail-section.normal > .detail-section-head {
+  border-left: 3px solid var(--line);
+  background: rgba(139,146,164,.04);
+  color: var(--text);
+}
+.detail-section-head .ds-badge {
+  font-size: 9px; padding: 1px 6px; border-radius: 10px;
+  font-weight: normal; letter-spacing: 0;
+  background: rgba(139,146,164,.15); color: var(--mute);
+}
+.detail-section.preset > .detail-section-head .ds-badge {
+  background: rgba(var(--accent-rgb), .15); color: var(--accent);
+}
+
+/* ── 原有样式保留（不破坏其他地方引用） ── */
+#bgMain .card h3 { color: var(--text); font-size: 14px; justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
+#bgMain .card h3 button { margin-left: auto; font-size: 11px; padding: 4px 10px; }
+.preset-readonly { border-left: 3px solid var(--accent); }
+
+.skill-row, .goal-row {
+  display: flex; gap: 8px; align-items: center;
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 6px 10px; transition: var(--transition);
+}
+.skill-row:focus-within, .goal-row:focus-within { border-color: var(--accent); }
+.skill-row input, .goal-row input { flex: 1; background: transparent; border: none; color: var(--text); font-size: 13px; padding: 0; }
+.skill-row input:focus, .goal-row input:focus { outline: none; }
+.skill-row button, .goal-row button { padding: 4px 8px; font-size: 11px; }
+
+.attr-list { display: flex; flex-direction: column; gap: 8px; }
+.attr-row {
+  display: flex; gap: 8px; align-items: center;
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 6px 10px; transition: var(--transition);
+}
+.attr-row:focus-within { border-color: var(--accent); }
+.attr-row .attr-name { flex: 1; background: transparent; border: none; color: var(--text); font-size: 13px; padding: 0; min-width: 0; }
+.attr-row .attr-name:focus { outline: none; }
+.attr-row .attr-val { min-width: 28px; text-align: center; font-weight: bold; font-size: 13px; }
+.attr-row button { padding: 4px 8px; font-size: 11px; }
+.attr-del-btn { color: var(--danger) !important; background: none; border: none; box-shadow: none; }
+.attr-del-btn:hover { background: rgba(217,83,79,.1) !important; }
+
+.pts-badge {
+  font-size: 11px; color: var(--mute); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 3px;
+  padding: 2px 8px; font-weight: normal; margin-left: 6px;
+}
+
+.info-name-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.info-field { display: flex; flex-direction: column; gap: 6px; }
+.info-field label { font-size: 11px; color: var(--mute); font-weight: 600; }
+.info-field input { background: var(--card); border: 1px solid var(--line); color: var(--text); padding: 6px 10px; border-radius: var(--radius-sm); font-size: 13px; }
+.info-field input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.2); }
+.info-field-name input { width: 160px; }
+
+.info-custom-fields { display: flex; flex-direction: column; gap: 8px; }
+.custom-field-row {
+  display: flex; gap: 8px; align-items: center;
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 6px 10px; transition: var(--transition);
+}
+.custom-field-row:focus-within { border-color: var(--accent); }
+.cf-key { width: 80px; flex: none; background: transparent; border: none; border-right: 1px solid var(--line); color: var(--mute); font-size: 12px; padding: 0 8px 0 0; }
+.cf-val { flex: 1; background: transparent; border: none; color: var(--text); font-size: 13px; padding: 0 0 0 8px; }
+.cf-key:focus, .cf-val:focus { outline: none; }
+.custom-field-row button { padding: 4px 8px; font-size: 11px; }
+
+.cfg-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.cfg-row {
+  display: flex; gap: 8px; align-items: center;
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 6px 10px; font-size: 13px;
+}
+.cfg-row input[type="text"] { flex: 1; background: transparent; border: none; color: var(--text); font-size: 13px; padding: 0; }
+.cfg-row input[type="text"]:focus { outline: none; border-bottom: 1px solid var(--accent); }
+.cfg-row label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mute); }
+.cfg-row button { padding: 4px 8px; font-size: 11px; }
+
+@media (max-width: 900px) {
+  .detail-3col { grid-template-columns: 1fr 1fr; }
+  .detail-col:nth-child(3) { grid-column: 1 / -1; border-right: none; border-top: 1px solid var(--line); }
+}
+
+/* ==========================================================================
+   补丁：bgwrap / dlg-wrap / day 布局（原 HTML 中引用但 CSS 中缺失）
+   ========================================================================== */
+
+/* ── 资料库：左右分栏容器 ── */
+.bgwrap {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.bgwrap-nav {
+  width: 200px;
+  flex: none;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--panel);
+}
+
+.bgwrap-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* ── 弹窗内容区限高 ── */
+.dlg-wrap {
+  display: flex;
+  max-height: 65vh;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── 日程弹窗：左侧 Day 列表 ── */
+.day-nav {
+  width: 220px;
+  flex: none;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--panel);
+}
+
+/* ── 日程弹窗：右侧事件详情 ── */
+.day-main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── 响应式：窄屏时资料库改为上下布局 ── */
 
 
+/* HOUSE_DM_DETAIL_LAYOUT_V2 */
+/* 详情分组保持自然高度，由所在列负责滚动。 */
+#bgMain,
+#npcLibDetail {
+  min-width: 0;
+}
+[data-entity-detail] .detail-col > * {
+  flex-shrink: 0;
+}
+[data-entity-detail] .detail-section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+
+/* HOUSE_DM_NPC_ATTRIBUTE_SCOPES_V1 */
+/* 长提示在栏内换行，不压缩栏目标题或撑宽三栏布局。 */
+[data-entity-detail] .detail-section.preset > .detail-section-head {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+[data-entity-detail] .detail-section.preset >
+.detail-section-head .ds-badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+/* ═══════ 源自 npc.css ═══════ */
+/* ==========================================================================
+   9. npc.css — NPC 资料库详情页
+   ========================================================================== */
+#libPageNpc { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+#npcLibToolbar { padding: 12px 16px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--line); flex: none; flex-wrap: wrap; background: var(--panel); }
+#npcLibToolbar input { background: var(--card); border: 1px solid var(--line); color: var(--text); padding: 6px 12px; border-radius: var(--radius-sm); font-size: 13px; width: 240px; transition: var(--transition); }
+#npcLibToolbar input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.2); }
+#npcLibToolbar select { background: var(--card); border: 1px solid var(--line); color: var(--text); padding: 6px 10px; border-radius: var(--radius-sm); font-size: 13px; transition: var(--transition); }
+
+#npcLibBody { flex: 1; display: flex; overflow: hidden; min-height: 0; }
+#npcLibList { width: 280px; flex: none; border-right: 1px solid var(--line); overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: var(--panel); }
+#npcLibDetail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 20px 24px;
+}
+
+.npc-card {
+  background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--npc);
+  border-radius: var(--radius-md); padding: 10px 12px; cursor: pointer;
+  transition: var(--transition); display: flex; flex-direction: column; gap: 4px;
+  box-shadow: var(--shadow-sm);
+}
+.npc-card:hover { background: var(--card-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); border-color: var(--mute); }
+.npc-card.sel   { border-color: var(--accent); background: rgba(var(--accent-rgb), .1); box-shadow: 0 0 0 1px var(--accent); }
+.npc-card.monster { border-left-color: var(--danger); }
+.npc-card .nc-name { font-weight: bold; font-size: 14px; }
+.npc-card .nc-meta { font-size: 11.5px; color: var(--mute); display: flex; gap: 8px; }
+.npc-card .nc-badge { font-size: 10.5px; padding: 2px 6px; border-radius: 3px; background: rgba(178, 124, 216, .15); color: var(--npc); }
+.npc-card.monster .nc-badge { background: rgba(217, 83, 79, .15); color: var(--danger); }
+.npc-lib-empty { padding: 16px; text-align: center; color: var(--mute); }
+
+.npc-detail-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--mute); font-size: 15px; }
+.npc-detail-form { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+.npc-detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.npc-detail-header h3 { margin: 0; font-size: 18px; flex: 1; color: var(--text); }
+
+.npc-field { display: flex; flex-direction: column; gap: 6px; }
+.npc-field label { font-size: 12.5px; color: var(--mute); font-weight: 600; letter-spacing: .3px; }
+.npc-field input, .npc-field textarea, .npc-field select { background: var(--card); border: 1px solid var(--line); color: var(--text); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 13.5px; font-family: inherit; resize: vertical; transition: var(--transition); }
+.npc-field input:focus, .npc-field textarea:focus, .npc-field select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.2); }
+.npc-row { display: flex; gap: 12px; }
+.npc-row .npc-field { flex: 1; }
+.npc-field-wide  { flex: 2; }
+.npc-color-input { height: 38px; padding: 2px 6px; cursor: pointer; }
+.npc-add-btn     { margin-top: 8px; align-self: flex-start; }
+
+.npc-attrs { display: flex; flex-direction: column; gap: 8px; }
+.npc-attr-row { display: flex; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; transition: var(--transition); }
+.npc-attr-row:focus-within { border-color: var(--accent); }
+.npc-attr-row input { background: transparent; border: none; color: var(--text); font-size: 13.5px; padding: 0; }
+.npc-attr-row input:focus { outline: none; }
+.npc-attr-row .attr-name { flex: 1.2; }
+.npc-attr-row .attr-val  { flex: .8; font-weight: bold; }
+.npc-attr-row button { padding: 4px 8px; font-size: 11px; }
+
+.npc-dialogs { display: flex; flex-direction: column; gap: 8px; }
+.npc-dialog-row { display: flex; gap: 10px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 8px 10px; transition: var(--transition); }
+.npc-dialog-row:focus-within { border-color: var(--mute); box-shadow: var(--shadow-sm); }
+.npc-dialog-inner { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.npc-dialog-trigger { background: transparent; border: none; border-bottom: 1px dashed var(--line); color: var(--mute); font-size: 12px; padding: 0 0 4px; width: 100%; transition: var(--transition); }
+.npc-dialog-trigger:focus { outline: none; border-bottom-color: var(--accent); border-bottom-style: solid; color: var(--text); }
+.npc-dialog-row textarea { flex: 1; background: transparent; border: none; color: var(--text); font-size: 13px; font-family: inherit; resize: vertical; min-height: 40px; padding: 0; }
+.npc-dialog-row textarea:focus { outline: none; }
+.npc-dialog-row button { padding: 4px 8px; font-size: 11px; flex-shrink: 0; }
+
+.npc-dialog-row.used { opacity: .5; background: rgba(0,0,0,0.1); }
+.npc-dialog-row.used .npc-dialog-trigger, .npc-dialog-row.used textarea { text-decoration: line-through; color: var(--mute); }
+.item.npc-dialog-copy.used { opacity: .5; }
+.item.npc-dialog-copy.used .cd { text-decoration: line-through; }
+
+.dlg-used-btn { flex: none; background: transparent; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--mute); font-size: 13px; padding: 4px 8px; cursor: pointer; line-height: 1; transition: var(--transition); box-shadow: none; }
+.dlg-used-btn:hover { border-color: var(--open); color: var(--open); background: rgba(76, 201, 160, .05); }
+.dlg-used-btn.on { border-color: var(--open); color: var(--open); background: rgba(76, 201, 160, .15); font-weight: bold; }
+
+/* ═══════ 源自 library.css ═══════ */
 /* ==========================================================================
    6. library.css — 资料库、手册与卡片列表样式 (已移除硬编码颜色)
    ========================================================================== */
@@ -87,3 +463,65 @@
 /* 文本属性压缩行 (编辑模式) */
 .u-text-attr-row { display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px dashed var(--line); padding-bottom: 8px; margin-bottom: 8px; }
 .u-text-attr-row:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+
+/* ═══════ 源自 relation.css ═══════ */
+/* ==========================================================================
+   10. relation.css — 关系图谱专属样式 (已移除硬编码颜色)
+   ========================================================================== */
+.rel-layout { display: flex; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+.rel-page-wrapper { display: flex; flex-direction: column; height: 100%; padding: 0; }
+
+.rel-sidebar-left { width: 240px; flex-shrink: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; background: var(--panel); }
+.rel-canvas-wrap { flex: 1; position: relative; overflow: hidden; background: var(--bg); }
+.rel-canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.rel-sidebar-right { width: 380px; flex-shrink: 0; border-left: 1px solid var(--line); display: flex; flex-direction: column; background: var(--panel); }
+
+.rel-header { padding: 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; background: var(--panel); }
+.rel-header h3 { margin: 0; font-size: 16px; color: var(--text); }
+.rel-content { flex: 1; overflow-y: auto; padding: 16px; }
+.rel-no-padding { padding: 0; }
+
+.rel-char-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); cursor: pointer; transition: var(--transition); }
+.rel-char-item:hover { background: var(--card-hover); }
+.rel-char-name { font-size: 13.5px; color: var(--text); display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.rel-char-color { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); box-shadow: var(--shadow-sm); }
+.rel-char-item input[type="checkbox"] { cursor: pointer; width: 16px; height: 16px; accent-color: var(--accent); }
+
+.rel-controls { position: absolute; top: 16px; left: 16px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.rel-controls-row { display: flex; gap: 10px; }
+.rel-btn { padding: 8px 14px; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: var(--radius-sm); cursor: pointer; box-shadow: var(--shadow-sm); pointer-events: auto; transition: var(--transition); font-size: 13px; }
+.rel-btn:hover { background: var(--card-hover); border-color: var(--mute); transform: translateY(-1px); }
+.rel-btn.active { background: var(--open); border-color: var(--open); color: #fff; font-weight: bold; }
+
+.rel-panel { background: var(--panel); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--line); pointer-events: auto; box-shadow: var(--shadow-md); }
+.rel-flex-col { flex-direction: column; gap: 10px; width: fit-content; }
+.rel-panel-title { font-size: 12.5px; color: var(--mute); font-weight: bold; margin-bottom: 4px; }
+
+.rel-list-hint { text-align: center; margin-top: 40px; color: var(--mute); font-size: 14px; }
+.rel-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px; box-shadow: var(--shadow-sm); transition: var(--transition); }
+.rel-card:hover { border-color: var(--mute); box-shadow: var(--shadow-md); }
+.rel-card-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.rel-card-arrow { font-weight: bold; flex-shrink: 0; color: var(--accent); }
+.rel-card-select { flex: 1; min-width: 0; padding: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); transition: var(--transition); }
+.rel-card-select:focus { border-color: var(--accent); outline: none; }
+.rel-card-input { flex: 1; min-width: 0; padding: 8px 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 13.5px; transition: var(--transition); }
+.rel-card-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.2); }
+
+.rel-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.rel-tag { padding: 4px 12px; font-size: 12.5px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--mute); cursor: pointer; transition: var(--transition); }
+.rel-tag:hover { color: var(--text); border-color: var(--mute); background: var(--card-hover); }
+.rel-tag-sm { padding: 3px 10px; font-size: 11.5px; }
+
+.mb-10 { margin-bottom: 12px; } .mb-0 { margin-bottom: 0; } .mt-4 { margin-top: 6px; }
+
+.rel-btn-add { padding: 8px 16px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 500; }
+.rel-btn-danger { padding: 8px 14px; border-radius: var(--radius-sm); font-size: 12.5px; cursor: pointer; flex-shrink: 0; }
+.rel-btn-danger.full { width: 100%; padding: 8px; margin-top: 4px; }
+
+.rel-popup { position: absolute; background: var(--panel); border: 1px solid var(--line); padding: 16px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); z-index: 20; width: 280px; }
+.rel-popup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.rel-popup-title { font-weight: bold; font-size: 14px; color: var(--text); }
+.rel-popup-close { background: none; border: none; color: var(--mute); cursor: pointer; font-size: 16px; box-shadow: none; padding: 0; }
+.rel-popup-close:hover { color: var(--danger); background: transparent; transform: scale(1.1); }
+.rel-popup-actions { display: flex; gap: 8px; flex-direction: column; }
+.rel-popup-input { width: 100%; box-sizing: border-box; margin-bottom: 8px; }

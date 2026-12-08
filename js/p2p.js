@@ -1,7 +1,7 @@
 // js/p2p.js — PeerJS 多人协作、数据验证与安全同步
 import {
   D, migrate, saveData, hasLocalReadFailure
-} from './data.js';
+} from './base/data.js';
 import { toast, copyText } from './core.js';
 
 const byId = id => document.getElementById(id);
