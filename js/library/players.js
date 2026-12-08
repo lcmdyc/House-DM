@@ -568,7 +568,7 @@ function writeDetailInput(target, context) {
 
   if (field) {
     const allowed = type === 'player'
-      ? ['name', 'gender', 'ho', 'disposition', 'color', 'identity', 'dmNote']
+      ? ['name', 'gender', 'ho', 'disposition', 'color', 'identity', 'dmNote', 'chip']
       : ['name', 'gender', 'category', 'disposition', 'color', 'desc', 'dmNote'];
 
     if (!allowed.includes(field)) return false;

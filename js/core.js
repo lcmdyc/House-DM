@@ -164,9 +164,9 @@ export function chipHtml(index) {
   const character = characterName(index);
   const ho = String(D.bg[index]?.ho || '').trim();
   const player = pname(index);
-  const text = character ? [...character][0] :
-    ho ? ([...ho].length <= 2 ? ho : [...ho][0]) :
-    [...player][0] || '?';
+  // HOUSE_DM_CHIP_V1：有自定义棋子字就用它，否则取玩家标签首字
+  const custom = String(D.bg[index]?.chip ?? '').trim();
+  const text = custom ? [...custom][0] : [...player.trim()][0] || '?';
 
   const title = character ? playerDisplayName(index) :
     ho ? `${ho} (${player})` : player;

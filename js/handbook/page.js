@@ -1,6 +1,7 @@
 // HOUSE_DM_HANDBOOK_PAGE_V1
 // 独立「手册」页：可编辑的 DM 模组文件，文档与存档双向联动。
 import { D, esc, pname, pcolor, characterName, MOD_SECTIONS, SIDES, DOOR_T, doorSym } from '../base/data.js';
+import { listOf, setList } from '../base/entries.js';
 import { uiState, toast, flattenEvents, createLazySave, moduleFileBase } from '../core.js';
 
 const PAGE_ID = 'pageHandbook';
@@ -247,14 +248,25 @@ function listHtml(ctx, arr) {
     ? '<ul class="hbp-list">' + items.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
 }
 
+// HOUSE_DM_HB_TAGS_V1
+// 每一条「若」「则」各占一行，各带自己的抬头标签；编辑时逐条写回存档。
 function entryRows(ctx, n) {
-  const c = fld(ctx, 'ml', () => n.cond, v => { n.cond = v; });
-  const r = fld(ctx, 'ml', () => n.result, v => { n.result = v; });
-  if (!c && !r) return '';
-  return '<div class="hbp-entry">' +
-    (c ? '<div class="hbp-row"><b class="hbp-tag hbp-c">若</b>' + c + '</div>' : '') +
-    (r ? '<div class="hbp-row"><b class="hbp-tag hbp-r">则</b>' + r + '</div>' : '') +
-    '</div>';
+  const rows = kind => listOf(n, kind).map((_, i) => {
+    const f = fld(ctx, 'ml',
+      () => listOf(n, kind)[i] ?? '',
+      v => {
+        const list = listOf(n, kind);
+        list[i] = v;
+        setList(n, kind, list);
+      });
+    if (!f) return '';
+    const cond = kind === 'cond';
+    return '<div class="hbp-row"><b class="hbp-tag hbp-' + (cond ? 'c' : 'r') + '">' +
+      (cond ? '若' : '则') + '</b>' + f + '</div>';
+  }).join('');
+
+  const html = rows('cond') + rows('result');
+  return html ? '<div class="hbp-entry">' + html + '</div>' : '';
 }
 
 // ── 章节 ──────────────────────────────────────────────────

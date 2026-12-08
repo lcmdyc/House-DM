@@ -898,22 +898,13 @@ input[data-attr-wheel] {
   display: flex; flex-direction: column; gap: 10px;
 }
 
-/* HOUSE_DM_AUTOSIZE_V1 ─ 模组事项页文本框自动高度：空 = 一行，有字自动撑开 */
-#pageModule textarea {
+/* HOUSE_DM_AUTOSIZE_V2 ─ 全站文本框自动高度（由 js/ui/autosize.js 打标记）
+   取代 V1 里只针对 #pageModule 的规则；!important 用于压过各处固定
+   min-height 与内联 resize／min-height。 */
+textarea[data-autosize] {
   min-height: 0 !important;
-  height: auto;
   resize: none !important;
-  overflow-y: hidden;
-  line-height: 1.7;
-  padding-top: 6px;
-  padding-bottom: 6px;
-  box-sizing: border-box;
-}
-#modReader .rd-textarea,
-.ed-detail,
-.ent-line .ent-ta,
-.ent-ta {
-  min-height: 0 !important;
+  overflow-y: hidden !important;
 }
 
 /* HOUSE_DM_EDIT_DRAG_V1 ─ 编辑视图拖拽排序 */
@@ -935,3 +926,7 @@ input[data-attr-wheel] {
 .ed-group.mm-dragging, .ed-ev-card.mm-dragging, .ent-card.mm-dragging {
   opacity: .4; outline: 2px dashed var(--accent);
 }
+
+/* HOUSE_DM_HB_TAGS_V1 ─ 手册里多条若／则的行间距 */
+.hbp-entry .hbp-row + .hbp-row { margin-top: 1.5mm; }
+.hbp-entry .hbp-row .hbp-tag { margin-top: .6mm; }

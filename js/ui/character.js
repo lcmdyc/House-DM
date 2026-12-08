@@ -517,6 +517,14 @@ export function renderEntityDetailHtml({
         ${fieldControl('disposition', disposition, { edit: isEdit })}
       </div>
 
+      ${isPlayer ? `<div class="ib-field" style="min-width:60px;max-width:80px">
+        <label title="地图房间卡上的棋子文字；留空则用玩家标签首字">棋子字</label>
+        <input data-detail-field="chip" maxlength="2"
+          value="${esc(entity?.chip ?? '')}"
+          placeholder="${esc([...String(D.players[idx] ?? '').trim()][0] || '?')}"
+          ${disabled}>
+      </div>` : ''}
+
       <div class="ib-sep"></div>
       <div class="ib-field" style="min-width:130px">
         <label>当前所在房间</label>

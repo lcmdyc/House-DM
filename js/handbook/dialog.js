@@ -8,6 +8,7 @@ import {
   toast, flattenEvents, lostEventIds, getAllItems, moduleFileBase
 } from '../core.js';
 import { HB_CSS, HB_DUP, dmBookCss, DM_MODULE_STYLE } from './dialog-css.js';
+import { listOf } from '../base/entries.js';
 
 const byId = id => document.getElementById(id);
 const sameId = (a, b) => String(a) === String(b);
@@ -157,17 +158,18 @@ function section(title, content) {
   return `<section class="ch"><div class="part">${esc(title)}</div>${content}</section>`;
 }
 
+// HOUSE_DM_HB_TAGS_V1：多条「若」「则」逐条输出，各带【若】【则】抬头
 function outcomesHtml(list) {
-  return array(list).filter(outcome =>
-    hasText(outcome.cond) || hasText(outcome.result)
-  ).map(outcome => {
-    const condition = hasText(outcome.cond)
-      ? `<div class="hb-outcome-row"><b>【若】</b>${esc(outcome.cond)}</div>`
+  return array(list).map(outcome => {
+    const rows = [
+      ...listOf(outcome, 'cond').filter(hasText).map(v => ['若', v]),
+      ...listOf(outcome, 'result').filter(hasText).map(v => ['则', v])
+    ];
+    return rows.length
+      ? `<div class="hb-outcome">${rows.map(([label, value]) =>
+          `<div class="hb-outcome-row"><b>【${label}】</b>${esc(value)}</div>`
+        ).join('')}</div>`
       : '';
-    const result = hasText(outcome.result)
-      ? `<div class="hb-outcome-row"><b>【则】</b>${esc(outcome.result)}</div>`
-      : '';
-    return `<div class="hb-outcome">${condition}${result}</div>`;
   }).join('');
 }
 
