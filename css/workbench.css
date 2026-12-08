@@ -599,3 +599,49 @@ body.edit .cell:hover .add { display: flex; }
 }
 .oc-tag.cond   { background: var(--accent); }
 .oc-tag.result { background: var(--open); }
+
+/* HOUSE_DM_STRIP_3COL_V1 */
+/* 玩家与 NPC 快捷栏：统一一行 3 项属性，单行省略不折行，大幅降低卡片纵向高度 */
+#strip .sthead,
+#npcStrip .sthead {
+  width: 168px;
+}
+
+.pc,
+.nc,
+.npc-strip-empty {
+  width: 168px;
+}
+
+.pc .pn-row select.prm {
+  width: 56px;
+}
+
+:is(.pc, .nc) .as {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px 5px;
+  font-size: 10.5px;
+  margin-top: 2px;
+}
+
+:is(.pc, .nc) .as span {
+  min-width: 0;
+  gap: 2px;
+  padding: 1px 2px;
+  white-space: nowrap;
+}
+
+:is(.pc, .nc) .as span > i {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: normal;
+}
+
+:is(.pc, .nc) .as span > b {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}

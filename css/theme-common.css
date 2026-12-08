@@ -195,9 +195,15 @@ html[data-tint]{
   --paper-warm:color-mix(in srgb,var(--card) 88%,#c9a050 12%);
 }
 
-/* ── 字体 ── */
-html[data-tint] body{font-family:var(--s-font,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif)}
-html[data-tint] :is(button,input,textarea,select){font-family:inherit}
+/* ── 字体（与手册共享 ZeoSeven 字体体系） ── */
+html[data-theme] body{font-family:var(--s-font,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif)}
+html[data-theme] :is(button,input,textarea,select){font-family:inherit}
+html[data-theme] :is(header h1,.tab-btn,.card h3,.u-card-title,.detail-section-head,.mm-root-title,.rd-titlebar h2,.entity-side-title,.rel-header h3){
+  font-family:var(--s-font-head, inherit);
+}
+html[data-theme] :is(#logList,#rsActions,.tour-hint-key kbd,code){
+  font-family:var(--s-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+}
 
 /* ── 输入控件（不加 !important，保留透明输入框的原设计） ── */
 [data-tint] :is(textarea,input[type="text"],input:not([type]),input[type="number"],select){

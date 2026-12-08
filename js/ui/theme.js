@@ -1,119 +1,118 @@
-// HOUSE_DM_SKINS_V1
-// js/theme.js — 界面风格（配色）切换。
-// data-theme 仍然只有 dark / light，既有样式继续按它工作；
-// data-skin 记录具体风格；非原版风格额外带 data-tint，由 css/skins.css 接管细节。
+// HOUSE_DM_UNIFIED_DESIGN_V2
+// js/ui/theme.js — 界面风格（配色 + 字体）统一管理系统
+// 与手册页共享 10 套美学体系与 ZeoSeven 字体配置。
 import { toast } from '../core.js';
+import { TYPE_PROFILES, ensureProfileFonts } from './fonts.js';
 
 const KEY = 'trpg_theme';
-const SERIF = '"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif';
-const MONO = '"Courier New","Noto Sans Mono CJK SC","NSimSun","SimSun",monospace';
-const GEORGIA = 'Georgia,"Palatino Linotype","Noto Serif SC","Songti SC",serif';
 
+// 10 套全站统一美学主题（键名与手册完全对齐；保留 cyber 别名兼容旧存档）
 export const SKINS = {
   dark: {
-    name: '🌙 深色（原版）', base: 'dark',
+    name: '🌲 森系暗夜（默认）', base: 'dark', profile: 'archive',
     c: {
-      bg: '#171c1a', panel: '#1c221f', card: '#232b26', hover: '#2a352e',
-      line: '#354139', text: '#e1e8df', mute: '#a0ad9d', accent: '#9bbca5',
-      danger: '#e2978b', item: '#8abbd0', clue: '#d8b477', npc: '#bba5ce',
-      door: '#c8ae82', open: '#97c5a2', lock: '#e2978b', out: '#b8aa97',
-      in: '#a0afd5', grid: 'rgba(155,188,165,0.045)'
+      bg: '#141917', panel: '#1a211e', card: '#212a26', hover: '#29352f',
+      line: '#33423a', text: '#e3eae2', mute: '#94a597', accent: '#8fb89c',
+      danger: '#e08679', item: '#7bb5cc', clue: '#dbb46c', npc: '#b89ed0',
+      door: '#c7ab7c', open: '#7ec498', lock: '#e08679', out: '#b3a592',
+      in: '#93a6d6', grid: 'rgba(143,184,156,0.045)'
     }
   },
   light: {
-    name: '☀️ 浅色（原版）', base: 'light',
+    name: '🌿 森系纸面（浅色）', base: 'light', profile: 'archive',
     c: {
-      bg: '#f5f5f3', panel: '#fafaf8', card: '#ffffff', hover: '#f0f4ec',
-      line: '#e0e6dc', text: '#29372f', mute: '#6f7c69', accent: '#416958',
-      danger: '#ad514a', item: '#287b9b', clue: '#986b2f', npc: '#806397',
-      door: '#947344', open: '#397653', lock: '#ad514a', out: '#796d5c',
-      in: '#596fa1', grid: 'rgba(65,105,88,0.045)'
-    }
-  },
-  cyber: {
-    name: '🔷 科技未来', base: 'dark',
-    c: {
-      bg: '#0a0e16', panel: '#0e1420', card: '#131b2a', hover: '#1a2436',
-      line: '#223049', text: '#d4e4f4', mute: '#7d92ad', accent: '#00c8e6',
-      danger: '#ff6b7b', item: '#4db8ff', clue: '#ffc857', npc: '#b58cff',
-      door: '#d9a85c', open: '#3ee0a8', lock: '#ff6b7b', out: '#a6a08f',
-      in: '#7f8dff'
-    }
-  },
-  neon: {
-    name: '🌆 霓虹赛博', base: 'dark',
-    c: {
-      bg: '#0c0914', panel: '#120d20', card: '#1a1330', hover: '#241a42',
-      line: '#36264f', text: '#f1e8ff', mute: '#a08cc6', accent: '#ff3fa4',
-      danger: '#ff5470', item: '#2fe3ff', clue: '#ffd447', npc: '#b777ff',
-      door: '#ffb36b', open: '#34ffb0', lock: '#ff5470', out: '#b5a3c9',
-      in: '#7d8bff'
+      bg: '#f2f4ef', panel: '#f8faf6', card: '#ffffff', hover: '#ebf1e7',
+      line: '#d8e2d4', text: '#233028', mute: '#667668', accent: '#3b6854',
+      danger: '#b84a42', item: '#267596', clue: '#9c6a22', npc: '#7a5996',
+      door: '#8e6d3b', open: '#2f7a52', lock: '#b84a42', out: '#756958',
+      in: '#4d669e', grid: 'rgba(59,104,84,0.045)'
     }
   },
   minimal: {
-    name: '⬜ 简约', base: 'light',
+    name: '⬜ 现代极简', base: 'light', profile: 'modern',
     c: {
-      bg: '#f5f5f5', panel: '#fafafa', card: '#ffffff', hover: '#f0f0f0',
-      line: '#e3e3e3', text: '#1f1f1f', mute: '#777777', accent: '#2b2b2b',
-      danger: '#c0392b', item: '#2b7bb9', clue: '#a8741a', npc: '#7b5ea7',
-      door: '#8a6d3b', open: '#2e8b57', lock: '#c0392b', out: '#777777',
-      in: '#4a62b5'
+      bg: '#f4f4f5', panel: '#fafafa', card: '#ffffff', hover: '#efeff1',
+      line: '#e2e2e6', text: '#18181b', mute: '#71717a', accent: '#27272a',
+      danger: '#dc2626', item: '#0284c7', clue: '#ca8a04', npc: '#7c3aed',
+      door: '#854d0e', open: '#16a34a', lock: '#dc2626', out: '#71717a',
+      in: '#4f46e5'
+    }
+  },
+  tech: {
+    name: '🔷 科技未来', base: 'dark', profile: 'tech',
+    c: {
+      bg: '#090d14', panel: '#0e1520', card: '#131d2b', hover: '#1a273a',
+      line: '#23344d', text: '#d8e8f8', mute: '#7a93b0', accent: '#00c8e8',
+      danger: '#ff6478', item: '#38b6ff', clue: '#ffc845', npc: '#a985ff',
+      door: '#daa858', open: '#2ee5a8', lock: '#ff6478', out: '#8e9aaf',
+      in: '#6e85ff'
+    }
+  },
+  neon: {
+    name: '🌆 霓虹赛博', base: 'dark', profile: 'tech',
+    c: {
+      bg: '#0b0813', panel: '#120d1f', card: '#1a132d', hover: '#251b3f',
+      line: '#38285c', text: '#f2e8ff', mute: '#9d88c4', accent: '#ff3ea5',
+      danger: '#ff4f6d', item: '#26e6ff', clue: '#ffd43b', npc: '#bd7aff',
+      door: '#ffae5c', open: '#2effad', lock: '#ff4f6d', out: '#b09ec7',
+      in: '#7888ff'
     }
   },
   ancient: {
-    name: '🏮 古风', base: 'light', font: SERIF,
+    name: '🏮 东方古风', base: 'light', profile: 'ancient',
     c: {
-      bg: '#ede1c3', panel: '#f4ead0', card: '#faf2dc', hover: '#f0e3c2',
-      line: '#d6c59a', text: '#2c2118', mute: '#7a6850', accent: '#9b2d20',
-      danger: '#b03a2e', item: '#3b7a86', clue: '#a97b12', npc: '#7a5a8c',
-      door: '#8a6a3a', open: '#4a7c59', lock: '#9b2d20', out: '#7a6a55',
-      in: '#4a6a9a'
+      bg: '#ece0c6', panel: '#f4ead4', card: '#faf3e3', hover: '#efe2c4',
+      line: '#d5c29d', text: '#2b2017', mute: '#78644e', accent: '#9a2b1f',
+      danger: '#b33628', item: '#2f6f7e', clue: '#a67614', npc: '#735085',
+      door: '#876536', open: '#3f7852', lock: '#9a2b1f', out: '#786652',
+      in: '#436291'
     }
   },
   western: {
-    name: '🎩 欧美', base: 'light', font: GEORGIA,
+    name: '🎩 古典欧美', base: 'light', profile: 'editorial',
     c: {
-      bg: '#f6f1e6', panel: '#faf6ec', card: '#fffdf7', hover: '#f3ecdb',
-      line: '#ddd0b4', text: '#29251f', mute: '#6e6556', accent: '#7b1e2e',
-      danger: '#a3322f', item: '#2f6f8f', clue: '#9a6b14', npc: '#6e4a8a',
-      door: '#8c6a3a', open: '#3d7a52', lock: '#a3322f', out: '#6e6556',
-      in: '#42619b'
+      bg: '#f3ede0', panel: '#f9f5eb', card: '#fffdf8', hover: '#efe7d6',
+      line: '#d9cbb2', text: '#26211c', mute: '#6e6355', accent: '#7a1f2e',
+      danger: '#a62c29', item: '#2b6a8a', clue: '#9c6b16', npc: '#694685',
+      door: '#8a6638', open: '#35754d', lock: '#a62c29', out: '#6e6355',
+      in: '#3e5c96'
     }
   },
   gothic: {
-    name: '🦇 哥特恐怖', base: 'dark', font: SERIF,
+    name: '🦇 哥特恐怖', base: 'dark', profile: 'editorial',
     c: {
-      bg: '#0f0c0b', panel: '#161111', card: '#1e1716', hover: '#2a1f1d',
-      line: '#3a2a27', text: '#dacfc1', mute: '#8f8274', accent: '#c0303b',
-      danger: '#e0605e', item: '#6fa3b5', clue: '#c9a45c', npc: '#a88cba',
-      door: '#b8955a', open: '#6fae88', lock: '#e0605e', out: '#9b8b7a',
-      in: '#8a96cf'
+      bg: '#0e0b0b', panel: '#161111', card: '#1f1717', hover: '#2b1f1f',
+      line: '#3d2b2b', text: '#e2d7c9', mute: '#948476', accent: '#c9323d',
+      danger: '#e35d5b', item: '#6ba3b8', clue: '#cfa657', npc: '#ad8cc2',
+      door: '#bd9658', open: '#68ab83', lock: '#e35d5b', out: '#9c8b7a',
+      in: '#8795cf'
     }
   },
   typewriter: {
-    name: '⌨️ 复古打字机', base: 'light', font: MONO,
+    name: '⌨️ 复古打字机', base: 'light', profile: 'typewriter',
     c: {
-      bg: '#e8e2d0', panel: '#eee8d6', card: '#f5f0e0', hover: '#ece5cf',
-      line: '#b9b29a', text: '#2a2a28', mute: '#6b685d', accent: '#2d4a6b',
-      danger: '#a02a2a', item: '#2d6b8a', clue: '#8f6a12', npc: '#6a4f87',
-      door: '#7f6a3c', open: '#3c7a4e', lock: '#a02a2a', out: '#6b685d',
-      in: '#3d5a99'
+      bg: '#e5dfd0', panel: '#ede8da', card: '#f5f1e4', hover: '#e8e2d2',
+      line: '#bfb8a4', text: '#242422', mute: '#66635a', accent: '#2b4c6f',
+      danger: '#9e2a2b', item: '#286684', clue: '#8c6815', npc: '#644a80',
+      door: '#7a653a', open: '#36754a', lock: '#9e2a2b', out: '#66635a',
+      in: '#3a5794'
     }
   },
   grimoire: {
-    name: '📜 魔法书', base: 'dark', font: SERIF,
+    name: '📜 秘法典籍', base: 'dark', profile: 'ancient',
     c: {
-      bg: '#1a130c', panel: '#221810', card: '#2b2015', hover: '#37291b',
-      line: '#4b3722', text: '#ecdcc0', mute: '#a28b69', accent: '#d4a63a',
-      danger: '#d9695a', item: '#78b0c4', clue: '#e0b84d', npc: '#b896c9',
-      door: '#c9a063', open: '#7fb585', lock: '#d9695a', out: '#a89478',
-      in: '#8f9fd6'
+      bg: '#16110c', panel: '#1f1710', card: '#281e15', hover: '#34271b',
+      line: '#4a3724', text: '#eee0c6', mute: '#a38d6d', accent: '#d6a63e',
+      danger: '#dc6858', item: '#74b0c7', clue: '#e6bc4c', npc: '#bc96cf',
+      door: '#cca162', open: '#7cb584', lock: '#dc6858', out: '#a89376',
+      in: '#8d9ed6'
     }
   }
 };
 
-// 兼容旧导出名。
 export const THEMES = SKINS;
+
+const LEGACY_MAP = { cyber: 'tech' };
 
 const MAP = {
   bg: '--bg', panel: '--panel', card: '--card', hover: '--card-hover',
@@ -125,7 +124,6 @@ const MAP = {
 
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 
-// 在给定底色上选黑或白文字。
 function ink(hex) {
   const [r, g, b] = rgb(hex).map(v => {
     v /= 255;
@@ -136,14 +134,25 @@ function ink(hex) {
 
 let current = 'dark';
 
+export function normalizeSkinKey(id) {
+  const mapped = LEGACY_MAP[id] || id;
+  return Object.hasOwn(SKINS, mapped) ? mapped : 'dark';
+}
+
+export function getCurrentSkin() {
+  return current;
+}
+
 export function setSkin(id) {
-  const key = Object.hasOwn(SKINS, id) ? id : 'dark';
+  const key = normalizeSkinKey(id);
   const skin = SKINS[key];
   const root = document.documentElement;
   const previousSkin = root.getAttribute('data-skin');
   const previousBase = root.getAttribute('data-theme');
 
-  // 行内变量优先级最高，直接覆盖任何 CSS 文件。
+  ensureProfileFonts(skin.profile);
+  const typo = TYPE_PROFILES[skin.profile] || TYPE_PROFILES.archive;
+
   for (const [name, property] of Object.entries(MAP)) {
     if (skin.c[name]) root.style.setProperty(property, skin.c[name]);
   }
@@ -154,8 +163,9 @@ export function setSkin(id) {
   }
   root.style.setProperty('--s-onaccent', ink(skin.c.accent));
   root.style.setProperty('--s-onopen', ink(skin.c.open));
-  if (skin.font) root.style.setProperty('--s-font', skin.font);
-  else root.style.removeProperty('--s-font');
+  root.style.setProperty('--s-font', typo.ui);
+  root.style.setProperty('--s-font-head', typo.head);
+  root.style.setProperty('--s-font-mono', typo.mono);
 
   root.setAttribute('data-theme', skin.base);
   root.setAttribute('data-skin', key);
@@ -180,8 +190,6 @@ export function setSkin(id) {
   return key;
 }
 
-// 旧入口：app.js 启动时会用 data-theme（dark/light）调用它。
-// 若当前风格的底色与传入值一致，就保持当前风格，不被重置。
 export function applyTheme(name) {
   if ((name === 'dark' || name === 'light') &&
       SKINS[current]?.base === name) {
@@ -212,7 +220,7 @@ function mountSelect() {
 
   const label = document.createElement('label');
   label.className = 'hint';
-  label.title = '切换界面风格';
+  label.title = '切换界面与默认手册风格';
   label.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
   label.append('🎨 风格 ', select);
 
@@ -224,7 +232,7 @@ function mountSelect() {
 let stored = 'dark';
 try {
   const value = localStorage.getItem(KEY);
-  if (Object.hasOwn(SKINS, value)) stored = value;
+  if (value) stored = normalizeSkinKey(value);
 } catch (_) { /* 忽略 */ }
 
 setSkin(stored);

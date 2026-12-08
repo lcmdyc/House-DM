@@ -3,6 +3,8 @@
 import { D, esc, pname, pcolor, characterName, MOD_SECTIONS, SIDES, DOOR_T, doorSym } from '../base/data.js';
 import { listOf, setList } from '../base/entries.js';
 import { uiState, toast, flattenEvents, createLazySave, moduleFileBase } from '../core.js';
+import { getCurrentSkin, normalizeSkinKey } from '../ui/theme.js';
+import { TYPE_PROFILES, ensureProfileFonts, profileFontLinksHtml } from '../ui/fonts.js';
 
 const PAGE_ID = 'pageHandbook';
 const TAB_ID = 'tabHandbook';
@@ -757,47 +759,68 @@ function updateBanner() {
 
 const docClass = () => 'hbp-paper hbp-' + paper + (uiState.edit ? ' hbp-edit' : '');
 
-// HOUSE_DM_HBP_THEMES_V1
-// 风格切换。字体：先用系统字体栈；在 ZS_FONTS 填入 ZeoSeven 字体 ID 即可加载网络字体。
-// ID 取自 fonts.zeoseven.com/items/<ID>/ 的网址；body/head/mono 是该字体的 font-family 名称。
-// 示例：ancient: { ids: [123], body: '"字体名"', head: '"字体名"' }
+// HOUSE_DM_HBP_UNIFIED_THEMES_V2
+// 手册风格：支持「auto（跟随界面风格）」及全部 10 套独立书稿模板，与 UI 共享 fonts.js 字体引擎。
 const THEMES = {
-  minimal: '简约', tech: '科技未来', ancient: '古风',
-  western: '欧美', gothic: '哥特恐怖', typewriter: '复古打字机'
+  auto: '🔗 跟随界面风格（自动）',
+  dark: '🌲 森系暗夜',
+  light: '🌿 森系纸面',
+  minimal: '⬜ 现代极简',
+  tech: '🔷 科技未来',
+  neon: '🌆 霓虹赛博',
+  ancient: '🏮 东方古风',
+  western: '🎩 古典欧美',
+  gothic: '🦇 哥特恐怖',
+  typewriter: '⌨️ 复古打字机',
+  grimoire: '📜 秘法典籍'
 };
-const ZS_FONTS = {
-  tech: { ids: [469, 470], body: '"Geist"', head: '"Geist"', mono: '"Geist Mono"' }
-  // minimal: { ids: [], body: '', head: '' },
-  // ancient: { ids: [], body: '', head: '' },
-  // western: { ids: [], body: '', head: '' },
-  // gothic: { ids: [], body: '', head: '' },
-  // typewriter: { ids: [], body: '' }
+
+const HBP_PROFILE_BY_THEME = {
+  dark: 'archive',
+  light: 'archive',
+  minimal: 'modern',
+  tech: 'tech',
+  neon: 'tech',
+  ancient: 'ancient',
+  western: 'editorial',
+  gothic: 'editorial',
+  typewriter: 'typewriter',
+  grimoire: 'ancient'
 };
-const ZS_URL = id => 'https://fontsapi.zeoseven.com/' + id + '/main/result.css';
-let theme = 'minimal';
+
+let themeMode = 'auto';
 try {
   const saved = localStorage.getItem('house_dm_hbp_theme');
-  if (Object.hasOwn(THEMES, saved)) theme = saved;
+  if (saved && Object.hasOwn(THEMES, saved)) themeMode = saved;
 } catch (e) { /* 忽略 */ }
 
+function resolvedTheme() {
+  return themeMode === 'auto'
+    ? normalizeSkinKey(getCurrentSkin?.() || document.documentElement.getAttribute('data-skin') || 'dark')
+    : themeMode;
+}
+
 function themeVarCss() {
-  const z = ZS_FONTS[theme];
-  if (!z) return '';
-  const v = [];
-  if (z.body) v.push('--zs-body:' + z.body);
-  if (z.head) v.push('--zs-head:' + z.head);
-  if (z.mono) v.push('--zs-mono:' + z.mono);
-  return v.length ? '.hbp-paper[data-hbp-theme="' + theme + '"]{' + v.join(';') + '}' : '';
+  const active = resolvedTheme();
+  const profileKey = HBP_PROFILE_BY_THEME[active] || 'archive';
+  const p = TYPE_PROFILES[profileKey] || TYPE_PROFILES.archive;
+  return `.hbp-paper[data-hbp-theme="${active}"]{--f-body:${p.body};--f-head:${p.head};--f-mono:${p.mono}}`;
 }
 
 function themeLinks() {
-  return (ZS_FONTS[theme]?.ids || []).map(id =>
-    '<link rel="stylesheet" href="' + ZS_URL(id) + '">').join('');
+  const active = resolvedTheme();
+  const profileKey = HBP_PROFILE_BY_THEME[active] || 'archive';
+  return profileFontLinksHtml(profileKey);
 }
 
 function applyTheme() {
+  const active = resolvedTheme();
+  const profileKey = HBP_PROFILE_BY_THEME[active] || 'archive';
+  ensureProfileFonts(profileKey);
+
   const doc = byId('hbpDoc');
-  if (doc) doc.dataset.hbpTheme = theme;
+  if (doc) doc.dataset.hbpTheme = active;
+
   let vars = byId('hbpThemeVars');
   if (!vars) {
     vars = document.createElement('style');
@@ -805,32 +828,35 @@ function applyTheme() {
     document.head.append(vars);
   }
   vars.textContent = themeVarCss();
-  (ZS_FONTS[theme]?.ids || []).forEach(id => {
-    const href = ZS_URL(id);
-    if ([...document.querySelectorAll('link[data-hbp-font]')].some(l => l.href === href)) return;
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = href;
-    link.dataset.hbpFont = '1';
-    document.head.append(link);
-  });
 }
 
 const THEME_CSS = `
-.hbp-paper[data-hbp-theme]{background:var(--paper);color:var(--ink);
-  font-family:var(--zs-body),var(--f-body);line-height:var(--lh);
-  font-kerning:normal;text-rendering:optimizeLegibility}
+.hbp-paper[data-hbp-theme]{
+  background:var(--paper);color:var(--ink);
+  font-family:var(--f-body);line-height:var(--lh);
+  border:1px solid var(--frame-bd, transparent);
+  box-shadow:var(--page-shadow, 0 8px 32px rgba(0,0,0,.32));
+  font-kerning:normal;text-rendering:optimizeLegibility;
+  transition:background-color .22s ease, color .22s ease, border-color .22s ease;
+}
 .hbp-paper[data-hbp-theme] :is(h1,h2,h3,h4,.hbp-part,.hbp-board-t,.hbp-h,.hbp-lab,.hbp-sub){
-  font-family:var(--zs-head),var(--f-head);color:var(--ink-h)}
+  font-family:var(--f-head);color:var(--ink-h);
+}
 .hbp-paper[data-hbp-theme] .hbp-prose p{text-align:var(--ta);text-wrap:pretty;line-break:strict}
 .hbp-paper[data-hbp-theme] :is(.hbp-line,.hbp-kv b,.hbp-timeline){font-family:inherit}
+.hbp-paper[data-hbp-theme] :is(.hbp-meta2,.hbp-timeline){font-family:var(--f-mono, inherit);font-size:8.5pt}
 .hbp-paper[data-hbp-theme] :is(.hbp-part,.hbp-board-t,.hbp-h3,.hbp-prose .hbp-h){font-style:var(--hs)}
-.hbp-paper[data-hbp-theme] .hbp-cover{border:var(--cover-bd);box-shadow:var(--glow)}
+.hbp-paper[data-hbp-theme] .hbp-cover{
+  border:var(--cover-bd);box-shadow:var(--glow);
+  background:var(--cover-bg, transparent);border-radius:var(--cover-r, 0);
+}
 .hbp-paper[data-hbp-theme] .hbp-cover h1{letter-spacing:var(--ls);font-style:var(--hs)}
-.hbp-paper[data-hbp-theme] .hbp-sub{color:var(--ink2)}
+.hbp-paper[data-hbp-theme] .hbp-sub{color:var(--accent);font-weight:600}
 .hbp-paper[data-hbp-theme] :is(.hbp-meta,.hbp-author,.hbp-meta2,.hbp-timeline,.hbp-legend){color:var(--ink2)}
-.hbp-paper[data-hbp-theme] .hbp-part{letter-spacing:var(--ls);border-color:var(--accent);
-  text-shadow:var(--glow)}
+.hbp-paper[data-hbp-theme] .hbp-part{
+  letter-spacing:var(--ls);border-color:var(--accent);
+  text-shadow:var(--glow);background:var(--part-bg, transparent);
+}
 .hbp-paper[data-hbp-theme] .hbp-board-t::after{border-bottom-color:var(--accent)}
 .hbp-paper[data-hbp-theme] .hbp-h3{border-bottom-color:var(--rule)}
 .hbp-paper[data-hbp-theme] .hbp-h4{border-left-color:var(--accent)}
@@ -839,66 +865,126 @@ const THEME_CSS = `
 .hbp-paper[data-hbp-theme] .hbp-lab{color:var(--accent)}
 .hbp-paper[data-hbp-theme] .hbp-doors{color:var(--ink2);border-color:var(--rule)}
 .hbp-paper[data-hbp-theme] :is(.hbp-entity,.hbp-item){border-bottom-color:var(--rule)}
-.hbp-paper[data-hbp-theme] .hbp-no{background:var(--accent);color:var(--paper);border-radius:var(--radius)}
-.hbp-paper[data-hbp-theme] .hbp-kind{border-color:var(--ink2);color:var(--ink2)}
-.hbp-paper[data-hbp-theme] :is(.hbp-note,.hbp-dm){background:var(--note-bg);color:var(--note);
-  border-color:var(--note)}
+.hbp-paper[data-hbp-theme] .hbp-no{background:var(--accent);color:var(--on-accent, var(--paper));border-radius:var(--radius)}
+.hbp-paper[data-hbp-theme] .hbp-kind{border-color:var(--rule);color:var(--ink2);background:var(--tag-bg, transparent)}
+.hbp-paper[data-hbp-theme] :is(.hbp-note,.hbp-dm){
+  background:var(--note-bg);color:var(--note);
+  border-color:var(--note-bd, var(--note));
+  border-left-width:2.2pt;border-left-style:solid;
+}
 .hbp-paper[data-hbp-theme] .hbp-note::before{color:var(--note)}
 .hbp-paper[data-hbp-theme] .hbp-dm-lab{color:var(--note)!important}
 .hbp-paper[data-hbp-theme] .hbp-entry{border-bottom-color:var(--rule)}
-.hbp-paper[data-hbp-theme] .hbp-c{background:var(--note)}
-.hbp-paper[data-hbp-theme] .hbp-c,.hbp-paper[data-hbp-theme] .hbp-r{color:var(--paper)}
+.hbp-paper[data-hbp-theme] .hbp-c{background:var(--note);color:var(--on-note, #fff)}
+.hbp-paper[data-hbp-theme] .hbp-r{background:var(--ok, #2f7d5b);color:var(--on-ok, #fff)}
+.hbp-paper[data-hbp-theme].hbp-edit .hbp-f:hover{background:color-mix(in srgb, var(--accent) 10%, transparent)}
 .hbp-paper[data-hbp-theme].hbp-edit .hbp-f:focus{background:var(--focus);outline-color:var(--accent)}
 .hbp-paper[data-hbp-theme] .hbp-line:empty::before{color:var(--ink2)}
-.hbp-paper[data-hbp-theme=tech] .hbp-svgwrap,.hbp-paper[data-hbp-theme=gothic] .hbp-svgwrap{
-  background:#f6f6f2;padding:3mm;border-radius:1mm}
+.hbp-paper[data-hbp-theme] .hbp-svgwrap{
+  background:var(--fig-bg, transparent);padding:var(--fig-pad, 0);
+  border-radius:2mm;border:var(--fig-bd, none);
+}
 
+/* 1. 森系暗夜（与 UI dark 配对：温润暗色审阅稿） */
+.hbp-paper[data-hbp-theme=dark]{
+  --paper:#1b221f;--ink:#d8e2d9;--ink-h:#eef5ee;--ink2:#8fa192;--accent:#8fb89c;--on-accent:#142018;
+  --rule:#2f3d35;--note:#e2b97e;--note-bg:#25221c;--note-bd:#6e5a3b;--on-note:#1b1610;
+  --ok:#6cb388;--on-ok:#102016;--focus:#232e29;--frame-bd:#2d3b33;
+  --fig-bg:#f4f6f2;--fig-pad:3mm;--lh:1.95;--hs:normal;--ls:2.5pt;--ta:justify;
+  --cover-bd:1.2pt solid #4c6655;--cover-bg:linear-gradient(180deg,rgba(143,184,156,.05),transparent);
+  --glow:none;--radius:50%}
+
+/* 2. 森系纸面（与 UI light 配对：自然鼠尾草绿书稿） */
+.hbp-paper[data-hbp-theme=light]{
+  --paper:#fcfdfb;--ink:#253229;--ink-h:#16221a;--ink2:#647567;--accent:#3b6854;--on-accent:#ffffff;
+  --rule:#d7e2d3;--note:#8c5d28;--note-bg:#faf5eb;--note-bd:#decba8;--on-note:#ffffff;
+  --ok:#2f7a52;--on-ok:#ffffff;--focus:#f1f6ee;--frame-bd:#dce5d8;
+  --lh:1.95;--hs:normal;--ls:2.5pt;--ta:justify;
+  --cover-bd:1.5pt solid #3b6854;--cover-bg:linear-gradient(180deg,#f5f9f3,#fcfdfb);
+  --glow:none;--radius:50%}
+
+/* 3. 现代极简（与 UI minimal 配对：瑞士网格无衬线出版物） */
 .hbp-paper[data-hbp-theme=minimal]{
-  --f-body:"Noto Sans SC","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
-  --f-head:"Noto Sans SC","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
-  --zs-body:"Noto Sans SC";--zs-head:"Noto Sans SC";
-  --paper:#fff;--ink:#2a2a2a;--ink-h:#111;--ink2:#6b6b6b;--accent:#2b2b2b;--rule:#dcdcdc;
-  --note:#b03030;--note-bg:#fff;--focus:#f6f6f6;--lh:1.95;--hs:normal;--ls:3pt;--ta:justify;
-  --cover-bd:.75pt solid #bbb;--glow:none;--radius:50%}
+  --paper:#ffffff;--ink:#27272a;--ink-h:#09090b;--ink2:#71717a;--accent:#18181b;--on-accent:#ffffff;
+  --rule:#e4e4e7;--note:#b91c1c;--note-bg:#fef2f2;--note-bd:#fca5a5;--on-note:#ffffff;
+  --ok:#15803d;--on-ok:#ffffff;--focus:#f4f4f5;--frame-bd:#e4e4e7;
+  --lh:1.9;--hs:normal;--ls:2pt;--ta:justify;
+  --cover-bd:1pt solid #18181b;--glow:none;--radius:4px}
+
+/* 4. 科技未来（与 UI tech 配对：Geist 战术简报终端） */
 .hbp-paper[data-hbp-theme=tech]{
-  --f-body:"Geist","Noto Sans SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
-  --f-head:"Geist","Noto Sans SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
-  --zs-body:"Geist";--zs-head:"Geist";--zs-mono:"Geist Mono";
-  --paper:#0e1319;--ink:#c9dbe6;--ink-h:#e9faff;--ink2:#7d95a4;--accent:#00b8d9;--rule:#24313c;
-  --note:#ff8f80;--note-bg:#1b1517;--focus:#16212b;--lh:1.9;--hs:normal;--ls:5pt;--ta:left;
-  --cover-bd:1pt solid #00b8d9;--glow:0 0 14px rgba(0,184,217,.35);--radius:1mm}
+  --paper:#0d141f;--ink:#cde0f2;--ink-h:#eef8ff;--ink2:#7892ad;--accent:#00c8e8;--on-accent:#06131a;
+  --rule:#1f3147;--note:#ff7b8b;--note-bg:#1c141c;--note-bd:#6e2f3d;--on-note:#1a080c;
+  --ok:#2ee5a8;--on-ok:#061f16;--focus:#132030;--frame-bd:#1e324a;
+  --fig-bg:#eef4fa;--fig-pad:3mm;--lh:1.88;--hs:normal;--ls:4pt;--ta:left;
+  --cover-bd:1pt solid #00c8e8;--cover-bg:radial-gradient(circle at 50% 0%,rgba(0,200,232,.09),transparent 70%);
+  --glow:0 0 14px rgba(0,200,232,.28);--radius:2px}
+
+/* 5. 霓虹赛博（与 UI neon 配对：夜之城高反差数据板） */
+.hbp-paper[data-hbp-theme=neon]{
+  --paper:#110c1d;--ink:#eadfff;--ink-h:#ffffff;--ink2:#9c86c4;--accent:#ff3ea5;--on-accent:#ffffff;
+  --rule:#332354;--note:#ffd43b;--note-bg:#211926;--note-bd:#7a6220;--on-note:#1c1504;
+  --ok:#2effad;--on-ok:#072116;--focus:#1d1433;--frame-bd:#3a2761;
+  --fig-bg:#f5f0ff;--fig-pad:3mm;--lh:1.88;--hs:normal;--ls:4pt;--ta:left;
+  --cover-bd:1.2pt solid #ff3ea5;--cover-bg:linear-gradient(160deg,rgba(255,62,165,.10),rgba(38,230,255,.05));
+  --glow:0 0 16px rgba(255,62,165,.32);--radius:2px}
+
+/* 6. 东方古风（与 UI ancient 配对：霞鹜文楷宣纸线装卷宗） */
 .hbp-paper[data-hbp-theme=ancient]{
-  --f-body:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
-  --f-head:"STKaiti","KaiTi","Kaiti SC","楷体","Noto Serif SC",serif;
-  --zs-body:"Noto Serif SC";--zs-head:"STKaiti";
-  --paper:#f3ead3;--ink:#2c2118;--ink-h:#1b120a;--ink2:#6d5a45;--accent:#9b2d20;--rule:#c8b48a;
-  --note:#9b2d20;--note-bg:#f8efd9;--focus:#fbf3dc;--lh:2.05;--hs:normal;--ls:6pt;--ta:justify;
-  --cover-bd:3pt double #9b2d20;--glow:none;--radius:1mm}
+  --paper:#f6eedb;--ink:#2b2017;--ink-h:#170f08;--ink2:#756049;--accent:#9a2b1f;--on-accent:#fbf5e8;
+  --rule:#d4c09b;--note:#9a2b1f;--note-bg:#fbf4e4;--note-bd:#cfa093;--on-note:#ffffff;
+  --ok:#3f7852;--on-ok:#ffffff;--focus:#fcf6e8;--frame-bd:#d6c39e;
+  --lh:2.05;--hs:normal;--ls:5pt;--ta:justify;
+  --cover-bd:3pt double #9a2b1f;--glow:none;--radius:2px}
+
+/* 7. 古典欧美（与 UI western 配对：汇文明朝 + Playfair 维多利亚调查手记） */
 .hbp-paper[data-hbp-theme=western]{
-  --f-body:"Georgia","Palatino Linotype","Book Antiqua","Noto Serif SC","Songti SC",serif;
-  --f-head:"Playfair Display","Didot","Georgia","Noto Serif SC",serif;
-  --zs-body:"Georgia";--zs-head:"Playfair Display";
-  --paper:#fbf8f0;--ink:#29251f;--ink-h:#14110d;--ink2:#6a6155;--accent:#7b1e2e;--rule:#cdbf9e;
-  --note:#7b1e2e;--note-bg:#fffdf7;--focus:#fffbe8;--lh:1.85;--hs:italic;--ls:2pt;--ta:justify;
-  --cover-bd:3pt double #7b1e2e;--glow:none;--radius:50%}
+  --paper:#faf6ed;--ink:#26211c;--ink-h:#120f0c;--ink2:#6b6052;--accent:#7a1f2e;--on-accent:#ffffff;
+  --rule:#d6c7ad;--note:#7a1f2e;--note-bg:#fdfaf2;--note-bd:#cca3aa;--on-note:#ffffff;
+  --ok:#35754d;--on-ok:#ffffff;--focus:#fffcf2;--frame-bd:#dcd0ba;
+  --lh:1.9;--hs:italic;--ls:2pt;--ta:justify;
+  --cover-bd:3pt double #7a1f2e;--glow:none;--radius:50%}
+
+/* 8. 哥特恐怖（与 UI gothic 配对：黑曜羊皮与猩红批注） */
 .hbp-paper[data-hbp-theme=gothic]{
-  --f-body:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
-  --f-head:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
-  --zs-body:"Noto Serif SC";--zs-head:"Noto Serif SC";
-  --paper:#14100e;--ink:#d6cbbd;--ink-h:#f0e4d2;--ink2:#8f8272;--accent:#b3242f;--rule:#3c2a26;
-  --note:#ea8a7a;--note-bg:#221513;--focus:#1f1612;--lh:2;--hs:italic;--ls:4pt;--ta:justify;
-  --cover-bd:1.5pt solid #b3242f;--glow:0 0 16px rgba(179,36,47,.35);--radius:50%}
+  --paper:#151010;--ink:#ded2c3;--ink-h:#f5eadc;--ink2:#918173;--accent:#c9323d;--on-accent:#ffffff;
+  --rule:#3b2929;--note:#ef8683;--note-bg:#221516;--note-bd:#703134;--on-note:#1c090a;
+  --ok:#68ab83;--on-ok:#0e1c14;--focus:#211717;--frame-bd:#3d2a2a;
+  --fig-bg:#f4efe9;--fig-pad:3mm;--lh:1.98;--hs:italic;--ls:3.5pt;--ta:justify;
+  --cover-bd:1.5pt solid #c9323d;--glow:0 0 16px rgba(201,50,61,.28);--radius:50%}
+
+/* 9. 复古打字机（与 UI typewriter 配对：Maple Mono 机密调查档案袋） */
 .hbp-paper[data-hbp-theme=typewriter]{
-  --f-body:"Courier Prime","Courier New","Noto Sans Mono CJK SC","SimSun","NSimSun",monospace;
-  --f-head:"Courier Prime","Courier New","Noto Sans Mono CJK SC","SimSun","NSimSun",monospace;
-  --zs-body:"Courier Prime";--zs-head:"Courier Prime";
-  --paper:#eee8d8;--ink:#2a2a28;--ink-h:#111;--ink2:#666;--accent:#3a3a38;--rule:#a8a392;
-  --note:#a02424;--note-bg:#f6f1e3;--focus:#f8f3e2;--lh:1.9;--hs:normal;--ls:1pt;--ta:left;
-  --cover-bd:1pt dashed #3a3a38;--glow:none;--radius:0}
+  --paper:#f0eadb;--ink:#222220;--ink-h:#0f0f0e;--ink2:#636057;--accent:#2b4c6f;--on-accent:#ffffff;
+  --rule:#bdb6a2;--note:#9e2a2b;--note-bg:#f7f3e6;--note-bd:#c99696;--on-note:#ffffff;
+  --ok:#36754a;--on-ok:#ffffff;--focus:#faf6ea;--frame-bd:#c7c0ac;
+  --lh:1.88;--hs:normal;--ls:1pt;--ta:left;
+  --cover-bd:1.2pt dashed #2b4c6f;--glow:none;--radius:0}
+
+/* 10. 秘法典籍（与 UI grimoire 配对：鎏金黑胡桃羊皮魔导书） */
+.hbp-paper[data-hbp-theme=grimoire]{
+  --paper:#1c150e;--ink:#eadbc2;--ink-h:#fbf0da;--ink2:#a38d6d;--accent:#d6a63e;--on-accent:#1c1408;
+  --rule:#463420;--note:#e69b7a;--note-bg:#281c13;--note-bd:#754a35;--on-note:#1c0f08;
+  --ok:#7cb584;--on-ok:#101f13;--focus:#291f14;--frame-bd:#4a3724;
+  --fig-bg:#f7f1e3;--fig-pad:3mm;--lh:2.02;--hs:normal;--ls:4pt;--ta:justify;
+  --cover-bd:3pt double #d6a63e;--cover-bg:radial-gradient(circle at 50% 25%,rgba(214,166,62,.08),transparent 70%);
+  --glow:0 0 14px rgba(214,166,62,.22);--radius:2px}
+
+/* 打印与导出 PDF 时：深色书稿自动切换为白底黑字省墨高清模式，保留主题代表色点缀 */
 @media print{
-  .hbp-paper[data-hbp-theme=tech],.hbp-paper[data-hbp-theme=gothic]{
-    --paper:#fff;--ink:#1d1d1d;--ink-h:#111;--ink2:#555;--rule:#bbb;--note-bg:#fff;--note:#a02424;
-    --glow:none}
+  .hbp-paper[data-hbp-theme=dark],
+  .hbp-paper[data-hbp-theme=tech],
+  .hbp-paper[data-hbp-theme=neon],
+  .hbp-paper[data-hbp-theme=gothic],
+  .hbp-paper[data-hbp-theme=grimoire]{
+    --paper:#ffffff;--ink:#1f1f1f;--ink-h:#0f0f0f;--ink2:#555555;--rule:#cccccc;
+    --note-bg:#fff9f9;--note:#9e2424;--note-bd:#d48a8a;--on-note:#ffffff;
+    --cover-bg:transparent;--frame-bd:transparent;--glow:none;--fig-bg:transparent;--fig-pad:0;
+  }
+  .hbp-paper[data-hbp-theme=dark]{--accent:#2f5c46;--on-accent:#ffffff}
+  .hbp-paper[data-hbp-theme=tech]{--accent:#006d85;--on-accent:#ffffff}
+  .hbp-paper[data-hbp-theme=neon]{--accent:#b01e68;--on-accent:#ffffff}
+  .hbp-paper[data-hbp-theme=grimoire]{--accent:#8a6214;--on-accent:#ffffff}
 }
 `;
 
@@ -1455,10 +1541,10 @@ function mount() {
 
   const themeSelect = byId('hbpTheme');
   if (themeSelect) {
-    themeSelect.value = theme;
+    themeSelect.value = themeMode;
     themeSelect.addEventListener('change', event => {
-      theme = Object.hasOwn(THEMES, event.target.value) ? event.target.value : 'minimal';
-      try { localStorage.setItem('house_dm_hbp_theme', theme); } catch (e) { /* 忽略 */ }
+      themeMode = Object.hasOwn(THEMES, event.target.value) ? event.target.value : 'auto';
+      try { localStorage.setItem('house_dm_hbp_theme', themeMode); } catch (e) { /* 忽略 */ }
       applyTheme();
     });
   }
@@ -1479,6 +1565,10 @@ window.addEventListener('trpg-data-loaded', () => {
   lazy.cancel();
   dirty = true;
   if (isActive()) render();
+});
+
+window.addEventListener('trpg-theme-changed', () => {
+  if (themeMode === 'auto') applyTheme();
 });
 
 window.addEventListener('trpg-mode-changed', () => {
