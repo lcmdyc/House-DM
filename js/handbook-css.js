@@ -248,3 +248,85 @@ svg{
 `;
 }
 
+
+// HOUSE_DM_KP_MODULE_STYLE_V1
+// KP 模组文件的模组式排版：标题分级、首行缩进、KP 提示红框。
+export const KP_MODULE_STYLE = `
+@page{@bottom-center{content:counter(page);font:9pt sans-serif;color:#777}}
+
+/* ── 章 / 板块 / 条目组标题 ── */
+.part{
+  text-align:center;font-style:italic;font-weight:800;
+  font-size:20pt;letter-spacing:2pt;
+  border-bottom:none;border-top:.75pt solid #222;
+  padding:3mm 0;margin:0 0 7mm;
+  box-shadow:inset 0 -.75pt 0 #222;
+}
+.kp-board-title{
+  text-align:center;font-style:italic;font-weight:800;
+  font-size:17pt;margin:8mm 0 5mm;letter-spacing:1pt;
+}
+.kp-board-title::after{
+  content:"";display:block;width:24mm;margin:2mm auto 0;
+  border-bottom:1.25pt solid #222;
+}
+.day-block{border-top:none;padding-top:0;margin-top:6mm}
+h3.day-title{
+  font-style:italic;font-weight:800;font-size:13pt;
+  margin:0 0 3mm;padding-bottom:1mm;border-bottom:.5pt solid #aaa;
+}
+.kp-event{border-bottom:none;padding-bottom:1mm;margin-bottom:5mm}
+h4.kp-event-title{
+  font-size:11pt;font-weight:800;margin:0 0 2mm;
+  padding-left:2.5mm;border-left:2.5pt solid #333;
+}
+.kp-event-depth{margin-left:2mm}
+.kp-event-depth h4.kp-event-title{
+  font-size:10.5pt;font-weight:700;border-left-color:#999;
+}
+.kp-event-time{font-style:italic}
+
+/* ── 正文 ── */
+.kp-prose{font-size:10.5pt;line-height:1.9}
+.kp-prose p{
+  margin:0 0 2mm;text-indent:2em;text-align:justify;
+  overflow-wrap:anywhere;orphans:3;widows:3;
+}
+.kp-prose-box{padding:0}
+.kp-prose .kp-h{
+  text-indent:0;text-align:left;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-style:italic;font-weight:800;break-after:avoid-page;page-break-after:avoid;
+}
+.kp-prose .kp-h1{font-size:13pt;margin:5mm 0 2mm}
+.kp-prose .kp-h2{font-size:11.5pt;margin:4mm 0 1.5mm}
+.kp-prose .kp-h3{font-size:10.5pt;margin:3mm 0 1mm}
+
+/* ── 给 KP 的提醒：红色虚线框 ── */
+.kp-note,
+.kp-event-entries .hb-outcome,
+.kp-item-condition,
+.tx.dm{
+  border:.75pt dashed #b03030;border-left:.75pt dashed #b03030;
+  background:#fff;color:#a02424;font-style:italic;
+  padding:2.5mm 3.5mm;margin:3mm 0;border-radius:.8mm;
+  break-inside:avoid-page;page-break-inside:avoid;
+}
+.kp-note::before,
+.kp-event-entries .hb-outcome::before,
+.kp-item-condition::before{
+  content:"KP 提示";display:block;margin-bottom:1mm;
+  font:bold 8pt "Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-style:normal;letter-spacing:1pt;color:#b03030;
+}
+.kp-item-condition b{display:none}
+.kp-note p{margin:0 0 1mm;text-indent:0;text-align:left}
+.kp-event-entries .hb-outcome + .hb-outcome{
+  margin-top:3mm;padding-top:2.5mm;border-top:.75pt dashed #b03030;
+}
+.kp-event-entries .hb-outcome-row b{font-style:normal}
+
+/* ── 物资 / 条目 ── */
+.kp-item{border-bottom:.5pt dotted #aaa}
+.kp-item-head{font-style:italic}
+.kp-item-desc{text-indent:0}
+`;

@@ -480,7 +480,9 @@ export function switchTab(tab) {
     module: ['pageModule', 'tabModule'],
     library: ['pageLibrary', 'tabLibrary'],
     // HOUSE_DM_REPLAY_STUDIO_V3
-    replay: ['pageReplay', 'tabReplay']
+    replay: ['pageReplay', 'tabReplay'],
+    // HOUSE_DM_HANDBOOK_PAGE_V1
+    handbook: ['pageHandbook', 'tabHandbook']
   };
   if (!own(pages, tab)) return;
 

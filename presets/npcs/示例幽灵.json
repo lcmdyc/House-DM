@@ -1,0 +1,17 @@
+{
+"name": "示例幽灵",
+"category": "monster",
+"disposition": "敌对",
+"color": "#8aa4d8",
+"gender": "",
+"desc": "镜面里浮现出一个模糊的人影……",
+"dmNote": "示例备注：畏光火。导入后可自行修改。",
+"skills": ["【疯狂】无法直接攻击，可操纵屋内物品"],
+"goals": [],
+"textAttrs": [{ "label": "弱点", "val": "光、火" }],
+"dialogues": [{ "label": "被发现时", "val": "……看见你了。" }],
+"attrs": [
+  { "name": "HP", "val": "10", "show": true },
+  { "name": "移速", "val": "3", "show": true }
+]
+}

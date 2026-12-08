@@ -18,6 +18,8 @@ import * as moduleItems from './moduleItems.js';
 
 // 拖拽模块通过事件委托工作，无需额外初始化。
 import './moduleDrag.js';
+import './handbookPage.js';   // 手册页（HOUSE_DM_HANDBOOK_PAGE_V1）
+import './npcPresets.js';   // 云对象库（HOUSE_DM_NPC_PRESETS_V1）
 // HOUSE_DM_REPLAY_V1
 import { initReplay } from './replay.js';
 

@@ -1519,18 +1519,6 @@
     "points": 40,
     "attrs": [
       {
-        "id": "bykjset",
-        "name": "力量",
-        "show": true,
-        "val": 0
-      },
-      {
-        "id": "gvrif9z",
-        "name": "技巧",
-        "show": true,
-        "val": 0
-      },
-      {
         "id": "yc32x6d",
         "name": "敏捷",
         "show": true,
@@ -1555,10 +1543,14 @@
         "val": 0
       },
       {
-        "id": "g5nf0zs",
-        "name": "口才",
-        "show": true,
-        "val": 0
+        "id": "62f482a0-c465-48a2-94bb-20b8b03c5307",
+        "name": "饥饿",
+        "show": true
+      },
+      {
+        "id": "b32a482d-b78a-417d-83aa-86ea1590d3f9",
+        "name": "？？",
+        "show": true
       }
     ]
   },
@@ -1577,11 +1569,8 @@
           "name": ""
         },
         "vals": {
-          "bykjset": 0,
           "61gvg4g": 0,
-          "gvrif9z": 0,
           "9dv3u1a": 0,
-          "g5nf0zs": 0,
           "po224zg": 0,
           "yc32x6d": 0
         },
@@ -1594,20 +1583,7 @@
       "customFields": [],
       "dead": false,
       "dmNote": "主要反派，前期优势。",
-      "presetAttrs": [
-        {
-          "id": "61cjna4",
-          "name": "饥饿",
-          "val": 0,
-          "show": true
-        },
-        {
-          "id": "wv1mgck",
-          "name": "？？",
-          "val": 0,
-          "show": true
-        }
-      ],
+      "presetAttrs": [],
       "gender": "",
       "disposition": "中立",
       "textAttrs": [
@@ -1644,9 +1620,7 @@
           "name": ""
         },
         "vals": {
-          "bykjset": 0,
           "yc32x6d": 0,
-          "gvrif9z": 0,
           "61gvg4g": 0,
           "9dv3u1a": 0
         },
@@ -1695,11 +1669,7 @@
         "info": {
           "name": ""
         },
-        "vals": {
-          "gvrif9z": 0,
-          "g5nf0zs": 0,
-          "bykjset": 0
-        },
+        "vals": {},
         "items": "",
         "other": "",
         "name": ""
@@ -1745,9 +1715,7 @@
         "info": {
           "name": ""
         },
-        "vals": {
-          "gvrif9z": 0
-        },
+        "vals": {},
         "items": "",
         "other": "",
         "name": ""
@@ -1990,7 +1958,7 @@
           "id": "xv2epht",
           "time": "发卡",
           "title": "HO资料",
-          "detail": "资料详见：对象库>玩家背景/车卡。\n玩家车卡后，请将PC数值及技能道具等重要事项载入本系统，以便快速记录变化。",
+          "detail": "资料详见：对象库>玩家背景/车卡。\n玩家车卡后，请将PC经常变化的属性及技能道具等重要事项载入本系统，以便快速记录变化。",
           "done": false,
           "type": "normal",
           "children": [],
@@ -2564,9 +2532,7 @@
     "showChar": true,
     "npcVisible": [
       "199miwz",
-      "whincor",
-      "ggcwq5j",
-      "n0iwopv"
+      "whincor"
     ],
     "npcStrip": true,
     "relPositions": {
@@ -2605,14 +2571,6 @@
       "n_whincor": {
         "x": 943.6887383232744,
         "y": 310.29875615687473
-      },
-      "n_ggcwq5j": {
-        "x": 963.2775339062757,
-        "y": 615.3590034818773
-      },
-      "n_n0iwopv": {
-        "x": 780.2481822698633,
-        "y": 704.7344137640366
       },
       "n_r7bowcb": {
         "x": 469.5480804422918,
@@ -2656,9 +2614,7 @@
       "p_3": false,
       "n_199miwz": false,
       "p_0": false,
-      "n_r7bowcb": false,
-      "n_ggcwq5j": true,
-      "n_n0iwopv": true
+      "n_r7bowcb": false
     }
   },
   "log": [
@@ -10116,6 +10072,5549 @@
           }
         ]
       }
+    },
+    {
+      "id": "3084fecf-a603-4da6-bff9-90737929d756",
+      "ts": 1796390642043,
+      "day": 3,
+      "type": "attr",
+      "text": "HO1养子 · ？？ +3（0 → 3）",
+      "color": "#da5f5d",
+      "attrChange": {
+        "kind": "preset",
+        "entityId": "0",
+        "attrId": "wv1mgck",
+        "dayId": "38cqnd3",
+        "before": 0,
+        "after": 3,
+        "delta": 3
+      },
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+            "before": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "lastTs": 1796390642242
+    },
+    {
+      "id": "3bad8aee-57b1-4faa-a58b-8f42c990336e",
+      "ts": 1796390642693,
+      "day": 3,
+      "type": "attr",
+      "text": "HO1养子 · ？？ -3（3 → 0）",
+      "color": "#da5f5d",
+      "attrChange": {
+        "kind": "preset",
+        "entityId": "0",
+        "attrId": "wv1mgck",
+        "dayId": "38cqnd3",
+        "before": 3,
+        "after": 0,
+        "delta": -3
+      },
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+            "before": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 3
+                }
+              ]
+            },
+            "after": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "lastTs": 1796390642976
+    },
+    {
+      "id": "4ae9000f-56bd-487b-aefd-4115853b976a",
+      "ts": 1796628502965,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "n:df208f59-da68-4b55-b478-ba4305b3f2ce",
+            "before": null,
+            "after": {
+              "id": "n:df208f59-da68-4b55-b478-ba4305b3f2ce",
+              "kind": "npc",
+              "name": "示例幽灵",
+              "label": "示例幽灵",
+              "color": "#8aa4d8",
+              "roomId": "",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "2caf3110-18cd-4a42-bcb3-1afe7b55de05",
+                  "name": "HP",
+                  "val": "10"
+                },
+                {
+                  "id": "60975ea6-a6b7-479f-a206-ded5ecff8d32",
+                  "name": "移速",
+                  "val": "3"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "9d2328ff-542c-41b8-a610-f6fc68c4628a",
+      "ts": 1796628534914,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "n:df208f59-da68-4b55-b478-ba4305b3f2ce",
+            "before": {
+              "id": "n:df208f59-da68-4b55-b478-ba4305b3f2ce",
+              "kind": "npc",
+              "name": "示例幽灵",
+              "label": "示例幽灵",
+              "color": "#8aa4d8",
+              "roomId": "",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "2caf3110-18cd-4a42-bcb3-1afe7b55de05",
+                  "name": "HP",
+                  "val": "10"
+                },
+                {
+                  "id": "60975ea6-a6b7-479f-a206-ded5ecff8d32",
+                  "name": "移速",
+                  "val": "3"
+                }
+              ]
+            },
+            "after": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "76fb89e6-e523-4ac9-bf9c-9d9c94fd3e10",
+      "ts": 1796628560832,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "n:whincor",
+            "before": {
+              "id": "n:whincor",
+              "kind": "npc",
+              "name": "幽灵",
+              "label": "幽灵",
+              "color": "#919191",
+              "roomId": "",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "icny8v4",
+                  "name": "HP",
+                  "val": "10"
+                },
+                {
+                  "id": "gvprbb0",
+                  "name": "新属性",
+                  "val": "0"
+                }
+              ]
+            },
+            "after": {
+              "id": "n:whincor",
+              "kind": "npc",
+              "name": "幽灵",
+              "label": "幽灵",
+              "color": "#919191",
+              "roomId": "",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "icny8v4",
+                  "name": "HP",
+                  "val": "10"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "c0e0dab6-2251-48a9-9200-bd553d3358dd",
+      "ts": 1796628571819,
+      "day": 3,
+      "type": "attr",
+      "text": "[NPC]幽灵 · HP -7（10 → 3）",
+      "color": "#919191",
+      "attrChange": {
+        "kind": "npc",
+        "entityId": "whincor",
+        "attrId": "icny8v4",
+        "dayId": "38cqnd3",
+        "before": 10,
+        "after": 3,
+        "delta": -7
+      },
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "n:whincor",
+            "before": {
+              "id": "n:whincor",
+              "kind": "npc",
+              "name": "幽灵",
+              "label": "幽灵",
+              "color": "#919191",
+              "roomId": "",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "icny8v4",
+                  "name": "HP",
+                  "val": "10"
+                }
+              ]
+            },
+            "after": {
+              "id": "n:whincor",
+              "kind": "npc",
+              "name": "幽灵",
+              "label": "幽灵",
+              "color": "#919191",
+              "roomId": "",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "icny8v4",
+                  "name": "HP",
+                  "val": "3"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "c29fa518-4417-4ca7-b384-a4d17ad0dbb8",
+      "ts": 1796628576113,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "n:whincor",
+            "before": {
+              "id": "n:whincor",
+              "kind": "npc",
+              "name": "幽灵",
+              "label": "幽灵",
+              "color": "#919191",
+              "roomId": "",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "icny8v4",
+                  "name": "HP",
+                  "val": "3"
+                }
+              ]
+            },
+            "after": {
+              "id": "n:whincor",
+              "kind": "npc",
+              "name": "幽灵",
+              "label": "幽灵",
+              "color": "#919191",
+              "roomId": "",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "icny8v4",
+                  "name": "移速",
+                  "val": "3"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "d01ec84c-8dad-47cb-88d6-e7f68d647a7f",
+      "ts": 1796628580325,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "n:ggcwq5j",
+            "before": {
+              "id": "n:ggcwq5j",
+              "kind": "npc",
+              "name": "幽灵 A",
+              "label": "幽灵 A",
+              "color": "#919191",
+              "roomId": "",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "6dgshuf",
+                  "name": "HP",
+                  "val": "10"
+                },
+                {
+                  "id": "jos102e",
+                  "name": "新属性",
+                  "val": "0"
+                }
+              ]
+            },
+            "after": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "2c424256-5a8e-4327-a554-47cefb2fd2b5",
+      "ts": 1796628582490,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "n:n0iwopv",
+            "before": {
+              "id": "n:n0iwopv",
+              "kind": "npc",
+              "name": "幽灵 B",
+              "label": "幽灵 B",
+              "color": "#919191",
+              "roomId": "",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "gjoavkj",
+                  "name": "HP",
+                  "val": "10"
+                },
+                {
+                  "id": "uy4atb8",
+                  "name": "新属性",
+                  "val": "0"
+                }
+              ]
+            },
+            "after": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "f260bf4f-6eea-4429-8473-ce9e5b1c4b90",
+      "ts": 1796638164974,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+            "before": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+            "before": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+            "before": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+            "before": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+            "before": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+            "before": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+            "before": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "e8018a2f-19a9-4985-966e-95cabc2cad35",
+      "ts": 1796638172469,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+            "before": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+            "before": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+            "before": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+            "before": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+            "before": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+            "before": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+            "before": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "661579c0-d18c-4229-b6cd-c9fc0d397f91",
+      "ts": 1796638178829,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+            "before": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+            "before": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+            "before": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+            "before": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+            "before": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+            "before": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+            "before": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:g5nf0zs",
+                  "name": "口才",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "dd4bc0bd-5b59-4b6a-84ca-61ec059d81ea",
+      "ts": 1796638197789,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+            "before": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+            "before": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+            "before": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+            "before": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+            "before": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+            "before": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+            "before": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:bykjset",
+                  "name": "力量",
+                  "val": 0
+                },
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "d702fe08-e410-4216-8959-29f7e38fbcb9",
+      "ts": 1796638199855,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+            "before": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+            "before": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+            "before": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+            "before": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+            "before": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+            "before": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+            "before": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:gvrif9z",
+                  "name": "技巧",
+                  "val": 0
+                },
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "f4266bca-494f-4d2f-a897-d3baf646a92d",
+      "ts": 1796638202606,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+            "before": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:61cjna4",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "48c8904c-dfc4-4afa-a593-58dbc11220ae",
+      "ts": 1796638207373,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+            "before": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+            "before": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+            "before": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+            "before": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+            "before": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+            "before": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+            "before": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "9884ed33-4162-42c1-be2e-da445146ad6f",
+      "ts": 1796638210070,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+            "before": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "？？",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+            "before": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:4459730f-2cdf-43fa-a79c-f61438c9abbf",
+              "kind": "player",
+              "name": "HO2逃犯",
+              "label": "HO2逃犯",
+              "color": "#e8a13a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+            "before": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:f81d8108-28e9-4639-bea4-82eeff0bb5e3",
+              "kind": "player",
+              "name": "HO3警察",
+              "label": "HO3警察",
+              "color": "#e6d24a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+            "before": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:b5a3db13-ab53-4b49-99cf-8852181988d5",
+              "kind": "player",
+              "name": "HO4疯子",
+              "label": "HO4疯子",
+              "color": "#8bc34a",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+            "before": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:88827383-09c1-4f9f-9f85-ab14a5d9ddac",
+              "kind": "player",
+              "name": "HO5祭品",
+              "label": "HO5祭品",
+              "color": "#4cc9a0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+            "before": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:27b18f5b-539d-4954-bb5d-e3bfafa96fab",
+              "kind": "player",
+              "name": "HO6神秘学家",
+              "label": "HO6神秘学家",
+              "color": "#4aa8d8",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          },
+          {
+            "group": "chars",
+            "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+            "before": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "新属性",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:84272828-0c8b-4b0f-a1f7-1fbddb2f2ffe",
+              "kind": "player",
+              "name": "HO7小偷",
+              "label": "HO7小偷",
+              "color": "#6c7be0",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "5a8d73e3-ddf7-4739-8055-6901afbe3943",
+      "ts": 1796638210983,
+      "day": 3,
+      "type": "state",
+      "text": "地图／角色／物资状态更新",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+            "before": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "？？",
+                  "val": 0
+                },
+                {
+                  "id": "preset:wv1mgck",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            },
+            "after": {
+              "id": "p:7802e594-7c6b-433e-ae61-d59c8264c623",
+              "kind": "player",
+              "name": "HO1养子",
+              "label": "HO1养子",
+              "color": "#da5f5d",
+              "roomId": "xjt9smv",
+              "dead": false,
+              "attrs": [
+                {
+                  "id": "global:yc32x6d",
+                  "name": "敏捷",
+                  "val": 0
+                },
+                {
+                  "id": "global:61gvg4g",
+                  "name": "勇气",
+                  "val": 0
+                },
+                {
+                  "id": "global:po224zg",
+                  "name": "观察",
+                  "val": 0
+                },
+                {
+                  "id": "global:9dv3u1a",
+                  "name": "理智",
+                  "val": 0
+                },
+                {
+                  "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+                  "name": "饥饿",
+                  "val": 0
+                },
+                {
+                  "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+                  "name": "？？",
+                  "val": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
     }
   ],
   "npcs": [
@@ -10364,14 +15863,8 @@
       "attrs": [
         {
           "id": "icny8v4",
-          "name": "HP",
-          "val": "10",
-          "show": true
-        },
-        {
-          "id": "gvprbb0",
-          "name": "新属性",
-          "val": "0",
+          "name": "移速",
+          "val": "3",
           "show": true
         }
       ],
@@ -10380,85 +15873,13 @@
       "gender": "",
       "skills": [],
       "goals": [],
-      "textAttrs": [
+      "textAttrs": [],
+      "dialogues": [
         {
-          "label": "初次见面",
+          "label": "",
           "val": ""
         }
-      ],
-      "dialogues": []
-    },
-    {
-      "id": "ggcwq5j",
-      "name": "幽灵 A",
-      "category": "monster",
-      "disposition": "敌对",
-      "color": "#919191",
-      "roomId": "",
-      "desc": "",
-      "dmNote": "",
-      "attrs": [
-        {
-          "id": "6dgshuf",
-          "name": "HP",
-          "val": "10",
-          "show": true
-        },
-        {
-          "id": "jos102e",
-          "name": "新属性",
-          "val": "0",
-          "show": true
-        }
-      ],
-      "dead": false,
-      "customFields": [],
-      "gender": "",
-      "skills": [],
-      "goals": [],
-      "textAttrs": [
-        {
-          "label": "初次见面",
-          "val": ""
-        }
-      ],
-      "dialogues": []
-    },
-    {
-      "id": "n0iwopv",
-      "name": "幽灵 B",
-      "category": "monster",
-      "disposition": "敌对",
-      "color": "#919191",
-      "roomId": "",
-      "desc": "",
-      "dmNote": "",
-      "attrs": [
-        {
-          "id": "gjoavkj",
-          "name": "HP",
-          "val": "10",
-          "show": true
-        },
-        {
-          "id": "uy4atb8",
-          "name": "新属性",
-          "val": "0",
-          "show": true
-        }
-      ],
-      "dead": false,
-      "customFields": [],
-      "gender": "",
-      "skills": [],
-      "goals": [],
-      "textAttrs": [
-        {
-          "label": "初次见面",
-          "val": ""
-        }
-      ],
-      "dialogues": []
+      ]
     },
     {
       "id": "mv3osjz",
@@ -12667,16 +18088,6 @@
           "dead": false,
           "attrs": [
             {
-              "id": "global:bykjset",
-              "name": "力量",
-              "val": 0
-            },
-            {
-              "id": "global:gvrif9z",
-              "name": "技巧",
-              "val": 0
-            },
-            {
               "id": "global:yc32x6d",
               "name": "敏捷",
               "val": 0
@@ -12697,17 +18108,12 @@
               "val": 0
             },
             {
-              "id": "global:g5nf0zs",
-              "name": "口才",
-              "val": 0
-            },
-            {
-              "id": "preset:61cjna4",
+              "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
               "name": "饥饿",
               "val": 0
             },
             {
-              "id": "preset:wv1mgck",
+              "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
               "name": "？？",
               "val": 0
             }
@@ -12723,16 +18129,6 @@
           "dead": false,
           "attrs": [
             {
-              "id": "global:bykjset",
-              "name": "力量",
-              "val": 0
-            },
-            {
-              "id": "global:gvrif9z",
-              "name": "技巧",
-              "val": 0
-            },
-            {
               "id": "global:yc32x6d",
               "name": "敏捷",
               "val": 0
@@ -12753,8 +18149,13 @@
               "val": 0
             },
             {
-              "id": "global:g5nf0zs",
-              "name": "口才",
+              "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+              "name": "饥饿",
+              "val": 0
+            },
+            {
+              "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+              "name": "？？",
               "val": 0
             }
           ]
@@ -12769,16 +18170,6 @@
           "dead": false,
           "attrs": [
             {
-              "id": "global:bykjset",
-              "name": "力量",
-              "val": 0
-            },
-            {
-              "id": "global:gvrif9z",
-              "name": "技巧",
-              "val": 0
-            },
-            {
               "id": "global:yc32x6d",
               "name": "敏捷",
               "val": 0
@@ -12799,8 +18190,13 @@
               "val": 0
             },
             {
-              "id": "global:g5nf0zs",
-              "name": "口才",
+              "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+              "name": "饥饿",
+              "val": 0
+            },
+            {
+              "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+              "name": "？？",
               "val": 0
             }
           ]
@@ -12815,16 +18211,6 @@
           "dead": false,
           "attrs": [
             {
-              "id": "global:bykjset",
-              "name": "力量",
-              "val": 0
-            },
-            {
-              "id": "global:gvrif9z",
-              "name": "技巧",
-              "val": 0
-            },
-            {
               "id": "global:yc32x6d",
               "name": "敏捷",
               "val": 0
@@ -12845,8 +18231,13 @@
               "val": 0
             },
             {
-              "id": "global:g5nf0zs",
-              "name": "口才",
+              "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+              "name": "饥饿",
+              "val": 0
+            },
+            {
+              "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+              "name": "？？",
               "val": 0
             }
           ]
@@ -12861,16 +18252,6 @@
           "dead": false,
           "attrs": [
             {
-              "id": "global:bykjset",
-              "name": "力量",
-              "val": 0
-            },
-            {
-              "id": "global:gvrif9z",
-              "name": "技巧",
-              "val": 0
-            },
-            {
               "id": "global:yc32x6d",
               "name": "敏捷",
               "val": 0
@@ -12891,8 +18272,13 @@
               "val": 0
             },
             {
-              "id": "global:g5nf0zs",
-              "name": "口才",
+              "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+              "name": "饥饿",
+              "val": 0
+            },
+            {
+              "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+              "name": "？？",
               "val": 0
             }
           ]
@@ -12907,16 +18293,6 @@
           "dead": false,
           "attrs": [
             {
-              "id": "global:bykjset",
-              "name": "力量",
-              "val": 0
-            },
-            {
-              "id": "global:gvrif9z",
-              "name": "技巧",
-              "val": 0
-            },
-            {
               "id": "global:yc32x6d",
               "name": "敏捷",
               "val": 0
@@ -12937,8 +18313,13 @@
               "val": 0
             },
             {
-              "id": "global:g5nf0zs",
-              "name": "口才",
+              "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+              "name": "饥饿",
+              "val": 0
+            },
+            {
+              "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+              "name": "？？",
               "val": 0
             }
           ]
@@ -12953,16 +18334,6 @@
           "dead": false,
           "attrs": [
             {
-              "id": "global:bykjset",
-              "name": "力量",
-              "val": 0
-            },
-            {
-              "id": "global:gvrif9z",
-              "name": "技巧",
-              "val": 0
-            },
-            {
               "id": "global:yc32x6d",
               "name": "敏捷",
               "val": 0
@@ -12983,8 +18354,13 @@
               "val": 0
             },
             {
-              "id": "global:g5nf0zs",
-              "name": "口才",
+              "id": "global:62f482a0-c465-48a2-94bb-20b8b03c5307",
+              "name": "饥饿",
+              "val": 0
+            },
+            {
+              "id": "global:b32a482d-b78a-417d-83aa-86ea1590d3f9",
+              "name": "？？",
               "val": 0
             }
           ]
@@ -13157,55 +18533,8 @@
           "attrs": [
             {
               "id": "icny8v4",
-              "name": "HP",
-              "val": "10"
-            },
-            {
-              "id": "gvprbb0",
-              "name": "新属性",
-              "val": "0"
-            }
-          ]
-        },
-        "n:ggcwq5j": {
-          "id": "n:ggcwq5j",
-          "kind": "npc",
-          "name": "幽灵 A",
-          "label": "幽灵 A",
-          "color": "#919191",
-          "roomId": "",
-          "dead": false,
-          "attrs": [
-            {
-              "id": "6dgshuf",
-              "name": "HP",
-              "val": "10"
-            },
-            {
-              "id": "jos102e",
-              "name": "新属性",
-              "val": "0"
-            }
-          ]
-        },
-        "n:n0iwopv": {
-          "id": "n:n0iwopv",
-          "kind": "npc",
-          "name": "幽灵 B",
-          "label": "幽灵 B",
-          "color": "#919191",
-          "roomId": "",
-          "dead": false,
-          "attrs": [
-            {
-              "id": "gjoavkj",
-              "name": "HP",
-              "val": "10"
-            },
-            {
-              "id": "uy4atb8",
-              "name": "新属性",
-              "val": "0"
+              "name": "移速",
+              "val": "3"
             }
           ]
         },

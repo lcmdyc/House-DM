@@ -7,7 +7,7 @@ import {
 import {
   toast, flattenEvents, lostEventIds, getAllItems
 } from './core.js';
-import { HB_CSS, HB_DUP, kpBookCss } from './handbook-css.js';
+import { HB_CSS, HB_DUP, kpBookCss, KP_MODULE_STYLE } from './handbook-css.js';
 
 const byId = id => document.getElementById(id);
 const sameId = (a, b) => String(a) === String(b);
@@ -610,7 +610,7 @@ function itemTable(items, options) {
         ${esc(item.name || '未命名物资')}
       </h4>
       ${hasText(item.desc)
-        ? `<div class="kp-item-desc">${esc(item.desc)}</div>`
+        ? `<div class="kp-item-desc kp-prose">${kpProse(item.desc)}</div>`
         : '<p class="note">（暂无描述）</p>'}
       ${options.dm && hasText(item.cond)
         ? `<div class="kp-item-condition"><b>获取条件／KP 提示</b>
@@ -671,7 +671,7 @@ function buildRooms(options, context) {
       <div class="meta2">坐标 ${esc(`(${room.x},${room.y})`)}
         ${here.length ? `　｜　当前在此：${here.map(value => esc(pname(value))).join('、')}` : ''}
       </div>
-      <div class="lb">场景描述（可念给玩家）</div>${textBox(room.desc)}
+      <div class="lb">场景描述（可念给玩家）</div>${hasText(room.desc) ? `<div class="kp-prose kp-prose-box">${kpProse(room.desc)}</div>` : textBox(room.desc)}
       ${array(room.entities).length ? `<div class="lb">🎭 固定实体 / 遭遇</div>
         ${room.entities.map(entity => entityBlock(entity, options)).join('')}` : ''}
       ${options.dm ? `<div class="lb">🔒 DM 专属内容</div>${textBox(room.dm, 3, 'dm')}
@@ -760,7 +760,7 @@ function documentHtml(title, body, options) {
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <title>${esc(title)}</title>
-      <style>${HB_CSS}${options.dup && !options._kpBook ? HB_DUP : ''}${EXTRA_CSS}${options._kpBook ? KP_DETAIL_CSS : ''}${options._kpBook ? kpBookCss(options._kpPaper) : ''}</style>
+      <style>${HB_CSS}${options.dup && !options._kpBook ? HB_DUP : ''}${EXTRA_CSS}${options._kpBook ? KP_DETAIL_CSS : ''}${options._kpBook ? kpBookCss(options._kpPaper) : ''}${options._kpBook ? KP_MODULE_STYLE : ''}</style>
     </head><body class="${options.dup ? 'dup' : ''}">${body}</body></html>`;
 }
 
@@ -769,6 +769,35 @@ function chapterNumber(index) {
     String(index + 1);
 }
 
+
+// HOUSE_DM_KP_MODULE_STYLE_V1
+// 正文分段：空行分段；* 开头为 KP 提示；#/##/### 为小标题。
+function kpProse(value) {
+  const out = [];
+  let note = [];
+  const flush = () => {
+    if (!note.length) return;
+    out.push(`<div class="kp-note">${note.map(line =>
+      `<p>${esc(line)}</p>`).join('')}</div>`);
+    note = [];
+  };
+
+  for (const raw of text(value).split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) { flush(); continue; }
+
+    const star = /^[*＊]\s*(.*)$/.exec(line);
+    if (star) { if (star[1]) note.push(star[1]); continue; }
+
+    flush();
+    const head = /^(#{1,3})\s+(.+)$/.exec(line);
+    out.push(head
+      ? `<p class="kp-h kp-h${head[1].length}">${esc(head[2])}</p>`
+      : `<p>${esc(line)}</p>`);
+  }
+  flush();
+  return out.join('');
+}
 
 // HOUSE_DM_KP_B5_BOOK_V1
 function kpEventBookHtml(days, options) {
@@ -789,7 +818,7 @@ function kpEventBookHtml(days, options) {
           ${hasText(event.time)
             ? `<div class="kp-event-time">时间／触发：${esc(event.time)}</div>` : ''}
           ${hasText(event.detail)
-            ? `<div class="pre">${esc(event.detail)}</div>` : ''}
+            ? `<div class="kp-prose">${kpProse(event.detail)}</div>` : ''}
           ${options.dm ? `<div class="kp-event-entries">
             ${outcomesHtml(event.entries)}
           </div>` : ''}
