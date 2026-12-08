@@ -1,5 +1,7 @@
 // js/moduleItems.js — 模组导图、编辑视图与事件阅读面板
 import { D, uid, esc, newDay, newEvent, MOD_SECTIONS } from '../base/data.js';
+import { listOf, setList } from '../base/entries.js';
+import { bindPanSurface, applyPanTransform } from '../ui/pan.js';
 import {
   uiState, save, toast, parseText, copyText,
   createLazySave, dayById, findEvent, findEventAnywhere,
@@ -68,6 +70,7 @@ export function modFindEv(did, eid) {
 
 export function modUnfold(id) {
   folded.delete(id);
+  efold.delete(id);
 }
 
 const evById = (did, eid) => findEvent(did, eid)?.ev;
@@ -91,6 +94,23 @@ function flatCurrentEvents() {
     }))
   );
 }
+
+// ── 导图画布平移（复用 ui/pan.js） ───────────────────────────
+uiState.mmPan ??= { x: 24, y: 24 };
+
+function applyMmPan() {
+  applyPanTransform(byId('mmWrap'), byId('mmPan'), uiState.mmPan);
+}
+
+bindPanSurface({
+  surface: '#mmWrap',
+  exclude: '.mm-node',
+  getPan: () => uiState.mmPan,
+  setPan: (x, y) => {
+    uiState.mmPan = { x, y };
+    applyMmPan();
+  }
+});
 
 // ── 主渲染入口 ────────────────────────────────────────────
 
@@ -124,13 +144,19 @@ export function renderModule() {
 
   const scroll = { x: body.scrollLeft, y: body.scrollTop };
   const groups = curGroups();
+  const isMap = view === 'map';
 
-  body.innerHTML = view === 'map'
-    ? mapHtml(groups, edit)
-    : listHtml(groups);
+  body.classList.toggle('mm-mode', isMap);
+  body.innerHTML = isMap ? mapHtml(groups, edit) : listHtml(groups);
 
-  body.scrollLeft = scroll.x;
-  body.scrollTop = scroll.y;
+  if (isMap) {
+    applyMmPan();
+    body.scrollLeft = 0;
+    body.scrollTop = 0;
+  } else {
+    body.scrollLeft = scroll.x;
+    body.scrollTop = scroll.y;
+  }
   renderReader();
 }
 
@@ -162,18 +188,23 @@ function mapHtml(groups, edit) {
 
   return `<div class="mm-bar">
     <span class="hint">
-      点击条目组折叠 · 点击事件打开阅读面板
+      拖拽空白处平移画布 · 滚轮上下移动 · Shift+滚轮左右移动 · 点击条目组折叠 · 点击事件打开阅读面板
       ${edit ? ' · 拖拽事件：中部变成子事件，上／下沿排序；条目组可拖到板块页签' : ''}
     </span>
     <div class="spacer" style="flex:1"></div>
+    ${action('mm-reset', '⌖ 复位视角')}
     ${action('fold-all', '全部折叠')}
     ${action('unfold-all', '全部展开')}
     ${edit ? action('group-add', '＋ 新增条目组', 'class="primary"') : ''}
   </div>
-  <div class="mm">
-    <div class="mm-row">
-      ${root}
-      <div class="mm-children"><ul>${children}</ul></div>
+  <div class="mm-wrap" id="mmWrap">
+    <div class="mm-pan" id="mmPan">
+      <div class="mm">
+        <div class="mm-row">
+          ${root}
+          <div class="mm-children"><ul>${children}</ul></div>
+        </div>
+      </div>
     </div>
   </div>`;
 }
@@ -254,47 +285,77 @@ function paragraphs(value) {
 }
 
 function entriesRead(did, event) {
-  const entries = (event.entries || []).filter(entry => entry.cond || entry.result);
-  if (!entries.length) return '';
+  const rows = (event.entries || []).map(entry => ({
+    entry,
+    conds: listOf(entry, 'cond').map((v, i) => [v, i]).filter(([v]) => v.trim()),
+    results: listOf(entry, 'result').map((v, i) => [v, i]).filter(([v]) => v.trim())
+  })).filter(row => row.conds.length || row.results.length);
+
+  if (!rows.length) return '';
 
   const inline = value => parseText(esc(value)).replace(/\n/g, '<br>');
 
-  return `<div class="rd-entries">${entries.map((entry, index) => `
+  return `<div class="rd-entries">${rows.map(({ entry, conds, results }, index) => `
     <div class="rd-entry" ${ctx(did, event.id)}
       data-nid="${esc(entry.id)}" data-mod-action="entry-copy"
-      role="button" tabindex="0" title="点击复制则内容">
+      role="button" tabindex="0" title="点击复制全部「则」；点某一条「则」只复制该条">
       <div class="rd-entry-no">${index + 1}</div>
       <div class="rd-entry-main">
-        ${entry.cond ? `
+        ${conds.map(([value]) => `
           <div class="rd-ent-row">
             <span class="rd-ent-tag cond">若</span>
-            <div>${inline(entry.cond)}</div>
-          </div>` : ''}
-        ${entry.result ? `
-          <div class="rd-ent-row">
+            <div>${inline(value)}</div>
+          </div>`).join('')}
+        ${results.map(([value, i]) => `
+          <div class="rd-ent-row" data-ridx="${i}">
             <span class="rd-ent-tag result">则</span>
-            <div>${inline(entry.result)}</div>
-          </div>` : ''}
+            <div>${inline(value)}</div>
+          </div>`).join('')}
       </div>
     </div>`).join('')}</div>`;
+}
+
+// 同一条目下的「若」或「则」多行编辑组（交互参照角色卡属性添加）
+function lineGroup(entry, kind) {
+  const list = listOf(entry, kind);
+  const label = kind === 'cond' ? '若' : '则';
+  const name = kind === 'cond' ? '触发条件' : '发生结果';
+  const hint = kind === 'cond' ? '什么情况下触发…' : '会发生什么…';
+
+  return `<div class="ent-group ${kind}">
+    <div class="ent-group-head">
+      <span class="ent-tag ${kind}">${label}</span>
+      <span class="ent-group-name">${name}</span>
+      <span class="ent-count">${list.length}</span>
+      <div style="flex:1"></div>
+      ${action('entry-line-add', `＋ ${label}`,
+        `class="ent-mini" data-kind="${kind}" title="添加一条「${label}」"`)}
+    </div>
+    ${list.length ? list.map((value, i) => `
+      <div class="ent-line">
+        <textarea class="ent-ta" data-mod-entry-line="${kind}"
+          data-idx="${i}" placeholder="${hint}">${esc(value)}</textarea>
+        ${action('entry-line-del', '✕',
+          `class="ent-x danger" data-kind="${kind}" data-idx="${i}" title="删除这一条"`)}
+      </div>`).join('') : `
+      <p class="ent-empty">暂无「${label}」，点右上角「＋ ${label}」添加</p>`}
+  </div>`;
 }
 
 function entriesEdit(did, event) {
   return `<div class="ent-list" ${ctx(did, event.id)}>
     ${(event.entries || []).map((entry, index) => `
-      <div class="ent-card" data-nid="${esc(entry.id)}">
+      <div class="ent-card" data-nid="${esc(entry.id)}"
+        ${ctx(did, event.id)} data-drag="entry">
         <div class="ent-head">
+          <span class="drag-handle ed-handle" draggable="true" data-drag-handle title="拖拽排序（可拖到其他事件的条目旁）">⠿</span>
           <span class="ent-no">条目 ${index + 1}</span>
-          ${action('entry-delete', '✕', 'class="danger" title="删除条目"')}
+          ${action('entry-delete', '✕ 删除条目', 'class="danger" title="删除整个条目"')}
         </div>
-        <label class="ent-lab cond">若</label>
-        <textarea class="ent-ta" data-mod-entry-field="cond"
-          placeholder="什么情况下触发…">${esc(entry.cond)}</textarea>
-        <label class="ent-lab result">则</label>
-        <textarea class="ent-ta" data-mod-entry-field="result"
-          placeholder="会发生什么…">${esc(entry.result)}</textarea>
+        ${lineGroup(entry, 'cond')}
+        ${lineGroup(entry, 'result')}
       </div>`).join('')}
-    ${action('entry-add', '＋ 添加条目（若／则）')}
+    ${action('entry-add', '＋ 添加条目（若／则）', 'class="ent-add"')}
   </div>`;
 }
 
@@ -399,23 +460,29 @@ function renderReader() {
 }
 
 // ── 编辑视图 ──────────────────────────────────────────────
+// 层级：工具栏 → 条目组卡片（标题行 / 属性行）→ 事件卡片（标题行 / 正文）→ 条目（若／则）
 
 function listHtml(groups) {
-  return `<div class="mod-list">
-    ${groups.length ? `
-      <div class="mod-list-bar">
-        <span class="hint">折叠暂时不编辑的事件；折叠父事件会收起子事件</span>
-        <div class="spacer" style="flex:1"></div>
-        ${action('efold-all', '全部折叠')}
-        ${action('eunfold-all', '全部展开')}
+  const total = groups.reduce(
+    (sum, day) => sum + flattenEvents(day.events).length, 0
+  );
+
+  return `<div class="ed-page">
+    <div class="ed-toolbar">
+      <div class="ed-toolbar-title">
+        <b>${esc(secName(uiState.modSec))}</b>
+        <span class="hint">${groups.length} 个条目组 · ${total} 个事件</span>
       </div>
-      ${groups.map(groupHtml).join('')}` : `
-      <p class="hint" style="text-align:center;margin-top:60px">
-        「${esc(secName(uiState.modSec))}」还没有内容。
-        也可以在工作台日程中设置 Day 的归属板块。
-      </p>`}
-    ${action('group-add', '＋ 新增条目组',
-      'class="primary" style="align-self:stretch;padding:10px"')}
+      <div class="ed-toolbar-actions">
+        ${groups.length ? action('efold-all', '全部折叠') + action('eunfold-all', '全部展开') : ''}
+        ${action('group-add', '＋ 新增条目组', 'class="primary"')}
+      </div>
+    </div>
+    ${groups.length ? groups.map(groupHtml).join('') : `
+      <div class="ed-empty">
+        「${esc(secName(uiState.modSec))}」还没有内容。<br>
+        点右上「＋ 新增条目组」开始，也可以在工作台日程中设置 Day 的归属板块。
+      </div>`}
   </div>`;
 }
 
@@ -424,87 +491,102 @@ function groupHtml(day) {
   const lost = lostEventIds(day);
   const anyOpen = allEvIds(day.events).some(id => !efold.has(id));
 
-  return `<div class="mod-group" ${ctx(day.id)}>
-    <div class="mod-group-head">
-      ${action('efold-group', fold ? '▸' : '▾', 'class="efold-btn"')}
-      ${field('group-title', day.title, {
-        attrs: 'class="mod-group-title" placeholder="条目组标题"'
-      })}
-      <span class="hint">${day.events.length} 个顶层事件</span>
-      <label class="chkrow" style="padding:0">
-        <input type="checkbox" data-mod-exclusive ${day.exclusive ? 'checked' : ''}>
-        <span>⑂ 子分支择一</span>
-      </label>
-      <div class="spacer" style="flex:1"></div>
-      ${day.events.length
-        ? action(anyOpen ? 'efold-group-events' : 'eunfold-group-events',
-            anyOpen ? '折叠本组事件' : '展开本组事件')
-        : ''}
-      <select data-mod-section title="移动到其他板块">
-        <option value="">📅 仅日程时间线</option>
-        ${MOD_SECTIONS.map(([key, label]) => `
-          <option value="${key}" ${day.section === key ? 'selected' : ''}>
-            📑 ${esc(label)}
-          </option>`).join('')}
-      </select>
-      ${action('group-delete', '删除', 'class="danger"')}
-    </div>
-    ${fold ? `
-      <div class="ev-sum">已折叠 · ${day.events.length} 个顶层事件</div>` : `
-      <div class="mod-events">
-        ${day.events.map(event => evEditHtml(day.id, event, lost)).join('') ||
-          '<p class="hint">暂无事件</p>'}
+  return `<section class="ed-group" ${ctx(day.id)} data-drag="group">
+    <header class="ed-group-head">
+      <div class="ed-row">
+        <span class="drag-handle ed-handle" draggable="true" data-drag-handle title="拖拽排序（可拖到上方板块页签，换板块）">⠿</span>
+        ${action('efold-group', fold ? '▸' : '▾', 'class="efold-btn" title="折叠／展开本组"')}
+        ${field('group-title', day.title, {
+          attrs: 'class="ed-group-title" placeholder="条目组标题"'
+        })}
+        ${action('group-delete', '🗑 删除条目组', 'class="danger"')}
       </div>
-      ${action('event-add', '＋ 添加事件')}`}
-  </div>`;
+      <div class="ed-row ed-meta">
+        <label class="ed-meta-item">归属板块
+          <select data-mod-section title="移动到其他板块">
+            <option value="">📅 仅日程时间线</option>
+            ${MOD_SECTIONS.map(([key, label]) => `
+              <option value="${key}" ${day.section === key ? 'selected' : ''}>
+                📑 ${esc(label)}
+              </option>`).join('')}
+          </select>
+        </label>
+        <label class="chkrow ed-meta-item">
+          <input type="checkbox" data-mod-exclusive ${day.exclusive ? 'checked' : ''}>
+          <span>⑂ 顶层事件择一</span>
+        </label>
+        <span class="hint">${day.events.length} 个顶层事件</span>
+        <div class="spacer"></div>
+        ${day.events.length
+          ? action(anyOpen ? 'efold-group-events' : 'eunfold-group-events',
+              anyOpen ? '折叠本组事件' : '展开本组事件')
+          : ''}
+      </div>
+    </header>
+    ${fold ? `
+      <div class="ev-sum" style="margin:12px 16px">已折叠 · ${day.events.length} 个顶层事件</div>` : `
+      <div class="ed-events">
+        ${day.events.map(event => evEditHtml(day.id, event, lost)).join('') ||
+          '<p class="hint" style="margin:0">暂无事件</p>'}
+      </div>
+      <div class="ed-group-foot">${action('event-add', '＋ 添加事件')}</div>`}
+  </section>`;
 }
 
 function evEditHtml(did, event, lost, depth = 0) {
   const fold = efold.has(event.id);
   const excluded = lost.has(event.id);
   const children = event.children || [];
+  const entryCount = (event.entries || []).length;
 
-  return `<div class="mod-ev-wrap" ${ctx(did, event.id)}
-    style="margin-left:${depth ? 22 : 0}px">
-    <div class="item${fold ? ' folded' : ''}${event.done ? ' done' : ''}${excluded ? ' lost' : ''}"
-      style="padding:12px;background:var(--card);border:1px solid var(--line);border-radius:8px">
-      <div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
-        ${action('efold-event', fold ? '▸' : '▾', 'class="efold-btn"')}
-        <input type="checkbox" data-mod-done ${event.done ? 'checked' : ''}
-          ${excluded && !event.done ? 'disabled' : ''}>
-        ${field('time', event.time, {
-          attrs: 'style="width:130px;flex:none" placeholder="时间／触发"'
-        })}
+  return `<div class="ed-ev" ${ctx(did, event.id)} data-depth="${depth}">
+    <div class="ed-ev-card${event.done ? ' done' : ''}${excluded ? ' lost' : ''}"
+      ${ctx(did, event.id)} data-drag="event">
+      <div class="ed-ev-head">
+        <span class="drag-handle ed-handle" draggable="true" data-drag-handle title="拖拽排序：上／下边缘＝调整顺序，中部＝变成该事件的子事件">⠿</span>
+        ${action('efold-event', fold ? '▸' : '▾', 'class="efold-btn" title="折叠／展开"')}
+        <input type="checkbox" data-mod-done title="标记完成"
+          ${event.done ? 'checked' : ''} ${excluded && !event.done ? 'disabled' : ''}>
         ${field('title', event.title, {
-          attrs: 'style="flex:1;min-width:100px;font-weight:bold" placeholder="事件标题"'
+          attrs: 'class="ed-ev-title" placeholder="事件标题"'
         })}
         ${excluded ? '<span class="mm-lost-tag">已失去</span>' : ''}
         ${event.exclusive ? '<span class="mm-excl-tag">⑂ 择一</span>' : ''}
-        ${action('event-child-add', '＋子')}
-        ${action('event-delete', '✕', 'class="danger"')}
+        ${action('event-child-add', '＋ 子事件', 'title="添加子事件"')}
+        ${action('event-delete', '✕', 'class="danger" title="删除事件"')}
       </div>
-
       ${fold ? `
-        <div class="ev-sum">
+        <div class="ev-sum" style="margin:0 14px 12px">
           ${esc(nodeExcerpt(event) || '无描述')}
-          · ${(event.entries || []).length} 个条目
+          · ${entryCount} 个条目
           ${children.length ? ` · ${children.length} 个子事件` : ''}
         </div>` : `
-        ${field('detail', event.detail, {
-          area: true,
-          attrs: 'style="width:100%;min-height:90px;box-sizing:border-box;line-height:1.7" placeholder="事件描述…"'
-        })}
-        ${entriesEdit(did, event)}
-        <label class="chkrow" style="padding:6px 0 0">
-          <input type="checkbox" data-mod-exclusive
-            ${event.exclusive ? 'checked' : ''}>
-          <span>⑂ 子分支择一</span>
-        </label>`}
+        <div class="ed-ev-body">
+          <div class="ed-field">
+            <label class="ed-label">时间 ／ 触发</label>
+            ${field('time', event.time, { attrs: 'placeholder="如：第二天清晨 / 进入房间时"' })}
+          </div>
+          <div class="ed-field">
+            <label class="ed-label">描述</label>
+            ${field('detail', event.detail, {
+              area: true,
+              attrs: 'class="ed-detail" placeholder="事件描述…（空行分段）"'
+            })}
+          </div>
+          <div class="ed-field">
+            <label class="ed-label">条目 · 若／则 <span class="ent-count">${entryCount}</span></label>
+            ${entriesEdit(did, event)}
+          </div>
+          <label class="chkrow" style="padding:0">
+            <input type="checkbox" data-mod-exclusive ${event.exclusive ? 'checked' : ''}>
+            <span>⑂ 子分支择一</span>
+          </label>
+        </div>`}
     </div>
-
-    ${!fold ? children.map(child =>
-      evEditHtml(did, child, lost, depth + 1)
-    ).join('') : ''}
+    ${!fold && children.length ? `
+      <div class="ed-children">
+        ${children.map(child => evEditHtml(did, child, lost, depth + 1)).join('')}
+      </div>` : ''}
   </div>`;
 }
 
@@ -641,10 +723,20 @@ export function modCopyEvent(did, eid) {
   copyText(text).then(ok => toast(ok ? '📋 已复制事件内容' : '复制失败'));
 }
 
-export function modEntryCopy(did, eid, nid) {
+export function modEntryCopy(did, eid, nid, idx = null) {
   const entry = evById(did, eid)?.entries?.find(value => value.id === nid);
   if (!entry) return;
-  const text = String(entry.result || entry.cond || '').trim();
+
+  const results = listOf(entry, 'result');
+  let text = '';
+  if (Number.isInteger(idx) && String(results[idx] ?? '').trim()) {
+    text = results[idx];
+  } else {
+    text = results.filter(value => value.trim()).join('\n\n') ||
+      listOf(entry, 'cond').filter(value => value.trim()).join('\n\n');
+  }
+
+  text = text.trim();
   if (!text) return toast('该条目没有内容');
   copyText(text).then(ok => toast(ok ? '📋 已复制条目内容' : '复制失败'));
 }
@@ -802,7 +894,10 @@ export function modEntryAdd(did, eid) {
   const event = evById(did, eid);
   if (!event) return;
   event.entries ??= [];
-  event.entries.push({ id: uid(), cond: '', result: '' });
+  event.entries.push({
+    id: uid(), cond: '', result: '',
+    conds: [''], results: ['']
+  });
   commit();
 }
 
@@ -823,6 +918,56 @@ export function modEntryUpd(did, eid, nid, fieldName, value) {
   if (!entry) return;
 
   entry[fieldName] = String(value);
+  lazySave();
+  updateMapNode(did, eid);
+}
+
+// ── 条目内「若／则」逐条增删改 ────────────────────────────
+const validKind = kind => kind === 'cond' || kind === 'result';
+const findEntry = (did, eid, nid) =>
+  evById(did, eid)?.entries?.find(value => value.id === nid);
+
+function focusLastLine(nid, kind) {
+  const cards = Array.from(document.querySelectorAll('.ent-card[data-nid]'))
+    .filter(card => card.dataset.nid === String(nid));
+  for (const card of cards.reverse()) {
+    const lines = card.querySelectorAll(`[data-mod-entry-line="${kind}"]`);
+    const last = lines[lines.length - 1];
+    if (last) {
+      last.focus();
+      break;
+    }
+  }
+}
+
+export function modEntryLineAdd(did, eid, nid, kind) {
+  if (!uiState.edit || !validKind(kind)) return;
+  const entry = findEntry(did, eid, nid);
+  if (!entry) return;
+  setList(entry, kind, [...listOf(entry, kind), '']);
+  commit();
+  focusLastLine(nid, kind);
+}
+
+export function modEntryLineDel(did, eid, nid, kind, idx) {
+  if (!uiState.edit || !validKind(kind)) return;
+  const entry = findEntry(did, eid, nid);
+  if (!entry) return;
+  const list = listOf(entry, kind);
+  if (!Number.isInteger(idx) || idx < 0 || idx >= list.length) return;
+  list.splice(idx, 1);
+  setList(entry, kind, list);
+  commit();
+}
+
+export function modEntryLineUpd(did, eid, nid, kind, idx, value) {
+  if (!uiState.edit || !validKind(kind)) return;
+  const entry = findEntry(did, eid, nid);
+  if (!entry) return;
+  const list = listOf(entry, kind);
+  if (!Number.isInteger(idx) || idx < 0 || idx >= list.length) return;
+  list[idx] = String(value);
+  setList(entry, kind, list);
   lazySave();
   updateMapNode(did, eid);
 }
@@ -880,7 +1025,10 @@ document.addEventListener('click', event => {
     case 'reader-prev': return modReaderStep(-1);
     case 'reader-next': return modReaderStep(1);
     case 'event-copy': return modCopyEvent(did, eid);
-    case 'entry-copy': return modEntryCopy(did, eid, nid);
+    case 'entry-copy': {
+      const row = event.target.closest('[data-ridx]');
+      return modEntryCopy(did, eid, nid, row ? Number(row.dataset.ridx) : null);
+    }
     case 'group-add': return modGroupAdd();
     case 'group-delete': return modGroupDel(did);
     case 'event-add': return modEvAdd(did);
@@ -888,6 +1036,14 @@ document.addEventListener('click', event => {
     case 'event-delete': return modEvDel(did, eid);
     case 'entry-add': return modEntryAdd(did, eid);
     case 'entry-delete': return modEntryDel(did, eid, nid);
+    case 'entry-line-add':
+      return modEntryLineAdd(did, eid, nid, element.dataset.kind);
+    case 'entry-line-del':
+      return modEntryLineDel(did, eid, nid, element.dataset.kind,
+        Number(element.dataset.idx));
+    case 'mm-reset':
+      uiState.mmPan = { x: 24, y: 24 };
+      return applyMmPan();
     case 'event-toggle': {
       const target = evById(did, eid);
       if (target) modEvDone(did, eid, !target.done);
@@ -906,7 +1062,10 @@ document.addEventListener('input', event => {
   if (!inModule(element) || !uiState.edit) return;
   const { did, eid, nid } = binding(element);
 
-  if (element.matches?.('[data-mod-entry-field]')) {
+  if (element.matches?.('[data-mod-entry-line]')) {
+    modEntryLineUpd(did, eid, nid, element.dataset.modEntryLine,
+      Number(element.dataset.idx), element.value);
+  } else if (element.matches?.('[data-mod-entry-field]')) {
     modEntryUpd(did, eid, nid, element.dataset.modEntryField, element.value);
   } else if (element.matches?.('[data-mod-field]')) {
     const name = element.dataset.modField;
@@ -926,13 +1085,13 @@ document.addEventListener('change', event => {
     modExclusive(did, eid || '', element.checked);
   } else if (element.matches?.('[data-mod-section]')) {
     modGroupMove(did, element.value);
-  } else if (element.matches?.('[data-mod-field], [data-mod-entry-field]')) {
+  } else if (element.matches?.('[data-mod-field], [data-mod-entry-field], [data-mod-entry-line]')) {
     flushEdits();
   }
 });
 
 document.addEventListener('focusout', event => {
-  if (!event.target.matches?.('[data-mod-field], [data-mod-entry-field]')) return;
+  if (!event.target.matches?.('[data-mod-field], [data-mod-entry-field], [data-mod-entry-line]')) return;
   if (!inModule(event.target)) return;
 
   // 延迟到焦点转移完成，不阻断随后发生的按钮点击。
@@ -988,7 +1147,8 @@ Object.assign(window, {
   modCopyEvent, modEntryCopy,
   modGroupAdd, modGroupTitle, modGroupMove, modGroupDel,
   modEvAdd, modEvDel, modEvDone, modEvUpd, modEvLive, modExclusive,
-  modEntryAdd, modEntryDel, modEntryUpd
+  modEntryAdd, modEntryDel, modEntryUpd,
+  modEntryLineAdd, modEntryLineDel, modEntryLineUpd
 });
 
 // HOUSE_DM_MODE_SYNC_V1

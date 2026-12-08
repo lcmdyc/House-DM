@@ -18,6 +18,9 @@ import * as moduleItems from './modpage/items.js';
 
 // 拖拽模块通过事件委托工作，无需额外初始化。
 import './modpage/drag.js';
+// HOUSE_DM_AUTOSIZE_V1
+import { watchAutosize } from './ui/autosize.js';
+watchAutosize('#pageModule');
 import './handbook/page.js';   // 手册页（HOUSE_DM_HANDBOOK_PAGE_V1）
 import './library/presets.js';   // 云对象库（HOUSE_DM_NPC_PRESETS_V1）
 // HOUSE_DM_REPLAY_V1

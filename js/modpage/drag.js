@@ -46,7 +46,9 @@ function contains(root, id) {
 function findGroupNode(did) {
   // 存档 ID 不直接拼进 CSS 选择器。
   return Array.from(
-    document.querySelectorAll('#modBody .mm-group[data-did]')
+    document.querySelectorAll(
+      '#modBody .mm-group[data-did], #modBody .ed-group[data-did]'
+    )
   ).find(element => sameId(element.dataset.did, did));
 }
 
@@ -228,12 +230,44 @@ function moveEventTo(fromDid, eid, toDid, targetEid, mode) {
   return true;
 }
 
+// ── 条目（若／则）排序 ────────────────────────────────────
+function entryPlan(src, dst) {
+  const from = modFindEv(src.did, src.eid)?.ev;
+  const to = modFindEv(dst.did, dst.eid)?.ev;
+  if (!from || !to || !Array.isArray(from.entries) || !Array.isArray(to.entries)) {
+    return null;
+  }
+  const si = from.entries.findIndex(e => sameId(e.id, src.nid));
+  const ti = to.entries.findIndex(e => sameId(e.id, dst.nid));
+  if (si < 0 || ti < 0 || (from === to && si === ti)) return null;
+  return { from, to, si };
+}
+
+function moveEntryTo(src, dst, after) {
+  const plan = entryPlan(src, dst);
+  if (!plan) return false;
+  const { from, to, si } = plan;
+
+  const ti = to.entries.findIndex(e => sameId(e.id, dst.nid));
+  // 已在目标位置，不重复保存
+  if (from === to && ((after && si === ti + 1) || (!after && si === ti - 1))) {
+    return false;
+  }
+
+  const [moved] = from.entries.splice(si, 1);
+  const at = to.entries.findIndex(e => sameId(e.id, dst.nid)) + (after ? 1 : 0);
+  to.entries.splice(at, 0, moved);
+  persistMove();
+  return true;
+}
+
 // ── 拖放目标计算 ──────────────────────────────────────────
 
 function getDropTarget(event) {
   if (!drag || !uiState.edit || !drag.el.isConnected) return null;
+  const from = event.target;
 
-  const tab = event.target.closest?.('#modTabs .mod-tab[data-sec]');
+  const tab = from.closest?.('#modTabs .mod-tab[data-sec]');
   if (tab) {
     const day = dayById(drag.did);
     if (drag.kind !== 'group' || !day ||
@@ -247,7 +281,26 @@ function getDropTarget(event) {
     };
   }
 
-  const node = event.target.closest?.('#modBody [data-drag]');
+  // 条目只能与条目互相排序
+  if (drag.kind === 'entry') {
+    const node = from.closest?.('#modBody [data-drag="entry"]');
+    if (!node || node === drag.el) return null;
+    const dst = {
+      did: node.dataset.did, eid: node.dataset.eid, nid: node.dataset.nid
+    };
+    if (!entryPlan(drag, dst)) return null;
+    const rect = node.getBoundingClientRect();
+    const after = event.clientY > rect.top + rect.height / 2;
+    return {
+      type: 'entry', dst, after,
+      element: node, mark: after ? 'drop-after' : 'drop-before'
+    };
+  }
+
+  // 条目组 / 事件：只识别事件和条目组节点
+  const node = from.closest?.(
+    '#modBody [data-drag="event"], #modBody [data-drag="group"]'
+  );
   if (!node || node === drag.el) return null;
 
   if (drag.kind === 'group') {
@@ -276,10 +329,10 @@ function getDropTarget(event) {
     targetEid = node.dataset.eid;
     const rect = node.getBoundingClientRect();
     if (!rect.height) return null;
-    const ratio = (event.clientY - rect.top) / rect.height;
-    mode = ratio < 0.25 ? 'before' : ratio > 0.75 ? 'after' : 'into';
-  } else if (node.dataset.drag !== 'group') {
-    return null;
+    // 卡片很高时（编辑视图），上下边缘只取固定宽度，其余视为「成为子事件」
+    const edge = Math.min(rect.height * 0.25, 24);
+    const y = event.clientY - rect.top;
+    mode = y < edge ? 'before' : y > rect.height - edge ? 'after' : 'into';
   }
 
   if (!prepareEventMove(
@@ -296,41 +349,52 @@ function getDropTarget(event) {
 // ── 事件委托 ──────────────────────────────────────────────
 
 document.addEventListener('dragstart', event => {
-  const element = event.target.closest?.('#modBody [data-drag]');
+  // 编辑视图：只有 ⠿ 手柄能发起拖拽；导图：节点本身可拖
+  const handle = event.target.closest?.('#modBody [data-drag-handle]');
+  const element = handle
+    ? handle.closest('[data-drag]')
+    : event.target.closest?.('#modBody [data-drag]');
   if (!element) return;
+  // 文本框里选中文字后拖动，不应触发排序
+  if (!handle && element.getAttribute('draggable') !== 'true') return;
 
   finishDrag();
 
+  const kind = element.dataset.drag;
   if (!uiState.edit || !event.dataTransfer ||
-      !['group', 'event'].includes(element.dataset.drag)) {
+      !['group', 'event', 'entry'].includes(kind)) {
     event.preventDefault();
     return;
   }
 
   const day = dayById(element.dataset.did);
   const eid = element.dataset.eid || null;
-  if (!day || (element.dataset.drag === 'event' &&
-      !modFindEv(day.id, eid))) {
+  const nid = element.dataset.nid || null;
+  const owner = day && eid ? modFindEv(day.id, eid) : null;
+  const bad = !day ||
+    (kind !== 'group' && !owner) ||
+    (kind === 'entry' &&
+      !(owner.ev.entries || []).some(entry => sameId(entry.id, nid)));
+  if (bad) {
     event.preventDefault();
     return;
   }
 
   event.stopPropagation();
 
-  const current = {
-    kind: element.dataset.drag,
-    did: day.id,
-    eid,
-    el: element
-  };
+  const current = { kind, did: day.id, eid, nid, el: element };
   drag = current;
 
   event.dataTransfer.effectAllowed = 'move';
   event.dataTransfer.setData(
     'application/x-house-dm-module',
-    JSON.stringify({ kind: current.kind, did: current.did, eid })
+    JSON.stringify({ kind, did: current.did, eid, nid })
   );
-  event.dataTransfer.setData('text/plain', String(eid || day.id));
+  event.dataTransfer.setData('text/plain', String(nid || eid || day.id));
+  // 拖动预览用整张卡片，而不是小小的手柄
+  if (handle) {
+    try { event.dataTransfer.setDragImage(element, 24, 16); } catch (e) { /* 忽略 */ }
+  }
 
   // 延后添加样式，避免影响浏览器生成拖拽预览。
   setTimeout(() => {
@@ -387,6 +451,8 @@ document.addEventListener('drop', event => {
     } else if (target.type === 'group-pos') {
       moveGroupTo(source.did, target.targetDid, target.after);
     }
+  } else if (source.kind === 'entry') {
+    if (target.type === 'entry') moveEntryTo(source, target.dst, target.after);
   } else if (target.type === 'event') {
     moveEventTo(
       source.did, source.eid,
