@@ -1,116 +1,81 @@
 #!/usr/bin/env python3
-"""模组名旁新增作者输入框；导出文件名为 模组名by作者名。
-修改 index.html、js/core.js、js/handbookPage.js（后者可选）。
-运行：python add_author_field.py
+"""手册页：增加「分两栏」开关。只修改 js/handbookPage.js。
+运行：python add_handbook_columns.py
 """
 import sys, shutil, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-FILES = {
-    "html": ROOT / "index.html",
-    "core": ROOT / "js" / "core.js",
-    "hbp": ROOT / "js" / "handbookPage.js",
-}
-MARK = "HOUSE_DM_AUTHOR_V1"
+T = ROOT / "js" / "handbookPage.js"
+MARK = "HOUSE_DM_HBP_COLUMNS_V1"
+if not T.exists():
+    sys.exit("找不到 js/handbookPage.js，请把脚本放在项目根目录")
 
-for key in ("html", "core"):
-    if not FILES[key].exists():
-        sys.exit(f"找不到 {FILES[key]}，请把脚本放在项目根目录")
+raw = T.read_bytes().decode("utf-8")
+bom = raw.startswith("\ufeff")
+if bom:
+    raw = raw[1:]
+crlf = "\r\n" in raw
+s = raw.replace("\r\n", "\n")
+if MARK in s:
+    sys.exit("已添加过分栏功能，无需重复运行")
 
-def read(p):
-    raw = p.read_bytes().decode("utf-8")
-    bom = raw.startswith("\ufeff")
-    if bom:
-        raw = raw[1:]
-    return raw.replace("\r\n", "\n"), bom, "\r\n" in raw
+def once(t, old, new, label, count=1):
+    n = t.count(old)
+    if n != count:
+        sys.exit(f"[{label}] 期望匹配 {count} 处，实际 {n} 处；未写入任何文件。请把当前 handbookPage.js 发给我核对。")
+    return t.replace(old, new)
 
-def write(p, text, bom, crlf):
-    if crlf:
-        text = text.replace("\n", "\r\n")
-    if bom:
-        text = "\ufeff" + text
-    p.write_bytes(text.encode("utf-8"))
+# 1. 样式
+s = once(s, "@media print{\n  .hbp-paper{box-shadow:none;",
+  "/* " + MARK + " */\n"
+  ".hbp-paper.hbp-cols{font-size:9.5pt}\n"
+  ".hbp-cols .hbp-ch{column-count:2;column-gap:8mm}\n"
+  ".hbp-cols .hbp-part{column-span:all}\n"
+  ".hbp-cols .hbp-svgwrap,.hbp-cols .hbp-legend{column-span:all}\n"
+  ".hbp-cols .hbp-room+.hbp-room,.hbp-cols .hbp-npc+.hbp-npc,.hbp-cols .hbp-player+.hbp-player{\n"
+  "  break-before:auto;page-break-before:auto}\n"
+  ".hbp-cols .hbp-room,.hbp-cols .hbp-npc,.hbp-cols .hbp-player{margin-bottom:6mm}\n"
+  ".hbp-cols .hbp-h3,.hbp-cols .hbp-h4{break-after:avoid}\n"
+  ".hbp-cols .hbp-note,.hbp-cols .hbp-dm,.hbp-cols .hbp-entity,.hbp-cols .hbp-item{break-inside:avoid}\n"
+  "@media print{\n  .hbp-paper{box-shadow:none;", "样式")
 
-def once(text, old, new, label):
-    n = text.count(old)
-    if n != 1:
-        sys.exit(f"[{label}] 期望精确匹配 1 处，实际 {n} 处；未写入任何文件。")
-    return text.replace(old, new)
+# 2. 状态与类名函数
+s = once(s, "function render() {",
+  "let cols = false;\n"
+  "try { cols = localStorage.getItem('house_dm_hbp_cols') === '1'; } catch (e) { /* 忽略 */ }\n"
+  "const docClass = () => 'hbp-paper hbp-' + paper +\n"
+  "  (uiState.edit ? ' hbp-edit' : '') + (cols ? ' hbp-cols' : '');\n\n"
+  "function toggleCols() {\n"
+  "  cols = !cols;\n"
+  "  try { localStorage.setItem('house_dm_hbp_cols', cols ? '1' : '0'); } catch (e) { /* 忽略 */ }\n"
+  "  flushNow();\n"
+  "  render();\n"
+  "}\n\n"
+  "function render() {", "状态函数")
 
-html, hb, hc = read(FILES["html"])
-core, cb, cc = read(FILES["core"])
-if "modAuthor" in html or MARK in core:
-    sys.exit("已经添加过作者字段，无需重复运行")
+# 3. 应用类名（render 与纸张切换共 2 处）
+s = once(s, "'hbp-paper hbp-' + paper + (uiState.edit ? ' hbp-edit' : '')",
+         "docClass()", "类名", count=2)
 
-# ── index.html ──
-html = once(html,
-    '<input type="text" id="modTitle" class="title" placeholder="模组名称">',
-    '<input type="text" id="modTitle" class="title" placeholder="模组名称">\n'
-    '    <span class="hint">by</span>\n'
-    '    <input type="text" id="modAuthor" class="title" placeholder="作者" style="width:110px" aria-label="模组作者">',
-    "作者输入框")
+# 4. 按钮高亮同步
+s = once(s, "  updateBanner();\n  buildNav();",
+  "  byId('hbpColsBtn')?.classList.toggle('on', cols);\n  updateBanner();\n  buildNav();", "按钮同步")
 
-# ── core.js ──
-core = once(core,
-    "export function exportData() {",
-    "// " + MARK + "\n"
-    "export function moduleFileBase() {\n"
-    "  const clean = value => String(value ?? '').trim().replace(/[\\\\/:*?\"<>|]/g, '_');\n"
-    "  const title = clean(D.title) || '未命名模组';\n"
-    "  const author = clean(D.author);\n"
-    "  return author ? `${title}by${author}` : title;\n"
-    "}\n\n"
-    "export function exportData() {",
-    "文件名函数")
-core = once(core, "`${name}_${time}.json`", "`${moduleFileBase()}.json`", "导出文件名")
+# 5. 工具栏按钮
+s = once(s, "'<div class=\"spacer\"></div>' +\n    '<button type=\"button\" data-hbp-act=\"roomorder\"",
+  "'<button type=\"button\" id=\"hbpColsBtn\" data-hbp-act=\"cols\" title=\"正文分左右两栏（封面、目录、图表保持整行）\">▥ 分两栏</button>' +\n"
+  "    '<div class=\"spacer\"></div>' +\n    '<button type=\"button\" data-hbp-act=\"roomorder\"", "工具栏")
+s = once(s, "else if (act === 'print') printDoc();",
+  "else if (act === 'cols') toggleCols();\n    else if (act === 'print') printDoc();", "点击动作")
 
-core = once(core,
-    "  byId('logTabs')?.addEventListener('click', event => {",
-    "  const author = byId('modAuthor');\n"
-    "  if (author) {\n"
-    "    author.value = String(D.author ?? '');\n"
-    "    author.onchange = event => {\n"
-    "      D.author = event.target.value.trim();\n"
-    "      event.target.value = D.author;\n"
-    "      save();\n"
-    "      toast('✅ 作者已保存');\n"
-    "    };\n"
-    "  }\n\n"
-    "  byId('logTabs')?.addEventListener('click', event => {",
-    "作者绑定")
+# 6. 导出文档
+s = once(s, "'</style></head><body><div class=\"hbp-paper hbp-' + paper + '\">'",
+  "'</style></head><body><div class=\"hbp-paper hbp-' + paper + (cols ? ' hbp-cols' : '') + '\">'", "导出")
 
-core = once(core,
-    "  if (title) title.value = D.title || '未命名模组';\n  if (byId('logDlg')?.open) renderLog();",
-    "  if (title) title.value = D.title || '未命名模组';\n"
-    "  const authorBox = byId('modAuthor');\n"
-    "  if (authorBox) authorBox.value = String(D.author ?? '');\n"
-    "  if (byId('logDlg')?.open) renderLog();",
-    "数据载入同步")
-
-# ── handbookPage.js（可选）──
-hbp_out = None
-if FILES["hbp"].exists():
-    hp, pb, pc = read(FILES["hbp"])
-    try:
-        hp = once(hp,
-            "import { uiState, toast, flattenEvents, createLazySave } from './core.js';",
-            "import { uiState, toast, flattenEvents, createLazySave, moduleFileBase } from './core.js';",
-            "手册导入")
-        hp = once(hp, "a.download = name + '_DM模组文件.html';",
-                  "a.download = moduleFileBase() + '_DM模组文件.html';", "手册文件名")
-        hbp_out = (hp, pb, pc)
-    except SystemExit as e:
-        print("提示：手册页下载文件名未修改：", e)
-
-backup = ROOT.parent / f"{ROOT.name}-author-backups" / time.strftime("%Y%m%d-%H%M%S")
+backup = ROOT.parent / f"{ROOT.name}-columns-backups" / time.strftime("%Y%m%d-%H%M%S")
 (backup / "js").mkdir(parents=True, exist_ok=True)
-shutil.copy2(FILES["html"], backup / "index.html")
-shutil.copy2(FILES["core"], backup / "js" / "core.js")
-write(FILES["html"], html, hb, hc)
-write(FILES["core"], core, cb, cc)
-if hbp_out:
-    shutil.copy2(FILES["hbp"], backup / "js" / "handbookPage.js")
-    write(FILES["hbp"], *hbp_out)
-print("已添加作者字段，并更新导出文件名。")
-print(f"备份在：{backup}")
+shutil.copy2(T, backup / "js" / T.name)
+out = s.replace("\n", "\r\n") if crlf else s
+T.write_bytes((("\ufeff" if bom else "") + out).encode("utf-8"))
+print("完成。备份在：", backup)

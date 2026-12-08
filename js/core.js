@@ -606,6 +606,14 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// HOUSE_DM_AUTHOR_V1
+export function moduleFileBase() {
+  const clean = value => String(value ?? '').trim().replace(/[\\/:*?"<>|]/g, '_');
+  const title = clean(D.title) || '未命名模组';
+  const author = clean(D.author);
+  return author ? `${title}by${author}` : title;
+}
+
 export function exportData() {
   const name = (D.title || '未命名模组').replace(/[\\/:*?"<>|]/g, '_');
   const now = new Date();
@@ -614,7 +622,7 @@ export function exportData() {
 
   downloadBlob(
     new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' }),
-    `${name}_${time}.json`
+    `${moduleFileBase()}.json`
   );
   toast('✅ 备份已导出');
 }
@@ -843,6 +851,17 @@ export function initCore() {
     };
   }
 
+  const author = byId('modAuthor');
+  if (author) {
+    author.value = String(D.author ?? '');
+    author.onchange = event => {
+      D.author = event.target.value.trim();
+      event.target.value = D.author;
+      save();
+      toast('✅ 作者已保存');
+    };
+  }
+
   byId('logTabs')?.addEventListener('click', event => {
     const button = event.target.closest?.('button[data-filter]');
     if (!button || !LOG_TYPES.some(([key]) => key === button.dataset.filter)) return;
@@ -875,6 +894,8 @@ window.addEventListener('trpg-data-loaded', () => {
 
   const title = byId('modTitle');
   if (title) title.value = D.title || '未命名模组';
+  const authorBox = byId('modAuthor');
+  if (authorBox) authorBox.value = String(D.author ?? '');
   if (byId('logDlg')?.open) renderLog();
 });
 

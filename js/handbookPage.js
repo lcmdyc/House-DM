@@ -1,7 +1,7 @@
 // HOUSE_DM_HANDBOOK_PAGE_V1
 // 独立「手册」页：可编辑的 DM 模组文件，文档与存档双向联动。
 import { D, esc, pname, pcolor, characterName, MOD_SECTIONS, SIDES, DOOR_T, doorSym } from './data.js';
-import { uiState, toast, flattenEvents, createLazySave } from './core.js';
+import { uiState, toast, flattenEvents, createLazySave, moduleFileBase } from './core.js';
 
 const PAGE_ID = 'pageHandbook';
 const TAB_ID = 'tabHandbook';
@@ -43,6 +43,7 @@ const DOC_CSS = `
   align-items:center;text-align:center;border:1pt solid #333;padding:14mm 8mm;margin-bottom:10mm}
 .hbp-cover h1{font-size:28pt;letter-spacing:2pt;line-height:1.35;font-style:italic;font-weight:800}
 .hbp-sub{font-size:14pt;letter-spacing:4pt;margin:6mm 0 12mm;color:#444}
+.hbp-author{font-size:12pt;letter-spacing:2pt;color:#444;margin:4mm 0 0}
 .hbp-meta{font-size:9pt;color:#555;line-height:2}
 
 .hbp-toc{margin:0 0 10mm}
@@ -109,6 +110,16 @@ const DOC_CSS = `
 .hbp-edit .hbp-f:hover{background:rgba(216,137,58,.09)}
 .hbp-edit .hbp-f:focus{outline:1.5px solid #d8893a;background:#fffbeb}
 .hbp-edit .hbp-line:empty::before{content:"（空）";color:#bbb;font-style:normal}
+/* HOUSE_DM_HBP_COLUMNS_V1 */
+.hbp-paper.hbp-cols{font-size:9.5pt}
+.hbp-cols .hbp-ch{column-count:2;column-gap:8mm}
+.hbp-cols .hbp-part{column-span:all}
+.hbp-cols .hbp-svgwrap,.hbp-cols .hbp-legend{column-span:all}
+.hbp-cols .hbp-room+.hbp-room,.hbp-cols .hbp-npc+.hbp-npc,.hbp-cols .hbp-player+.hbp-player{
+  break-before:auto;page-break-before:auto}
+.hbp-cols .hbp-room,.hbp-cols .hbp-npc,.hbp-cols .hbp-player{margin-bottom:6mm}
+.hbp-cols .hbp-h3,.hbp-cols .hbp-h4{break-after:avoid}
+.hbp-cols .hbp-note,.hbp-cols .hbp-dm,.hbp-cols .hbp-entity,.hbp-cols .hbp-item{break-inside:avoid}
 @media print{
   .hbp-paper{box-shadow:none;width:auto!important;padding:0!important;margin:0!important}
   .hbp-edit .hbp-f,.hbp-edit .hbp-f:hover{outline:none;background:none}
@@ -357,7 +368,7 @@ function chPlayers(ctx) {
     return '<section class="hbp-player"><h3 class="hbp-h3">' + title + '</h3>' +
       (role ? '<div class="hbp-kv"><b>角色姓名：</b>' + role + '</div>' : '') +
       sec('身份背景', identity) + sec('技能／道具', listHtml(ctx, bg.skills)) +
-      sec('角色目的', listHtml(ctx, bg.goals)) + dmBox(ctx, 'DM 备注', dm) + '</section>';
+      sec('角色目的', listHtml(ctx, bg.goals)) + sec('数值属性', playerAttrLine(bg)) + dmBox(ctx, 'DM 备注', dm) + '</section>';
   }).join('');
 }
 
@@ -369,13 +380,28 @@ function pairRows(ctx, list) {
   }).join('');
 }
 
+function npcAttrLine(n) {
+  const list = (n.attrs || []).filter(a => a.show !== false || true);
+  return list.length ? '<div class="hbp-kv">' + list.map(a =>
+    '<b>' + esc(a.name) + '</b> ' + esc(a.val)).join('　') + '</div>' : '';
+}
+
+function playerAttrLine(bg) {
+  const g = (D.cardCfg?.attrs || []).map(a =>
+    '<b>' + esc(a.name) + '</b> ' + esc(bg.card?.vals?.[a.id] ?? 0));
+  const p = (bg.presetAttrs || []).map(a =>
+    '<b>' + esc(a.name) + '</b> ' + esc(a.val ?? 0));
+  const all = [...g, ...p];
+  return all.length ? '<div class="hbp-kv">' + all.join('　') + '</div>' : '';
+}
+
 function chNpcs(ctx) {
   return D.npcs.map(n => {
     const name = fld(ctx, 'line', () => n.name, v => { n.name = v; });
     const desc = fld(ctx, 'prose', () => n.desc, v => { n.desc = v; });
     const dm = fld(ctx, 'prose', () => n.dmNote, v => { n.dmNote = v; });
     return '<section class="hbp-npc"><h3 class="hbp-h3">' + name + '</h3>' +
-      '<div class="hbp-meta2">' + esc(CAT[n.category] || '其他') + ' · 立场：' + esc(n.disposition || '中立') + '</div>' +
+      '<div class="hbp-meta2">' + esc(CAT[n.category] || '其他') + ' · 立场：' + esc(n.disposition || '中立') + '</div>' + npcAttrLine(n) +
       sec('外观与描述', desc) + sec('技能／道具', listHtml(ctx, n.skills)) +
       sec('文本属性', pairRows(ctx, n.textAttrs)) + sec('预设对话', pairRows(ctx, n.dialogues)) +
       dmBox(ctx, 'DM 备注', dm) + '</section>';
@@ -672,6 +698,16 @@ function hbpFlows(days) {
 
 const NUM = ['一', '二', '三', '四', '五', '六', '七', '八'];
 
+// HOUSE_DM_HB_MERGE_V1
+function hbpAuthor(ctx) {
+  const f = fld(ctx, 'line', () => D.author, v => {
+    D.author = v.trim();
+    const input = byId('modAuthor');
+    if (input && document.activeElement !== input) input.value = D.author;
+  });
+  return f ? '<div class="hbp-author">作者：' + f + '</div>' : '';
+}
+
 function buildDoc(edit, dm) {
   const ctx = { edit, dm, B: [] };
   const title = fld(ctx, 'line', () => D.title, v => {
@@ -691,7 +727,7 @@ function buildDoc(edit, dm) {
 
   const html =
     '<section class="hbp-cover"><h1>' + (title || '未命名模组') + '</h1>' +
-    '<div class="hbp-sub">DM 模组文件</div>' +
+    hbpAuthor(ctx) + '<div class="hbp-sub">DM 模组文件</div>' +
     '<div class="hbp-meta">玩家 ' + D.players.length + ' 人 · 场景 ' + D.rooms.length +
     ' 处 · NPC／怪物 ' + D.npcs.length + ' 个<br>整理日期：' +
     esc(new Date().toLocaleDateString('zh-CN')) + '</div></section>' +
@@ -717,6 +753,18 @@ function updateBanner() {
     : '👁️ 带团模式：本页只读。切换到编辑模式后才能修改文字。';
 }
 
+let cols = false;
+try { cols = localStorage.getItem('house_dm_hbp_cols') === '1'; } catch (e) { /* 忽略 */ }
+const docClass = () => 'hbp-paper hbp-' + paper +
+  (uiState.edit ? ' hbp-edit' : '') + (cols ? ' hbp-cols' : '');
+
+function toggleCols() {
+  cols = !cols;
+  try { localStorage.setItem('house_dm_hbp_cols', cols ? '1' : '0'); } catch (e) { /* 忽略 */ }
+  flushNow();
+  render();
+}
+
 function render() {
   const doc = byId('hbpDoc');
   const scroller = byId('hbpScroll');
@@ -724,10 +772,11 @@ function render() {
   const top = scroller.scrollTop;
   const built = buildDoc(uiState.edit, true);
   bindings = built.B;
-  doc.className = 'hbp-paper hbp-' + paper + (uiState.edit ? ' hbp-edit' : '');
+  doc.className = docClass();
   doc.innerHTML = built.html;
   scroller.scrollTop = top;
   dirty = false;
+  byId('hbpColsBtn')?.classList.toggle('on', cols);
   updateBanner();
   buildNav();
 }
@@ -754,7 +803,7 @@ function standaloneHtml() {
   const title = text(D.title || '手册');
   return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>' +
     esc(title) + ' · DM 模组文件</title><style>' + DOC_CSS + exportCss() +
-    '</style></head><body><div class="hbp-paper hbp-' + paper + '">' + html + '</div></body></html>';
+    '</style></head><body><div class="hbp-paper hbp-' + paper + (cols ? ' hbp-cols' : '') + '">' + html + '</div></body></html>';
 }
 
 function printDoc() {
@@ -773,7 +822,7 @@ function downloadDoc() {
   const url = URL.createObjectURL(new Blob([standaloneHtml()], { type: 'text/html;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = name + '_DM模组文件.html';
+  a.download = moduleFileBase() + '_DM模组文件.html';
   document.body.append(a);
   a.click();
   a.remove();
@@ -1090,6 +1139,68 @@ function openRoomOrder() {
   if (!dlg.open) dlg.showModal();
 }
 
+// HOUSE_DM_HBP_LIVE_FORMAT_V1
+// 编辑模式下让 * / # 格式及时显示。只重绘文档，不改存档结构。
+let liveTimer = null;
+let composing = false;
+document.addEventListener('compositionstart', () => { composing = true; });
+document.addEventListener('compositionend', () => { composing = false; });
+
+function reformatField(el) {
+  if (!el || !el.isConnected || el.dataset.k !== 'prose' || !uiState.edit) return;
+  el.innerHTML = proseHtml(readProse(el), true, true);
+}
+
+function caretAtEnd(el) {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount || !el.contains(sel.anchorNode)) return false;
+  const range = document.createRange();
+  range.setStart(sel.anchorNode, sel.anchorOffset);
+  range.setEnd(el, el.childNodes.length);
+  return range.toString().replace(/\s+/g, '') === '';
+}
+
+function placeCaretAtEnd(el) {
+  let node = el;
+  while (node.lastChild) node = node.lastChild;
+  const range = document.createRange();
+  if (node.nodeType === 3) range.setStart(node, node.textContent.length);
+  else if (node.nodeName === 'BR') range.setStartBefore(node);
+  else range.selectNodeContents(node);
+  range.collapse(true);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+const HAS_MARKUP = /(^|\n)\s*([*＊]|#{1,3}\s)/;
+
+function scheduleLiveFormat(el) {
+  clearTimeout(liveTimer);
+  if (el.dataset.k !== 'prose') return;
+  const id = el.dataset.b;
+  liveTimer = setTimeout(() => {
+    if (composing || !uiState.edit || !el.isConnected ||
+        document.activeElement !== el || !caretAtEnd(el)) return;
+    if (!HAS_MARKUP.test(readProse(el))) return;
+    flushNow();
+    render();
+    const next = byId('hbpDoc')?.querySelector('.hbp-f[data-b="' + id + '"]');
+    if (next) {
+      next.focus();
+      placeCaretAtEnd(next);
+    }
+  }, 1200);
+}
+
+// 玩家发放版：复用原弹窗，只保留玩家模式。
+function openPlayerHandout() {
+  flushNow();
+  window.openHandbook?.();
+  window.setHbMode?.('pl');
+  ['hbTabDm', 'hbTabPl'].forEach(id => { const b = byId(id); if (b) b.style.display = 'none'; });
+}
+
 function mount() {
   if (mounted) return;
   const tabBar = byId('tabBar');
@@ -1119,10 +1230,10 @@ function mount() {
     '<b style="color:var(--accent)">📖 DM 模组文件</b>' +
     '<label>纸张 <select id="hbpPaper"><option value="b5">B5 176×250</option><option value="a4">A4 210×297</option></select></label>' +
     '<label><input type="checkbox" id="hbpDM" checked>导出包含 DM 内容</label>' +
+    '<button type="button" id="hbpColsBtn" data-hbp-act="cols" title="正文分左右两栏（封面、目录、图表保持整行）">▥ 分两栏</button>' +
     '<div class="spacer"></div>' +
     '<button type="button" data-hbp-act="roomorder" title="指定房间在手册中的序号与顺序">🔢 场景排序</button>' +
-    '<button type="button" data-hbp-act="refresh">🔄 刷新</button>' +
-    '<button type="button" data-hbp-act="legacy" title="含静态地图与关系图谱的原导出窗口">🗺 完整导出（含地图／关系图）</button>' +
+    '<button type="button" data-hbp-act="player" title="生成可单独发给玩家的版本（不含 DM 内容）">👥 玩家发放版</button>' +
     '<button type="button" data-hbp-act="print">🖨 打印/PDF</button>' +
     '<button type="button" class="primary" data-hbp-act="download">⬇ 下载 HTML</button>' +
     '</div><div id="hbpBanner" class="hbp-banner"></div>' +
@@ -1142,13 +1253,14 @@ function mount() {
     const act = button.dataset.hbpAct;
     if (act === 'roomorder') openRoomOrder();
     else if (act === 'refresh') { flushNow(); render(); }
+    else if (act === 'cols') toggleCols();
     else if (act === 'print') printDoc();
     else if (act === 'download') downloadDoc();
-    else if (act === 'legacy') window.openHandbook?.();
+    else if (act === 'player') openPlayerHandout();
   });
   byId('hbpPaper').addEventListener('change', event => {
     paper = event.target.value === 'a4' ? 'a4' : 'b5';
-    byId('hbpDoc').className = 'hbp-paper hbp-' + paper + (uiState.edit ? ' hbp-edit' : '');
+    byId('hbpDoc').className = docClass();
   });
 
   const doc = byId('hbpDoc');
@@ -1164,6 +1276,7 @@ function mount() {
       : readProse(el);
     binding.set(value);
     lazy();
+    scheduleLiveFormat(el);
   });
 
   doc.addEventListener('paste', event => {
@@ -1195,6 +1308,8 @@ function mount() {
   // 离开字段后：立即保存并以规范格式重绘
   doc.addEventListener('focusout', event => {
     if (!event.target.closest?.('.hbp-f')) return;
+    clearTimeout(liveTimer);
+    reformatField(event.target.closest('.hbp-f'));
     setTimeout(() => {
       if (editingNow()) return;
       flushNow();

@@ -5,7 +5,7 @@ import {
   doorSym, DOOR_T, DOOR_S, SIDES, cardUsed, isGot
 } from './data.js';
 import {
-  toast, flattenEvents, lostEventIds, getAllItems
+  toast, flattenEvents, lostEventIds, getAllItems, moduleFileBase
 } from './core.js';
 import { HB_CSS, HB_DUP, dmBookCss, DM_MODULE_STYLE } from './handbook-css.js';
 
@@ -928,6 +928,7 @@ function hbHtml(options) {
     : '已排除指定幕后内容，但仍可能包含剧透，发放前请人工审查。';
   let body = `<section class="cover">
     <h1>${esc(title)}</h1>
+    ${hasText(D.author) ? `<div class="meta" style="font-size:11pt;margin:-4mm 0 6mm">作者：${esc(D.author)}</div>` : ''}
     <div class="sub">DM 模组文件</div>
     <div class="meta">
       模组事项 · 地图与场景 · 对象库<br>
@@ -1138,7 +1139,7 @@ export function downloadHandbook() {
       type: 'text/html;charset=utf-8'
     }));
     anchor.href = url;
-    anchor.download = `${title}_${suffix}.html`;
+    anchor.download = `${moduleFileBase()}_${suffix}.html`;
     document.body.appendChild(anchor);
     anchor.click();
     toast('📄 已发起手册下载');
