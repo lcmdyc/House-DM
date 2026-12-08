@@ -261,7 +261,7 @@ function entryRows(ctx, n) {
 
 function chModule(ctx) {
   const label = k => MOD_SECTIONS.find(([key]) => key === k)?.[1] || k;
-  const order = ['intro', 'rules', 'truth', 'endings']
+  const order = ['intro', 'truth', 'rules', 'endings']
     .filter(k => ctx.edit || ctx.dm || !['truth', 'endings'].includes(k))
     .map(k => [k, label(k)]);
   order.push(['', '其他日程与事件']);

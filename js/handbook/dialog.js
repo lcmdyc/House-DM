@@ -841,11 +841,9 @@ function dmEventBookHtml(days, options) {
 function dmModuleBookHtml(options) {
   const boards = [
     ['intro', '模组简介'],
+    ...(options.dm ? [['truth', '模组真相']] : []),
     ['rules', '模组规则'],
-    ...(options.dm ? [
-      ['truth', '模组真相'],
-      ['endings', '结局线路']
-    ] : []),
+    ...(options.dm ? [['endings', '结局线路']] : []),
     ['', '其他日程与事件']
   ];
   return boards.map(([key, label]) => {
