@@ -8,7 +8,7 @@ import {
   toast, flattenEvents, lostEventIds, getAllItems, moduleFileBase
 } from '../core.js';
 import { HB_CSS, HB_DUP, dmBookCss, DM_MODULE_STYLE } from './dialog-css.js';
-import { listOf } from '../base/entries.js';
+import { listOf, ENT_MARK } from '../base/entries.js';
 
 const byId = id => document.getElementById(id);
 const sameId = (a, b) => String(a) === String(b);
@@ -167,7 +167,7 @@ function outcomesHtml(list) {
     ];
     return rows.length
       ? `<div class="hb-outcome">${rows.map(([label, value]) =>
-          `<div class="hb-outcome-row"><b>【${label}】</b>${esc(value)}</div>`
+          `<div class="hb-outcome-row"><b>${label === '当' ? ENT_MARK.cond : ENT_MARK.result}</b>${esc(value)}</div>`
         ).join('')}</div>`
       : '';
   }).join('');

@@ -6,6 +6,10 @@
 
 const KEYS = { cond: 'conds', result: 'results' };
 
+// HOUSE_DM_ENT_MARK_V1 —「当／则」的显示符号（只影响界面，不影响存档）
+// ▶ 后加 U+FE0E，防止部分系统把它渲染成彩色 emoji
+export const ENT_MARK = { cond: '\u25BC', result: '\u25B6\uFE0E' };
+
 export function listOf(entry, kind) {
   const key = KEYS[kind];
   const joined = String(entry?.[kind] ?? '');

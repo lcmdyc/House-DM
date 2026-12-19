@@ -1,7 +1,7 @@
 // HOUSE_DM_HANDBOOK_PAGE_V1
 // 独立「手册」页：可编辑的 DM 模组文件，文档与存档双向联动。
 import { D, esc, pname, pcolor, characterName, MOD_SECTIONS, SIDES, DOOR_T, doorSym, hbOrderedRooms } from '../base/data.js';
-import { listOf, setList } from '../base/entries.js';
+import { listOf, setList, ENT_MARK } from '../base/entries.js';
 import { uiState, toast, flattenEvents, createLazySave, moduleFileBase } from '../core.js';
 import { getCurrentSkin, normalizeSkinKey } from '../ui/theme.js';
 import { TYPE_PROFILES, ensureProfileFonts, profileFontLinksHtml } from '../ui/fonts.js';
@@ -156,6 +156,13 @@ const HIER_CSS = `
 .hbp-paper .hbp-npc .hbp-kv{margin-left:3mm}
 .hbp-paper .hbp-player>.hbp-dm,
 .hbp-paper .hbp-npc>.hbp-dm{margin-left:3mm}
+/* HOUSE_DM_HB_NESTED_NOTE_V1 — DM 框内的 * 提示不再套第二层框 */
+.hbp-paper[data-hbp-theme] .hbp-dm .hbp-note{
+  border:0;border-left:0;background:transparent;border-radius:0;
+  padding:0;margin:0 0 1mm;box-shadow:none}
+.hbp-paper[data-hbp-theme] .hbp-dm .hbp-note::before{display:none}
+.hbp-paper[data-hbp-theme] .hbp-dm .hbp-note p{
+  margin:0 0 1mm;text-indent:0}
 `;
 
 const CHROME_CSS = `
@@ -302,7 +309,7 @@ function entryRows(ctx, n) {
     if (!f) return '';
     const cond = kind === 'cond';
     return '<div class="hbp-row"><b class="hbp-tag hbp-' + (cond ? 'c' : 'r') + '">' +
-      (cond ? '当' : '则') + '</b>' + f + '</div>';
+      (cond ? ENT_MARK.cond : ENT_MARK.result) + '</b>' + f + '</div>';
   }).join('');
 
   const html = rows('cond') + rows('result');

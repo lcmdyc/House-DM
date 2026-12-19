@@ -6,6 +6,7 @@ import {
   eventStats, lostEventIds, setEventDone, withDayIndexFix
 } from '../core.js';
 
+import { ENT_MARK } from '../base/entries.js';
 const byId = id => document.getElementById(id);
 const lazySave = createLazySave(700);
 const dayById = id => D.days.find(day => String(day.id) === String(id));
@@ -123,8 +124,8 @@ function entriesHtml(event) {
     ${entries.map((entry, index) => `
       <div style="border-top:1px dashed var(--line);padding-top:6px;font-size:12px;white-space:pre-wrap;word-break:break-word">
         <b>条目 ${index + 1}</b>
-        ${entry.cond ? `<div>【当】${parseText(esc(entry.cond))}</div>` : ''}
-        ${entry.result ? `<div>【则】${parseText(esc(entry.result))}</div>` : ''}
+        ${entry.cond ? `<div>${ENT_MARK.cond} ${parseText(esc(entry.cond))}</div>` : ''}
+        ${entry.result ? `<div>${ENT_MARK.result} ${parseText(esc(entry.result))}</div>` : ''}
       </div>`).join('')}
   </div>`;
 }

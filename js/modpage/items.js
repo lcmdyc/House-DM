@@ -1,6 +1,6 @@
 // js/moduleItems.js — 模组导图、编辑视图与事件阅读面板
 import { D, uid, esc, newDay, newEvent, MOD_SECTIONS } from '../base/data.js';
-import { listOf, setList } from '../base/entries.js';
+import { listOf, setList, ENT_MARK } from '../base/entries.js';
 import { bindPanSurface, applyPanTransform } from '../ui/pan.js';
 import {
   uiState, save, toast, parseText, copyText,
@@ -303,12 +303,12 @@ function entriesRead(did, event) {
       <div class="rd-entry-main">
         ${conds.map(([value]) => `
           <div class="rd-ent-row">
-            <span class="rd-ent-tag cond">当</span>
+            <span class="rd-ent-tag cond" title="当">${ENT_MARK.cond}</span>
             <div>${inline(value)}</div>
           </div>`).join('')}
         ${results.map(([value, i]) => `
           <div class="rd-ent-row" data-ridx="${i}">
-            <span class="rd-ent-tag result">则</span>
+            <span class="rd-ent-tag result" title="则">${ENT_MARK.result}</span>
             <div>${inline(value)}</div>
           </div>`).join('')}
       </div>
@@ -324,7 +324,7 @@ function lineGroup(entry, kind) {
 
   return `<div class="ent-group ${kind}">
     <div class="ent-group-head">
-      <span class="ent-tag ${kind}">${label}</span>
+      <span class="ent-tag ${kind}" title="${label}">${ENT_MARK[kind]}</span>
       <span class="ent-group-name">${name}</span>
       <span class="ent-count">${list.length}</span>
       <div style="flex:1"></div>
