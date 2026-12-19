@@ -9,7 +9,7 @@ const KEY = 'trpg_theme';
 // 10 套全站统一美学主题（键名与手册完全对齐；保留 cyber 别名兼容旧存档）
 export const SKINS = {
   dark: {
-    name: '🌲 森系暗夜（默认）', base: 'dark', profile: 'archive',
+    name: '🌲 森系暗夜', base: 'dark', profile: 'archive',
     c: {
       bg: '#141917', panel: '#1a211e', card: '#212a26', hover: '#29352f',
       line: '#33423a', text: '#e3eae2', mute: '#94a597', accent: '#8fb89c',
@@ -19,7 +19,7 @@ export const SKINS = {
     }
   },
   light: {
-    name: '🌿 森系纸面（浅色）', base: 'light', profile: 'archive',
+    name: '🌿 森系纸面', base: 'light', profile: 'archive',
     c: {
       bg: '#f2f4ef', panel: '#f8faf6', card: '#ffffff', hover: '#ebf1e7',
       line: '#d8e2d4', text: '#233028', mute: '#667668', accent: '#3b6854',
@@ -132,11 +132,13 @@ function ink(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '#14181c' : '#ffffff';
 }
 
-let current = 'dark';
+// HOUSE_DM_DEFAULT_SKIN_V1：首次打开（无本地记录）时使用的风格
+const DEFAULT_SKIN = 'western';
+let current = DEFAULT_SKIN;
 
 export function normalizeSkinKey(id) {
   const mapped = LEGACY_MAP[id] || id;
-  return Object.hasOwn(SKINS, mapped) ? mapped : 'dark';
+  return Object.hasOwn(SKINS, mapped) ? mapped : DEFAULT_SKIN;
 }
 
 export function getCurrentSkin() {
@@ -229,7 +231,7 @@ function mountSelect() {
   else document.querySelector('header')?.append(label);
 }
 
-let stored = 'dark';
+let stored = DEFAULT_SKIN;
 try {
   const value = localStorage.getItem(KEY);
   if (value) stored = normalizeSkinKey(value);
