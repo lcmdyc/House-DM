@@ -67,7 +67,8 @@ export const ICONS = {
   '❌': 'close-circle-line',
   '✖': 'close-line',
   '🛠': 'tools-line',
-  '🔔': 'notification-3-line'
+  '🔔': 'notification-3-line',
+  '🖼': 'image-line'
 };
 
 // 这些区域里的文字是用户内容或可编辑内容，不转换，避免改写用户数据

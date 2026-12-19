@@ -455,6 +455,10 @@ export function migrate(data) {
     npc.name = text(npc.name) || '未命名NPC';
     npc.category = text(npc.category) || 'npc';
     npc.desc = text(npc.desc).trim() ? text(npc.desc) : text(npc.identity);
+    // HOUSE_DM_NPC_IMAGE_V1
+    npc.image = typeof npc.image === 'string' &&
+      /^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(npc.image)
+      ? npc.image : '';
 
     if (npc.textAttrs == null && Array.isArray(npc.dialogs)) {
       npc.textAttrs = npc.dialogs.filter(isObject).map(dialog => ({

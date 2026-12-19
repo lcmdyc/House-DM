@@ -408,7 +408,7 @@ export function renderNpcDetail() {
     textAttrs: npc.textAttrs || [],
     numAttrsHtml,
     itemsHtml: '',
-    col3Html: renderDialoguesHtml(npc, edit),
+    col3Html: renderNpcImageHtml(npc, edit) + renderDialoguesHtml(npc, edit),
     isEdit: edit
   });
 }
@@ -461,6 +461,125 @@ export function npcAttrDel(id, value) {
 }
 
 // ── 兼容原业务入口 ────────────────────────────────────────
+
+// HOUSE_DM_NPC_IMAGE_V1
+// NPC 图片：上传后缩小到最长边 480px，转 WebP 的 data URL 存入 npc.image。
+const NPC_IMAGE_RE = /^data:image\/(?:png|jpe?g|webp|gif);base64,/i;
+const NPC_IMAGE_MAX_CHARS = 900000;
+
+function npcImageCompress(file) {
+  const url = URL.createObjectURL(file);
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const longest = Math.max(img.naturalWidth, img.naturalHeight) || 1;
+        const scale = Math.min(1, 480 / longest);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/webp', 0.85));
+      } catch (error) {
+        reject(error);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('图片无法读取'));
+    };
+    img.src = url;
+  });
+}
+
+function renderNpcImageHtml(npc, edit) {
+  const image = NPC_IMAGE_RE.test(String(npc.image || '')) ? npc.image : '';
+  if (!image && !edit) return '';
+
+  const picture = image
+    ? `<img src="${esc(image)}" alt="${esc(npc.name || 'NPC')}"
+        style="display:block;max-width:100%;max-height:360px;margin:0 auto;border-radius:8px;border:1px solid var(--line)">`
+    : '<p class="hint">暂无图片</p>';
+
+  const buttons = edit ? `
+    <div class="u-row" style="flex-wrap:wrap;margin-top:8px">
+      <button type="button" class="u-btn-sm"
+        data-npc-image-action="pick" data-npc-id="${esc(npc.id)}">
+        ${image ? '更换图片' : '上传图片'}
+      </button>
+      ${image ? `<button type="button" class="u-btn-sm"
+        data-npc-image-action="remove" data-npc-id="${esc(npc.id)}">移除</button>` : ''}
+      <input type="file" accept="image/*" hidden
+        data-npc-image-file data-npc-id="${esc(npc.id)}">
+    </div>` : '';
+
+  return `<div class="detail-section normal" data-npc-image-box>
+    <div class="detail-section-head"><span>🖼 NPC 图片</span></div>
+    ${picture}${buttons}
+  </div>`;
+}
+
+export async function npcImageSet(id, file) {
+  const npc = getNpc(id);
+  if (!npc || !file) return false;
+  if (!String(file.type).startsWith('image/')) {
+    toast('请选择图片文件');
+    return false;
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    toast('图片不能超过 15 MB');
+    return false;
+  }
+  try {
+    const url = await npcImageCompress(file);
+    if (!NPC_IMAGE_RE.test(url) || url.length > NPC_IMAGE_MAX_CHARS) {
+      toast('图片处理后仍然过大，请换一张较小的图');
+      return false;
+    }
+    npc.image = url;
+    save();
+    renderNpcDetail();
+    toast('NPC 图片已更新');
+    return true;
+  } catch (error) {
+    console.error('NPC 图片读取失败：', error);
+    toast('图片读取失败，存档未修改');
+    return false;
+  }
+}
+
+export function npcImageRemove(id) {
+  const npc = getNpc(id);
+  if (!npc || !npc.image) return false;
+  npc.image = '';
+  save();
+  renderNpcDetail();
+  return true;
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest?.('[data-npc-image-action]');
+  if (!button) return;
+  event.preventDefault();
+  if (!uiState.edit) return;
+  if (button.dataset.npcImageAction === 'pick') {
+    button.closest('[data-npc-image-box]')
+      ?.querySelector('input[type="file"]')?.click();
+  } else if (button.dataset.npcImageAction === 'remove') {
+    npcImageRemove(button.dataset.npcId);
+  }
+});
+
+document.addEventListener('change', event => {
+  const input = event.target;
+  if (!input.matches?.('[data-npc-image-file]')) return;
+  const file = input.files?.[0];
+  const id = input.dataset.npcId;
+  input.value = '';
+  if (file && uiState.edit) npcImageSet(id, file);
+});
 
 export function npcEdit(id, field, input) {
   const npc = getNpc(id);
