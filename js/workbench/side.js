@@ -319,7 +319,7 @@ function itemHtml(item) {
     </div>
     <label class="s">描述</label>
     ${textarea('data-side-item-field="desc"', item.desc, 'class="item-desc"')}
-    <label class="s">获取条件</label>
+    <label class="s">获取条件／DM 提示</label>
     ${textarea('data-side-item-field="cond"', item.cond, 'class="item-cond" placeholder="如：侦查 DC15"')}
     <div class="status">${ownerButtons(item)}</div>
   </div>`;
