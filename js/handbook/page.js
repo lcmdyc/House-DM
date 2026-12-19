@@ -1356,6 +1356,7 @@ function openRoomOrder() {
 // HOUSE_DM_HBP_LIVE_FORMAT_V1
 // 编辑模式下让 * / # 格式及时显示。只重绘文档，不改存档结构。
 let liveTimer = null;
+let fieldTouched = false;
 let composing = false;
 document.addEventListener('compositionstart', () => { composing = true; });
 document.addEventListener('compositionend', () => { composing = false; });
@@ -1396,14 +1397,12 @@ function scheduleLiveFormat(el) {
   liveTimer = setTimeout(() => {
     if (composing || !uiState.edit || !el.isConnected ||
         document.activeElement !== el || !caretAtEnd(el)) return;
-    if (!HAS_MARKUP.test(readProse(el))) return;
-    flushNow();
-    render();
-    const next = byId('hbpDoc')?.querySelector('.hbp-f[data-b="' + id + '"]');
-    if (next) {
-      next.focus();
-      placeCaretAtEnd(next);
-    }
+    const raw = readProse(el);
+    if (!HAS_MARKUP.test(raw)) return;
+    const html = proseHtml(raw, true, true);
+    if (html === el.innerHTML) return;
+    el.innerHTML = html;
+    placeCaretAtEnd(el);
   }, 1200);
 }
 
@@ -1489,6 +1488,7 @@ function mount() {
       ? el.textContent.replace(/\u00a0/g, ' ').replace(/\s*\n\s*/g, ' ')
       : readProse(el);
     binding.set(value);
+    fieldTouched = true;
     lazy();
     scheduleLiveFormat(el);
   });
@@ -1524,11 +1524,14 @@ function mount() {
     if (!event.target.closest?.('.hbp-f')) return;
     clearTimeout(liveTimer);
     reformatField(event.target.closest('.hbp-f'));
-    setTimeout(() => {
+    window.houseDmAfterRelease(() => {
       if (editingNow()) return;
       flushNow();
-      if (isActive()) render();
-    }, 0);
+      if (isActive() && (fieldTouched || dirty)) {
+        fieldTouched = false;
+        render();
+      }
+    });
   });
 
   const themeSelect = byId('hbpTheme');

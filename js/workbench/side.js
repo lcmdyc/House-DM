@@ -1060,12 +1060,12 @@ document.addEventListener('dragend', () => {
 document.addEventListener('focusout', event => {
   const root = sideRoot(event.target);
   if (!root) return;
-  // 延后重绘，避免失焦时移除随后要点击的按钮。
-  setTimeout(() => {
+  // 等鼠标松开后再重绘，避免 mousedown 时重建 DOM 导致按钮点击丢失。
+  window.houseDmAfterRelease(() => {
     if (!currentRoot(root) || editing(root) || activeDrag) return;
     flushEdits();
     refreshPanels();
-  }, 0);
+  });
 });
 
 // ── 数据与生命周期 ────────────────────────────────────────

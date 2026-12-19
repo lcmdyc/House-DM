@@ -1094,13 +1094,16 @@ document.addEventListener('focusout', event => {
   if (!event.target.matches?.('[data-mod-field], [data-mod-entry-field], [data-mod-entry-line]')) return;
   if (!inModule(event.target)) return;
 
-  // 延迟到焦点转移完成，不阻断随后发生的按钮点击。
-  setTimeout(() => {
+  // 等鼠标松开后再处理；只有保存过或曾跳过重绘时才重绘。
+  window.houseDmAfterRelease(() => {
     if (isActive() && !editFocused()) {
       flushEdits();
-      renderModule();
+      if (renderSkipped) {
+        renderSkipped = false;
+        renderModule();
+      }
     }
-  }, 0);
+  });
 });
 
 document.addEventListener('keydown', event => {
@@ -1121,8 +1124,15 @@ window.addEventListener('keydown', event => {
 
 // ── 数据与界面联动 ────────────────────────────────────────
 
+let renderSkipped = false;
 window.addEventListener('trpg-ui-update', () => {
-  if (isActive() && !editFocused()) renderModule();
+  if (!isActive()) return;
+  if (editFocused()) {
+    renderSkipped = true;
+    return;
+  }
+  renderSkipped = false;
+  renderModule();
 });
 
 window.addEventListener('trpg-data-loaded', () => {

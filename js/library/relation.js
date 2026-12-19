@@ -1352,12 +1352,12 @@ document.addEventListener('change', event => {
 
 document.addEventListener('focusout', event => {
   if (!event.target.matches?.('#libPageRelation [data-rel-label]')) return;
-  setTimeout(() => {
+  window.houseDmAfterRelease(() => {
     if (!activePage()) return;
     flushEdits();
     if (!focusedIn(byId('relList')) &&
         !focusedIn(byId('relEdgePopup'))) refreshUI();
-  }, 0);
+  });
 });
 
 document.addEventListener('keydown', event => {

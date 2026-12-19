@@ -739,12 +739,12 @@ document.addEventListener('focusout', event => {
   if (!context) return;
   if (event.relatedTarget && context.root.contains(event.relatedTarget)) return;
 
-  setTimeout(() => {
+  window.houseDmAfterRelease(() => {
     if (!context.root.isConnected) return;
     if (context.root.contains(document.activeElement)) return;
     lazySave.flush();
     redrawDetail(context);
-  }, 0);
+  });
 });
 
 window.addEventListener('pagehide', () => lazySave.flush());

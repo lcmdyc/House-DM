@@ -25,6 +25,7 @@ let initialized = false;
 let drag = null;
 let suppressClick = false;
 let suppressTimer = null;
+let lastGridMarkup = '';
 
 const finite = value => {
   const number = Number(value);
@@ -320,7 +321,12 @@ export function renderMap() {
     }
   }
 
-  grid.innerHTML = html.join('');
+  const markup = html.join('');
+  if (markup !== lastGridMarkup ||
+      !grid.firstElementChild?.classList.contains('cell')) {
+    grid.innerHTML = markup;
+    lastGridMarkup = markup;
+  }
 
   if (!uiState.lastMin ||
       uiState.lastMin.minX !== minX ||

@@ -303,12 +303,12 @@ export function initPoolSearch() {
   list.addEventListener('focusout', event => {
     if (!event.target.matches?.('[data-pool-field], [data-pool-room]')) return;
 
-    // 等待后续按钮点击，避免提前重建 DOM 导致点击丢失。
-    setTimeout(() => {
+    // 等鼠标松开后再重绘，避免提前重建 DOM 导致点击丢失。
+    window.houseDmAfterRelease(() => {
       if (!dialog.open || editingRow()) return;
       flushEdits();
       renderPool();
-    }, 0);
+    });
   });
 
   dialog.addEventListener('close', flushEdits);
