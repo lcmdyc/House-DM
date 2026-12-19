@@ -21,6 +21,7 @@ import * as moduleItems from './modpage/items.js';
 
 // 拖拽模块通过事件委托工作，无需额外初始化。
 import './modpage/drag.js';
+import './ui/backup.js';   // HOUSE_DM_BACKUP_MODE_V1 导出备份规则
 // HOUSE_DM_AUTOSIZE_V2
 import { initAutosize } from './ui/autosize.js';
 initAutosize();

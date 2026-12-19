@@ -614,7 +614,19 @@ export function moduleFileBase() {
   return author ? `${title}by${author}` : title;
 }
 
+// HOUSE_DM_BACKUP_MODE_V1
+// 导出入口可被 ui/backup.js 接管；未接管时保持原来的下载行为。
+let exportHandler = null;
+export function setExportHandler(handler) {
+  exportHandler = typeof handler === 'function' ? handler : null;
+}
+
 export function exportData() {
+  if (exportHandler) return exportHandler();
+  return exportDownload();
+}
+
+export function exportDownload() {
   const name = (D.title || '未命名模组').replace(/[\\/:*?"<>|]/g, '_');
   const now = new Date();
   const pad = value => String(value).padStart(2, '0');
