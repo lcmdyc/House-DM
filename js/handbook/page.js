@@ -1064,6 +1064,7 @@ return '@media screen{' +
   'background:#f7f7f5;border-right:1px solid #d0d0cc;color:#333;z-index:10;font-size:13px}' +
   '#hbxHead{flex:none;padding:12px;border-bottom:1px solid #d9d9d5;display:flex;flex-direction:column;gap:8px}' +
   '#hbxHead b{font-size:14px}' +
+  '#hbxTheme{width:100%;padding:5px 8px;border:1px solid #c8c8c4;border-radius:5px;font:inherit;background:#fff;color:#222}' +
   '#hbxQ{width:100%;padding:5px 8px;border:1px solid #c8c8c4;border-radius:5px;font:inherit;background:#fff;color:#222}' +
   '#hbxList{flex:1;min-height:0;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:2px}' +
   '#hbxList button{display:block;width:100%;text-align:left;border:none;border-left:2px solid transparent;' +
@@ -1120,23 +1121,212 @@ const EXPORT_NAV_JS = [
 '}',
 'window.addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(sync);}},{passive:true});',
 'document.getElementById("hbxToggle").onclick=function(){document.body.classList.toggle("nonav");};',
+'var tsel=document.getElementById("hbxTheme");',
+'if(tsel){var t0=tsel.value;',
+' try{var ts=localStorage.getItem("hbx_theme");if(ts){tsel.value=ts;if(tsel.value!==ts)tsel.value=t0;}}catch(e){}',
+' doc.setAttribute("data-hbp-theme",tsel.value);',
+' tsel.onchange=function(){doc.setAttribute("data-hbp-theme",tsel.value);try{localStorage.setItem("hbx_theme",tsel.value);}catch(e){}};',
+'}',
 'sync();',
 '})();'
 ].join('\n');
+
+// HOUSE_DM_EXPORT_THEME_V1
+// 导出文件内置全部书稿风格：字体变量与字体链接都带全，风格由文件内下拉框切换。
+const exportThemeKeys = () => Object.keys(THEMES).filter(k => k !== 'auto');
+
+function allThemeVarCss() {
+  return exportThemeKeys().map(k => {
+    const p = TYPE_PROFILES[HBP_PROFILE_BY_THEME[k] || 'archive'] || TYPE_PROFILES.archive;
+    return '.hbp-paper[data-hbp-theme="' + k + '"]{--f-body:' + p.body +
+      ';--f-head:' + p.head + ';--f-mono:' + p.mono + '}';
+  }).join('');
+}
+
+function allThemeLinks() {
+  const profiles = [...new Set(exportThemeKeys().map(k => HBP_PROFILE_BY_THEME[k] || 'archive'))];
+  return profiles.map(key => profileFontLinksHtml(key)).join('');
+}
+
+function hbxThemeOptions() {
+  const active = resolvedTheme();
+  return exportThemeKeys().map(k =>
+    '<option value="' + k + '"' + (k === active ? ' selected' : '') + '>' +
+    esc(THEMES[k].replace(/^\S+\s/, '')) + '</option>').join('');
+}
 
 function standaloneHtml() {
 const dm = byId('hbpDM')?.checked !== false;
 const { html } = buildDoc(false, dm);
 const title = text(D.title || '手册');
 return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>' +
-  esc(title) + ' · DM 模组文件</title>' + themeLinks() + '<style>' + DOC_CSS + THEME_CSS + HIER_CSS +
-  themeVarCss() + exportCss() + exportNavCss() + '</style></head><body class="hbx">' +
+  esc(title) + ' · DM 模组文件</title>' + allThemeLinks() + '<style>' + DOC_CSS + THEME_CSS + HIER_CSS +
+  allThemeVarCss() + exportCss() + exportNavCss() + '</style></head><body class="hbx">' +
   '<nav id="hbxNav" aria-label="目录导航"><div id="hbxHead"><b>目录</b>' +
+  '<select id="hbxTheme" aria-label="切换风格">' + hbxThemeOptions() + '</select>' +
   '<input type="text" id="hbxQ" placeholder="筛选标题…" aria-label="筛选目录"></div>' +
   '<div id="hbxList"></div></nav>' +
   '<button type="button" id="hbxToggle" title="显示／隐藏目录">☰ 目录</button>' +
   '<div id="hbxMain"><div data-hbp-theme="' + resolvedTheme() + '" class="hbp-paper hbp-' + paper + '">' +
   html + '</div></div><script>' + EXPORT_NAV_JS + '</' + 'script></body></html>';
+}
+
+// HOUSE_DM_EXPORT_WORD_V1
+// 导出 Word：HTML + 内嵌 PNG 图，包装成 MHTML 并以 .doc 保存（Word / WPS 可直接打开）。
+const WORD_CSS = `
+body{font-family:"SimSun","Songti SC","Noto Serif SC",serif;font-size:10.5pt;line-height:1.8;color:#202020}
+h1,h2,h3,h4,.hbp-part,.hbp-board-t,.hbp-h,.hbp-lab,.hbp-sub{font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;color:#171717}
+.hbp-cover{border:1pt solid #333;padding:60pt 20pt;text-align:center;margin-bottom:20pt}
+.hbp-cover h1{font-size:28pt;font-style:italic;margin:0 0 12pt}
+.hbp-sub{font-size:14pt;letter-spacing:4pt;color:#444;margin:12pt 0}
+.hbp-author,.hbp-meta{font-size:10pt;color:#555;text-align:center}
+.hbp-toc li{list-style:none;margin:0 0 4pt}
+.hbp-ch{page-break-before:always}
+.hbp-part{text-align:center;font-style:italic;font-weight:bold;font-size:20pt;border-top:.75pt solid #222;border-bottom:.75pt solid #222;padding:6pt 0;margin:0 0 16pt}
+.hbp-board-t{text-align:center;font-style:italic;font-size:17pt;margin:18pt 0 10pt}
+.hbp-h3{font-style:italic;font-size:13pt;border-bottom:.5pt solid #aaa;margin:14pt 0 6pt}
+.hbp-h4{font-size:11pt;border-left:2.5pt solid #333;padding-left:6pt;margin:8pt 0 4pt}
+.hbp-d1{margin-left:16pt}.hbp-d2,.hbp-d3{margin-left:30pt}
+.hbp-timeline,.hbp-meta2,.hbp-legend{font-size:9pt;color:#555;font-style:italic}
+.hbp-lab{font-size:9pt;font-weight:bold;color:#444;margin:10pt 0 3pt}
+.hbp-prose p{margin:0 0 4pt;text-indent:2em;text-align:justify}
+.hbp-ml p,.hbp-row p,.hbp-note p,.hbp-dm p{text-indent:0}
+p.hbp-gap{margin:0;height:6pt;font-size:4pt}
+.hbp-note,.hbp-dm{border:.75pt dashed #b03030;color:#a02424;font-style:italic;padding:5pt 8pt;margin:6pt 0}
+.hbp-dm-lab{font-size:8pt;font-weight:bold;font-style:normal;color:#b03030}
+.hbp-entry{border-bottom:.5pt dashed #e0a0a0;padding:3pt 0}
+.hbp-list{margin:0 0 4pt;padding-left:18pt}
+.hbp-kv{margin:0 0 3pt}
+.hbp-no{font-weight:bold}
+.hbp-kind{font-size:8pt;border:.5pt solid #888;padding:0 3pt;color:#444}
+.hbp-entity,.hbp-item{margin:6pt 0 8pt 8pt;padding-left:8pt;border-left:.75pt solid #cfcfcf}
+.hbp-doors{font-size:9pt;color:#444}
+img{display:block;margin:6pt auto}
+`;
+
+const b64 = bytes => {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(s).replace(/(.{76})/g, '$1\r\n');
+};
+
+async function svgToPng(svg) {
+  const vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+  const w = vb[2] > 0 ? vb[2] : 800;
+  const h = vb[3] > 0 ? vb[3] : 600;
+  const copy = svg.cloneNode(true);
+  copy.setAttribute('width', w);
+  copy.setAttribute('height', h);
+  copy.removeAttribute('style');
+  const xml = new XMLSerializer().serializeToString(copy);
+  const url = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }));
+  try {
+    const img = new Image();
+    await new Promise((ok, fail) => { img.onload = ok; img.onerror = fail; img.src = url; });
+    const scale = Math.min(2, 1600 / w);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'));
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), w, h };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function wordFile() {
+  const dm = byId('hbpDM')?.checked !== false;
+  const box = document.createElement('div');
+  box.innerHTML = buildDoc(false, dm).html;
+
+  // Word 不支持 flex：把「当／则」的标记并入正文第一行
+  box.querySelectorAll('.hbp-row').forEach(row => {
+    const tag = row.querySelector(':scope > .hbp-tag');
+    const body = tag?.nextElementSibling;
+    if (!tag || !body) return;
+    const cond = tag.classList.contains('hbp-c');
+    tag.removeAttribute('class');
+    tag.setAttribute('style', 'font-style:normal;color:' + (cond ? '#b03030' : '#2f7d5b'));
+    (body.querySelector('p') || body).prepend(tag, ' ');
+  });
+
+  // SVG → PNG（Word 不支持 SVG）
+  const parts = [];
+    let failed = 0; // HOUSE_DM_EXPORT_WORD_V2
+  const svgs = [...box.querySelectorAll('svg')];
+  for (let i = 0; i < svgs.length; i++) {
+    try {
+      const png = await svgToPng(svgs[i]);
+      const name = 'fig' + (i + 1) + '.png';
+      parts.push({ name, bytes: png.bytes });
+      const img = document.createElement('img');
+      img.setAttribute('src', name);
+      img.setAttribute('width', 500);
+      img.setAttribute('height', Math.round(500 * png.h / png.w));
+      svgs[i].replaceWith(img);
+    } catch (error) {
+      failed++;
+        console.warn('[word] 图像转换失败：', error);
+      svgs[i].remove();
+    }
+  }
+
+  if (failed) toast('有 ' + failed + ' 张图转换失败，详见控制台');
+    const [pw, ph] = paper === 'a4' ? ['21cm', '29.7cm'] : ['17.6cm', '25cm'];
+  const title = text(D.title || '手册');
+  const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+    'xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+    '<head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
+    '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]-->' +
+    '<style><!--' + WORD_CSS +
+    '@page WordSection1{size:' + pw + ' ' + ph + ';margin:1.6cm 1.6cm 1.8cm 2.2cm}' +
+    'div.WordSection1{page:WordSection1}--></style></head>' +
+    '<body><div class="WordSection1">' + box.innerHTML + '</div></body></html>';
+
+  const boundary = '----=_NextPart_hdm_' + Date.now().toString(36);
+  const L = [
+    'MIME-Version: 1.0',
+    'Content-Type: multipart/related; boundary="' + boundary + '"; type="text/html"',
+    '',
+    '--' + boundary,
+    'Content-Type: text/html; charset="utf-8"',
+    'Content-Transfer-Encoding: base64',
+    'Content-Location: file:///C:/hdm/doc.htm',
+    '',
+    b64(new TextEncoder().encode(html))
+  ];
+  for (const part of parts) {
+    L.push('--' + boundary, 'Content-Type: image/png', 'Content-Transfer-Encoding: base64',
+      'Content-Location: file:///C:/hdm/' + part.name, '', b64(part.bytes));
+  }
+  L.push('--' + boundary + '--', '');
+  return new Blob([L.join('\r\n')], { type: 'application/msword' });
+}
+
+async function downloadWord() {
+  flushNow();
+  toast('正在生成 Word 文档…');
+  try {
+    const blob = await wordFile();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = moduleFileBase() + '_DM模组文件.doc';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    toast('📄 已发起 Word 下载');
+  } catch (error) {
+    console.error('[word] 导出失败：', error);
+    toast('Word 导出失败，请查看控制台；存档未修改');
+  }
 }
 
 function printDoc() {
@@ -1560,6 +1750,7 @@ function mount() {
     '<button type="button" data-hbp-act="roomorder" title="指定房间在手册中的序号与顺序">🔢 场景排序</button>' +
     '<button type="button" data-hbp-act="player" title="生成可单独发给玩家的版本（不含 DM 内容）">👥 玩家发放版</button>' +
     '<button type="button" data-hbp-act="print">🖨 打印/PDF</button>' +
+    '<button type="button" data-hbp-act="word" title="导出为 Word 可编辑文档（.doc）">📝 导出 Word</button>' +
     '<button type="button" class="primary" data-hbp-act="download">⬇ 下载 HTML</button>' +
     '</div><div id="hbpBanner" class="hbp-banner"></div>' +
     '<div class="hbp-body"><aside id="hbpNav" class="hbp-nav" aria-label="目录导航"></aside>' +
@@ -1580,6 +1771,7 @@ function mount() {
     else if (act === 'refresh') { flushNow(); render(); }
     else if (act === 'print') printDoc();
     else if (act === 'download') downloadDoc();
+    else if (act === 'word') downloadWord();
     else if (act === 'player') openPlayerHandout();
   });
   byId('hbpPaper').addEventListener('change', event => {
