@@ -643,7 +643,7 @@ function dmCompactDoorsHtml(room, options, context) {
 function entityBlock(entity, options) {
   return `<div class="hb-entity">
     <div class="hb-entity-title">
-      <span>【${esc(text(entity.category || 'npc').toUpperCase())}】${esc(entity.name)}</span>
+      <span>${esc(entity.name)}</span><!-- HOUSE_DM_ENTITY_NO_PREFIX_V1 -->
       <span>态度：${esc(entity.disposition)}</span>
     </div>
     ${hasText(entity.desc) ? `<div class="pre"><b>外观 / 台词：</b>${esc(entity.desc)}</div>` : ''}
@@ -658,7 +658,7 @@ function entityBlock(entity, options) {
           outcomesHtml(action.outcomes) || '（无）'
         ])) : ''}
     ${options.dm && hasText(entity.dmNote)
-      ? `<div class="lb">🔒 幕后备注</div>${textBox(entity.dmNote, 1, 'dm')}` : ''}
+      ? `<div class="lb">🔒 实体互动相关DM备注</div>${textBox(entity.dmNote, 1, 'dm')}` : ''}
   </div>`;
 }
 

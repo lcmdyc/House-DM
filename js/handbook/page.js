@@ -120,6 +120,44 @@ const DOC_CSS = `
 }
 `;
 
+// HOUSE_DM_HB_HIERARCHY_V1
+// 层级缩进：条目组 > 事件 > 子事件逐级内缩，并用左侧细线引导；房间内的实体、物资同样内缩。
+const HIER_CSS = `
+.hbp-paper .hbp-day>.hbp-h3{margin-left:0}
+.hbp-paper .hbp-ev{position:relative;margin-left:3mm;padding-left:3mm;border-left:.75pt solid var(--rule,#cfcfcf)}
+.hbp-paper .hbp-ev.hbp-d0{margin-left:3mm}
+.hbp-paper .hbp-ev.hbp-d1{margin-left:9mm;border-left-width:.75pt}
+.hbp-paper .hbp-ev.hbp-d2{margin-left:15mm}
+.hbp-paper .hbp-ev.hbp-d3{margin-left:21mm}
+.hbp-paper .hbp-ev.hbp-d1 .hbp-h4,
+.hbp-paper .hbp-ev.hbp-d2 .hbp-h4,
+.hbp-paper .hbp-ev.hbp-d3 .hbp-h4{font-size:10.5pt}
+.hbp-paper .hbp-ev.hbp-d2 .hbp-h4,
+.hbp-paper .hbp-ev.hbp-d3 .hbp-h4{font-size:10pt}
+.hbp-paper .hbp-ev>.hbp-prose,
+.hbp-paper .hbp-ev>.hbp-timeline,
+.hbp-paper .hbp-ev>.hbp-dm{margin-left:2.5mm}
+.hbp-paper .hbp-room>.hbp-lab{margin-left:0}
+.hbp-paper .hbp-room .hbp-prose,
+.hbp-paper .hbp-room>.hbp-dm,
+.hbp-paper .hbp-room>.hbp-doors{margin-left:3mm}
+.hbp-paper .hbp-entity,
+.hbp-paper .hbp-item{margin-left:3mm;padding-left:3mm;border-left:.75pt solid var(--rule,#cfcfcf)}
+.hbp-paper .hbp-entity .hbp-prose,
+.hbp-paper .hbp-entity .hbp-dm,
+.hbp-paper .hbp-item .hbp-prose,
+.hbp-paper .hbp-item .hbp-dm{margin-left:2.5mm}
+.hbp-paper .hbp-act{margin-left:2.5mm}
+.hbp-paper .hbp-player .hbp-prose,
+.hbp-paper .hbp-npc .hbp-prose,
+.hbp-paper .hbp-player .hbp-list,
+.hbp-paper .hbp-npc .hbp-list,
+.hbp-paper .hbp-player .hbp-kv,
+.hbp-paper .hbp-npc .hbp-kv{margin-left:3mm}
+.hbp-paper .hbp-player>.hbp-dm,
+.hbp-paper .hbp-npc>.hbp-dm{margin-left:3mm}
+`;
+
 const CHROME_CSS = `
 #pageHandbook{min-width:0;min-height:0}
 .hbp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;flex:none;
@@ -317,8 +355,8 @@ function entityHtml(ctx, e) {
       : '';
   }).join('');
   const note = fld(ctx, 'prose', () => e.dmNote, v => { e.dmNote = v; });
-  return '<div class="hbp-entity"><h4 class="hbp-h4">【' + esc(CAT[e.category] || e.category || '') + '】' +
-    name + '</h4>' + desc + dmBox(ctx, '触发行为', acts) + dmBox(ctx, '幕后备注', note) + '</div>';
+  return '<div class="hbp-entity"><h4 class="hbp-h4">' + /* HOUSE_DM_ENTITY_NO_PREFIX_V1 */
+    name + '</h4>' + desc + dmBox(ctx, '触发行为', acts) + dmBox(ctx, '实体互动相关DM备注', note) + '</div>';
 }
 
 function itemHtml(ctx, it) {
@@ -339,9 +377,6 @@ function chRooms(ctx) {
     const dm = fld(ctx, 'prose', () => r.dm, v => { r.dm = v; });
     const pool = fld(ctx, 'prose', () => r.poolNote, v => { r.poolNote = v; });
     const items = (r.items || []).map(it => itemHtml(ctx, it)).join('');
-    const doors = SIDES.filter(([s]) => r.doors?.[s]).map(([s, label]) =>
-      label + '：' + esc(DOOR_T[r.doors[s].t] || '门') +
-      (r.doors[s].note ? '（' + esc(r.doors[s].note) + '）' : '')).join('　');
 
     return '<section class="hbp-room">' +
       '<h3 class="hbp-h3"><span class="hbp-no">' + (i + 1) + '</span>' + name + '</h3>' +
@@ -350,7 +385,6 @@ function chRooms(ctx) {
       sec('固定实体／遭遇', ents) +
       dmBox(ctx, 'DM 专属内容', dm) +
       dmBox(ctx, '物资判定／备注', pool) +
-      (doors ? '<div class="hbp-doors">门与通道：' + doors + '</div>' : '') +
       sec('物资清单', items) + '</section>';
   }).join('');
 }
@@ -1088,7 +1122,7 @@ const dm = byId('hbpDM')?.checked !== false;
 const { html } = buildDoc(false, dm);
 const title = text(D.title || '手册');
 return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>' +
-  esc(title) + ' · DM 模组文件</title>' + themeLinks() + '<style>' + DOC_CSS + THEME_CSS +
+  esc(title) + ' · DM 模组文件</title>' + themeLinks() + '<style>' + DOC_CSS + THEME_CSS + HIER_CSS +
   themeVarCss() + exportCss() + exportNavCss() + '</style></head><body class="hbx">' +
   '<nav id="hbxNav" aria-label="目录导航"><div id="hbxHead"><b>📑 目录</b>' +
   '<input type="text" id="hbxQ" placeholder="筛选标题…" aria-label="筛选目录"></div>' +
@@ -1492,7 +1526,7 @@ function mount() {
 
   const style = document.createElement('style');
   style.id = 'hbpStyle';
-  style.textContent = CHROME_CSS + DOC_CSS + THEME_CSS;
+  style.textContent = CHROME_CSS + DOC_CSS + THEME_CSS + HIER_CSS;
   document.head.append(style);
 
   const tab = document.createElement('button');
