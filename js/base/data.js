@@ -356,6 +356,14 @@ export function migrate(data) {
     room.y = numberOr(room.y);
   });
 
+  // 手册场景排序：去重，只保留仍存在的房间 ID
+  {
+    const roomIds = new Set(rooms.map(room => String(room.id)));
+    data.hbRoomOrder = [...new Set(
+      (Array.isArray(data.hbRoomOrder) ? data.hbRoomOrder : []).map(String)
+    )].filter(id => roomIds.has(id));
+  }
+
   rooms.forEach(room => {
     // 只有缺少 doors 字段的旧房间才推断邻接门。
     if (room.doors == null) {
@@ -605,3 +613,22 @@ export const playersIn = roomId =>
 
 export const dayLabel = index =>
   D.days[index]?.title || `Day ${Number(index) + 1}`;
+
+// ── 手册场景排序（共享：手册页与导出弹窗共用）──────────────
+// 只影响手册里的序号与顺序，不改房间坐标。
+export function hbOrderedRooms() {
+const base = D.rooms.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+const saved = Array.isArray(D.hbRoomOrder) ? D.hbRoomOrder.map(String) : [];
+if (!saved.length) return base;
+const rank = new Map(saved.map((id, i) => [id, i]));
+const known = base.filter(r => rank.has(String(r.id)))
+  .sort((a, b) => rank.get(String(a.id)) - rank.get(String(b.id)));
+return [...known, ...base.filter(r => !rank.has(String(r.id)))];
+}
+
+// 已有自定义排序时，新房间追加到末尾并记录，保证顺序确定。
+export function hbOrderAdd(id) {
+if (!Array.isArray(D.hbRoomOrder) || !D.hbRoomOrder.length) return;
+const key = String(id);
+if (!D.hbRoomOrder.map(String).includes(key)) D.hbRoomOrder.push(key);
+}

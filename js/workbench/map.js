@@ -1,7 +1,7 @@
 // js/map.js — 地图渲染、平移、房间操作与门配置
 import {
   D, room, at, sideOf, SIDES, OPP, DOOR_T,
-  doorSym, blankRoom, playersIn, esc, isGot
+  doorSym, blankRoom, playersIn, esc, isGot, hbOrderAdd
 } from '../base/data.js';
 import {
   uiState, save, toast, chipHtml, createLazySave
@@ -338,6 +338,7 @@ export function addFirst() {
   if (D.rooms.length) return false;
   const value = blankRoom(0, 0, '入口');
   D.rooms.push(value);
+  hbOrderAdd(value.id);
   save();
   selectRoom(value.id);
   centerView();
@@ -354,6 +355,7 @@ export function addRoom(id, dx, dy) {
   source.doors[side] = { t: 'door', note: '' };
   value.doors[OPP[side]] = { t: 'door', note: '' };
   D.rooms.push(value);
+  hbOrderAdd(value.id);
 
   save();
   selectRoom(value.id);
@@ -382,6 +384,11 @@ export function delRoom(id) {
   });
 
   D.rooms.splice(D.rooms.indexOf(value), 1);
+  if (Array.isArray(D.hbRoomOrder)) {
+    D.hbRoomOrder = D.hbRoomOrder.filter(
+      roomId => String(roomId) !== String(value.id)
+    );
+  }
 
   if (sameId(uiState.sel, value.id)) {
     uiState.sel = null;

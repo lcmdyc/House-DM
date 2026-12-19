@@ -1,6 +1,6 @@
 // HOUSE_DM_HANDBOOK_PAGE_V1
 // 独立「手册」页：可编辑的 DM 模组文件，文档与存档双向联动。
-import { D, esc, pname, pcolor, characterName, MOD_SECTIONS, SIDES, DOOR_T, doorSym } from '../base/data.js';
+import { D, esc, pname, pcolor, characterName, MOD_SECTIONS, SIDES, DOOR_T, doorSym, hbOrderedRooms } from '../base/data.js';
 import { listOf, setList } from '../base/entries.js';
 import { uiState, toast, flattenEvents, createLazySave, moduleFileBase } from '../core.js';
 import { getCurrentSkin, normalizeSkinKey } from '../ui/theme.js';
@@ -1221,15 +1221,7 @@ function bindNav() {
 
 // HOUSE_DM_HB_ROOM_ORDER_V1
 // 手册场景排序：只改变手册里的序号与顺序，不改房间坐标，不影响地图功能。
-function hbpOrderedRooms() {
-  const base = [...D.rooms].sort((a, b) => a.y - b.y || a.x - b.x);
-  const saved = Array.isArray(D.hbRoomOrder) ? D.hbRoomOrder.map(String) : [];
-  if (!saved.length) return base;
-  const rank = new Map(saved.map((id, i) => [id, i]));
-  const known = base.filter(r => rank.has(String(r.id)))
-    .sort((a, b) => rank.get(String(a.id)) - rank.get(String(b.id)));
-  return [...known, ...base.filter(r => !rank.has(String(r.id)))];
-}
+const hbpOrderedRooms = hbOrderedRooms;
 
 function hbpOrderRows() {
   const box = byId('hbpOrderList');

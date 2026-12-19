@@ -2,7 +2,7 @@
 // js/handbook.js — 手册生成、内容范围控制与打印导出
 import {
   D, esc, pname, pcolor, characterName,
-  doorSym, DOOR_T, DOOR_S, SIDES, cardUsed, isGot
+  doorSym, DOOR_T, DOOR_S, SIDES, cardUsed, isGot, hbOrderedRooms
 } from '../base/data.js';
 import {
   toast, flattenEvents, lostEventIds, getAllItems, moduleFileBase
@@ -479,16 +479,6 @@ function buildRelations(options) {
 // ── 地图、房间与固定实体 ───────────────────────────────────
 
 // HOUSE_DM_HB_ROOM_ORDER_V1
-function hbOrderedRooms() {
-  const base = D.rooms.slice().sort((a, b) => a.y - b.y || a.x - b.x);
-  const saved = Array.isArray(D.hbRoomOrder) ? D.hbRoomOrder.map(String) : [];
-  if (!saved.length) return base;
-  const rank = new Map(saved.map((id, i) => [id, i]));
-  const known = base.filter(r => rank.has(String(r.id)))
-    .sort((a, b) => rank.get(String(a.id)) - rank.get(String(b.id)));
-  return [...known, ...base.filter(r => !rank.has(String(r.id)))];
-}
-
 function roomContext() {
   const rooms = hbOrderedRooms();
   const numbers = new Map(rooms.map((room, index) => [text(room.id), index + 1]));
