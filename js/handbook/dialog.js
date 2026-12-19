@@ -316,8 +316,8 @@ function buildNpcs(options) {
         ${dot(npc.color)}${esc(npc.name)}
         <span class="npc-badge ${category}">${categoryLabel(npc.category)}</span>
         <span class="npc-disp ${dispositionClass}">${esc(npc.disposition)}</span>
-        ${options.st && npc.dead ? '<span class="status">💀 已死亡</span>' : ''}
-        ${options.st ? `<span class="status">📍 ${esc(roomName(npc.roomId))}</span>` : ''}
+        ${options.st && npc.dead ? '<span class="status">已死亡</span>' : ''}
+        ${options.st ? `<span class="status">当前位置：${esc(roomName(npc.roomId))}</span>` : ''}
       </div>
       ${array(npc.attrs).length ? `<div class="pre">
         ${npc.attrs.map(attr =>
@@ -331,7 +331,7 @@ function buildNpcs(options) {
         ]))}` : ''}
       ${array(npc.skills).length ? `<div class="lb">技能 / 道具</div>
         <div class="pre">${npc.skills.map(esc).join('<br>')}</div>` : ''}
-      ${options.dm ? `<div class="lb">🔒 DM 备注</div>
+      ${options.dm ? `<div class="lb">DM 备注</div>
         ${textBox(npc.dmNote, 2, 'dm')}
         ${array(npc.goals).length ? `<div class="lb">角色目的</div>
           <div class="pre">${npc.goals.map(esc).join('<br>')}</div>` : ''}` : ''}
@@ -658,7 +658,7 @@ function entityBlock(entity, options) {
           outcomesHtml(action.outcomes) || '（无）'
         ])) : ''}
     ${options.dm && hasText(entity.dmNote)
-      ? `<div class="lb">🔒 实体互动相关DM备注</div>${textBox(entity.dmNote, 1, 'dm')}` : ''}
+      ? `<div class="lb">实体互动相关DM备注</div>${textBox(entity.dmNote, 1, 'dm')}` : ''}
   </div>`;
 }
 
@@ -675,9 +675,9 @@ function buildRooms(options, context) {
         ${here.length ? `　｜　当前在此：${here.map(value => esc(pname(value))).join('、')}` : ''}
       </div>
       <div class="lb">场景描述（可念给玩家）</div>${hasText(room.desc) ? `<div class="dm-prose dm-prose-box">${dmProse(room.desc)}</div>` : textBox(room.desc)}
-      ${array(room.entities).length ? `<div class="lb">🎭 固定实体 / 遭遇</div>
+      ${array(room.entities).length ? `<div class="lb">固定实体 / 遭遇</div>
         ${room.entities.map(entity => entityBlock(entity, options)).join('')}` : ''}
-      ${options.dm ? `<div class="lb">🔒 DM 专属内容</div>${textBox(room.dm, 3, 'dm')}
+      ${options.dm ? `<div class="lb">DM 专属内容</div>${textBox(room.dm, 3, 'dm')}
         <div class="lb">物资判定 / 备注</div>${textBox(room.poolNote, 1)}` : ''}
       <div class="lb">门与通道</div>
       ${dmCompactDoorsHtml(room, options, context)}
@@ -700,7 +700,7 @@ function buildPlayers(options) {
           ? `<span style="font-size:14px;font-weight:normal">（${esc(characterName(index))}）</span>` : ''}
       </h2>
       ${backgroundBlock(index)}${cardBlock(index, options.st)}
-      ${options.dm && hasText(bg.dmNote) ? `<div class="lb">🔒 DM 备注</div>
+      ${options.dm && hasText(bg.dmNote) ? `<div class="lb">DM 备注</div>
         ${textBox(bg.dmNote, 2, 'dm')}` : ''}
     </div>`;
   }).join('');
@@ -908,7 +908,7 @@ function hbHtml(options) {
         ${backgroundBlock(index)}
         ${cardBlock(index, playerOptions.st)}
         ${options.dm && hasText(bg.dmNote)
-          ? `<div class="lb">🔒 DM 备注</div>${textBox(bg.dmNote, 2, 'dm')}` : ''}
+          ? `<div class="lb">DM 备注</div>${textBox(bg.dmNote, 2, 'dm')}` : ''}
       </div>`;
     }).join('');
   }

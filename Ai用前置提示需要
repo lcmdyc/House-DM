@@ -13,7 +13,7 @@
 5) 新增或大改的代码块带标记注释，格式 HOUSE_DM_功能名_Vn。
 6) 结束时打印改动了哪些文件。
 - 回复末尾简要说明：改了什么、怎么测试、有哪些风险。
-- 设计方面，字体看 https://fonts.zeoseven.com/ ，统一走 js/ui/fonts.js 的 TYPE_PROFILES。
+- 设计方面，字体看 https://fonts.zeoseven.com/ ，统一走 js/ui/fonts.js 的 TYPE_PROFILES。图标看https://remixicon.com/
 
 【项目约束】
 - 纯浏览器 ES Module，无构建工具，必须通过 HTTP 服务访问（npx serve . 或 python -m http.server）。

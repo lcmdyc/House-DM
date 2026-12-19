@@ -1,5 +1,7 @@
 // js/app.js — 明确的初始化流程与旧 HTML 全局接口兼容
 import './ui/stable.js';   // HOUSE_DM_STABLE_RENDER_V1
+// HOUSE_DM_ICONS_V1
+import './ui/icons.js';
 import * as data from './base/data.js';
 import * as core from './core.js';
 import * as theme from './ui/theme.js';

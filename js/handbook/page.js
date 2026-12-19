@@ -1131,7 +1131,7 @@ const title = text(D.title || '手册');
 return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>' +
   esc(title) + ' · DM 模组文件</title>' + themeLinks() + '<style>' + DOC_CSS + THEME_CSS + HIER_CSS +
   themeVarCss() + exportCss() + exportNavCss() + '</style></head><body class="hbx">' +
-  '<nav id="hbxNav" aria-label="目录导航"><div id="hbxHead"><b>📑 目录</b>' +
+  '<nav id="hbxNav" aria-label="目录导航"><div id="hbxHead"><b>目录</b>' +
   '<input type="text" id="hbxQ" placeholder="筛选标题…" aria-label="筛选目录"></div>' +
   '<div id="hbxList"></div></nav>' +
   '<button type="button" id="hbxToggle" title="显示／隐藏目录">☰ 目录</button>' +
