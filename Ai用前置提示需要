@@ -1,6 +1,68 @@
-这是我的代码，时常检查，梳理，整理。把功能重复的部分整合成可重复调用的工具。
-根据我给你提出的修改要求，采用原代码中已有的功能，或新增功能。
-发给我你修改后的可以直接被vscode使用的py脚本文件。
-不要给我展开的代码，太长不方便复制，给我artfacts，也不需要对改前的代码留档，我会自行git。
+这是我的代码（House-DM：纯浏览器 TRPG 模组 DM 工作台），时常检查、梳理、整理。
+把功能重复的部分整合成可重复调用的工具。
+根据我提出的修改要求，优先采用原代码中已有的功能，其次再新增功能。
 
-设计方面，字体看https://fonts.zeoseven.com/
+【输出要求】
+- 发给我可以直接被 VSCode 使用的 py 脚本文件（用 artifact 给出）。
+- 不要给我展开的完整代码，太长不方便复制；也不需要对改前的代码留档，我会自行 git。
+- 脚本规范：
+1) 在项目根目录运行；自动定位含 js/ 的目录。
+2) 先校验锚点再写入：匹配数量不对就报错退出，不写任何文件。
+3) 可重复运行（幂等），已修复的位置跳过。
+4) 读写 UTF-8，保留原文件的换行风格（CRLF/LF）。
+5) 新增或大改的代码块带标记注释，格式 HOUSE_DM_功能名_Vn。
+6) 结束时打印改动了哪些文件。
+- 回复末尾简要说明：改了什么、怎么测试、有哪些风险。
+- 设计方面，字体看 https://fonts.zeoseven.com/ ，统一走 js/ui/fonts.js 的 TYPE_PROFILES。
+
+【项目约束】
+- 纯浏览器 ES Module，无构建工具，必须通过 HTTP 服务访问（npx serve . 或 python -m http.server）。
+- 桌面和平板横屏优先，不做手机堆叠布局（html/body 最小宽度 960px）。
+- 页面共五个页签：工作台 / 模组事项 / 对象库 / 手册 / 回放。
+- 全局有两种模式：uiState.edit 为 true 是编辑模式，为 false 是带团模式（减少结构编辑入口，文本点击即可复制）。
+
+【目录结构】
+- index.html：主页面，所有固定弹窗内联。
+- css/：base（变量与基础）、workbench（地图/快捷栏/物资）、library（对象库/关系图谱）、pages（模组事项/回放/引导/宽屏）、theme-light、theme-dark、theme-common（通用修正与 color-mix 风格覆盖），按此顺序加载，后者覆盖前者。
+- js/app.js：唯一入口，明确的初始化清单；把各模块导出挂到 window，兼容内联 onclick。
+- js/core.js：save、日志、页签与模式切换、导入导出、模组库、createLazySave、玩家索引重映射。
+- js/base/：data.js（数据工厂、migrate、存档读写、查询）、state.js（uiState、事件树与互斥分支）、utils.js（uid/esc/toast/copyText/NPC 全局属性同步）、entries.js（「当／则」多条目工具）。
+- js/workbench/：map、marker、side、schedule、pool。
+- js/modpage/：items（导图/编辑视图/阅读面板）、drag（拖拽排序）。
+- js/library/：players、npc、presets、relation、relation-layout。
+- js/handbook/：page（可编辑的手册页）、dialog（玩家发放版与旧导出弹窗）、dialog-css（打印样式）。
+- js/replay/：model（回放数据格式与记录器）、studio（回放工作室与视频录制）。
+- js/ui/：attributes（属性控件与滚轮调整）、character（角色卡片与详情模板）、autosize、pan、stable、theme、fonts、tour。
+- modules/：模组库（index.json + 模组 json）；presets/npcs/：云对象库预设。
+
+【数据与存档】
+- 全局单例 D（js/base/data.js），localStorage 键 trpg_module_v1；回放副本单独存 house_dm_replay_draft_v3。
+- 任何新增存档字段，必须在 migrate() 里补齐默认值并校验；导入、模组库载入、联机同步都会走 migrate。
+- 修改数据后调用 core.save()（会触发 trpg-ui-update）；输入框类编辑用 createLazySave 防抖，离开页面前 flush。
+- 本地存档读取失败时禁止自动覆盖，不要绕过 localReadFailed 保护。
+- 玩家用数组下标引用（物资 owners、关系、图谱节点 p_下标）；增删或排序玩家后必须调用 remapPlayerReferences。NPC、房间、事件用稳定 id。
+- 「当／则」条目：存档字段名仍是 cond / result（换行拼接的字符串），另存 conds / results 数组；统一用 js/base/entries.js 的 listOf / setList 读写。界面和注释里的称呼是「当／则」，不要改存档字段名。
+- 手册场景排序存在 D.hbRoomOrder（房间 id 数组），统一用 data.js 的 hbOrderedRooms / hbOrderAdd，不要再复制实现。
+- 回放记录在 saveData 内自动记录（replayHistory）；不要手动修改 log 里的 replay 字段。
+
+【代码约定】
+- 渲染用模板字符串；一切用户文本必须经 esc() 转义；不要把用户输入拼进内联 JS。
+- 交互优先用事件委托 + data-* 属性（data-mod-action、data-side-action、data-detail-action 等）；旧的内联 onclick 只用于固定常量。
+- 模块之间的联动靠 window 事件：trpg-ui-update、trpg-data-loaded（联机/导入替换数据）、trpg-tab-changed、trpg-lib-tab-changed、trpg-mode-changed、trpg-theme-changed。每个渲染模块都要处理 data-loaded 和 mode-changed。
+- 输入框失焦后的重绘用 window.houseDmAfterRelease(fn)，避免鼠标按下时重建 DOM 导致点击丢失。ui/stable.js 会接管指定容器的 innerHTML，自动保留滚动位置和输入焦点；新增需要保护的容器时，把 id 加入 ROOTS。
+- 文本框自动高度由 ui/autosize.js 的 SCOPE 统一管理，不要在业务里再写一套。
+- 拖拽排序使用各自模块已有的委托（modpage/drag.js、ui/character.js、workbench/side.js、workbench/schedule.js）；新增拖拽先看能否复用。
+- 公共函数优先放 js/base 或 js/ui；发现重复实现就合并成可调用工具，并让旧入口指向它。
+
+【样式与主题】
+- 颜色一律用 CSS 变量（--bg、--panel、--card、--line、--text、--mute、--accent 等），不要写死颜色；需要透明度用 rgba(var(--accent-rgb), .x)。
+- 主题：html 上有 data-theme（dark/light，决定基础样式）、data-skin（10 套风格键）、data-tint（非原版风格时存在，对应 theme-common.css 里的 color-mix 覆盖）。新增组件要在深色、浅色和至少一套 tint 风格下检查。
+- 10 套风格键：dark、light、minimal、tech、neon、ancient、western、gothic、typewriter、grimoire；配色在 js/ui/theme.js 的 SKINS，字体方案在 js/ui/fonts.js。手册页另有同名 10 套书稿风格（auto 表示跟随界面）。
+- 手册打印样式有两处：js/handbook/dialog-css.js（旧弹窗/玩家发放版）和 js/handbook/page.js 内的 DOC_CSS / THEME_CSS（手册页与导出）。
+
+【交付前自检】
+- 新增存档字段是否进了 migrate；导入旧存档、联机同步后是否正常。
+- 编辑模式和带团模式都试过；切换模式时滚动位置和未保存输入不丢。
+- 新增的全局函数是否已导出并出现在 app.js 的 modules 里（或已 Object.assign 到 window）。
+- 用户文本是否都经过 esc()；有没有把用户输入拼进内联 JS。
+- README、tour.js 的引导文案与功能是否同步（尤其是术语「当／则」）。

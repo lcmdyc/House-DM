@@ -32,7 +32,7 @@ function nodeExcerpt(event) {
   if (String(event.detail || '').trim()) return excerpt(event.detail);
   const entry = (event.entries || []).find(value => value.cond || value.result);
   return entry ? excerpt([
-    entry.cond ? `【若】${entry.cond}` : '',
+    entry.cond ? `【当】${entry.cond}` : '',
     entry.result ? `【则】${entry.result}` : ''
   ].filter(Boolean).join(' ')) : '';
 }
@@ -274,7 +274,7 @@ function eventItem(did, event, edit, lost) {
   </div>`;
 }
 
-// ── 若／则条目 ────────────────────────────────────────
+// ── 当／则条目 ────────────────────────────────────────
 
 function paragraphs(value) {
   return String(value || '').split(/\r?\n/).map(line =>
@@ -303,7 +303,7 @@ function entriesRead(did, event) {
       <div class="rd-entry-main">
         ${conds.map(([value]) => `
           <div class="rd-ent-row">
-            <span class="rd-ent-tag cond">若</span>
+            <span class="rd-ent-tag cond">当</span>
             <div>${inline(value)}</div>
           </div>`).join('')}
         ${results.map(([value, i]) => `
@@ -315,10 +315,10 @@ function entriesRead(did, event) {
     </div>`).join('')}</div>`;
 }
 
-// 同一条目下的「若」或「则」多行编辑组（交互参照角色卡属性添加）
+// 同一条目下的「当」或「则」多行编辑组（交互参照角色卡属性添加）
 function lineGroup(entry, kind) {
   const list = listOf(entry, kind);
-  const label = kind === 'cond' ? '若' : '则';
+  const label = kind === 'cond' ? '当' : '则';
   const name = kind === 'cond' ? '触发条件' : '发生结果';
   const hint = kind === 'cond' ? '什么情况下触发…' : '会发生什么…';
 
@@ -355,7 +355,7 @@ function entriesEdit(did, event) {
         ${lineGroup(entry, 'cond')}
         ${lineGroup(entry, 'result')}
       </div>`).join('')}
-    ${action('entry-add', '＋ 添加条目（若／则）', 'class="ent-add"')}
+    ${action('entry-add', '＋ 添加条目（当／则）', 'class="ent-add"')}
   </div>`;
 }
 
@@ -460,7 +460,7 @@ function renderReader() {
 }
 
 // ── 编辑视图 ──────────────────────────────────────────────
-// 层级：工具栏 → 条目组卡片（标题行 / 属性行）→ 事件卡片（标题行 / 正文）→ 条目（若／则）
+// 层级：工具栏 → 条目组卡片（标题行 / 属性行）→ 事件卡片（标题行 / 正文）→ 条目（当／则）
 
 function listHtml(groups) {
   const total = groups.reduce(
@@ -574,7 +574,7 @@ function evEditHtml(did, event, lost, depth = 0) {
             })}
           </div>
           <div class="ed-field">
-            <label class="ed-label">条目 · 若／则 <span class="ent-count">${entryCount}</span></label>
+            <label class="ed-label">条目 · 当／则 <span class="ent-count">${entryCount}</span></label>
             ${entriesEdit(did, event)}
           </div>
           <label class="chkrow" style="padding:0">
@@ -709,7 +709,7 @@ export function modCopyEvent(did, eid) {
   const entries = (event.entries || []).filter(entry => entry.cond || entry.result)
     .map((entry, index) => [
       `${index + 1}.`,
-      entry.cond ? `【若】${entry.cond}` : '',
+      entry.cond ? `【当】${entry.cond}` : '',
       entry.result ? `【则】${entry.result}` : ''
     ].filter(Boolean).join('\n'));
 
@@ -922,7 +922,7 @@ export function modEntryUpd(did, eid, nid, fieldName, value) {
   updateMapNode(did, eid);
 }
 
-// ── 条目内「若／则」逐条增删改 ────────────────────────────
+// ── 条目内「当／则」逐条增删改 ────────────────────────────
 const validKind = kind => kind === 'cond' || kind === 'result';
 const findEntry = (did, eid, nid) =>
   evById(did, eid)?.entries?.find(value => value.id === nid);

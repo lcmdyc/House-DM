@@ -811,7 +811,7 @@ input[data-attr-wheel] {
   #pageModule.reader-open #modBody.mm-mode { padding-right: 0; }
 }
 
-/* ── 条目（若／则）多行编辑 ── */
+/* ── 条目（当／则）多行编辑 ── */
 .ent-card { gap: 10px; }
 .ent-group {
   display: flex; flex-direction: column; gap: 8px;
@@ -927,6 +927,6 @@ textarea[data-autosize] {
   opacity: .4; outline: 2px dashed var(--accent);
 }
 
-/* HOUSE_DM_HB_TAGS_V1 ─ 手册里多条若／则的行间距 */
+/* HOUSE_DM_HB_TAGS_V1 ─ 手册里多条当／则的行间距 */
 .hbp-entry .hbp-row + .hbp-row { margin-top: 1.5mm; }
 .hbp-entry .hbp-row .hbp-tag { margin-top: .6mm; }

@@ -158,11 +158,11 @@ function section(title, content) {
   return `<section class="ch"><div class="part">${esc(title)}</div>${content}</section>`;
 }
 
-// HOUSE_DM_HB_TAGS_V1：多条「若」「则」逐条输出，各带【若】【则】抬头
+// HOUSE_DM_HB_TAGS_V1：多条「当」「则」逐条输出，各带【当】【则】抬头
 function outcomesHtml(list) {
   return array(list).map(outcome => {
     const rows = [
-      ...listOf(outcome, 'cond').filter(hasText).map(v => ['若', v]),
+      ...listOf(outcome, 'cond').filter(hasText).map(v => ['当', v]),
       ...listOf(outcome, 'result').filter(hasText).map(v => ['则', v])
     ];
     return rows.length
@@ -653,7 +653,7 @@ function entityBlock(entity, options) {
       ).join('　')}
     </div>` : ''}
     ${options.dm && array(entity.actions).length
-      ? table(['交互 / 触发时机', '若与则'], entity.actions.map(action => [
+      ? table(['交互 / 触发时机', '当与则'], entity.actions.map(action => [
           `<b>${esc(action.trigger)}</b>`,
           outcomesHtml(action.outcomes) || '（无）'
         ])) : ''}

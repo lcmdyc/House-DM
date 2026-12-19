@@ -633,7 +633,7 @@ function entityActionsBox(entity) {
         <div class="item compact en-copy act"
           data-side-action="outcome-copy" data-ai="${ai}" data-oi="${oi}">
           <div class="row"><div class="memo">
-            ${outcome.cond ? `<span class="cd"><b class="oc-tag cond">若</b>${esc(outcome.cond)}</span>` : ''}
+            ${outcome.cond ? `<span class="cd"><b class="oc-tag cond">当</b>${esc(outcome.cond)}</span>` : ''}
             ${outcome.result ? `<span class="cd"><b class="oc-tag result">则</b>${esc(outcome.result)}</span>` : ''}
           </div><span class="copyi">📋</span></div>
         </div>` : ''
@@ -651,7 +651,7 @@ function entityActionsBox(entity) {
         <div class="out-head"><span class="out-no">条目 ${oi + 1}</span>
           ${button('outcome-delete', '✕', 'class="danger act-del" title="删除此条目"')}
         </div>
-        <label class="out-lab cond">若</label>
+        <label class="out-lab cond">当</label>
         ${textarea('data-side-outcome-field="cond"', outcome.cond,
           'class="out-ta" placeholder="如：敏捷检定成功 / 持有钥匙…"')}
         <label class="out-lab result">则</label>
@@ -665,7 +665,7 @@ function entityActionsBox(entity) {
         ${button('action-delete', '✕', 'class="danger act-del"')}
       </div>
       ${outcomes || '<p class="hint">暂无条目</p>'}
-      ${button('outcome-add', '＋ 添加条目（若 / 则）')}
+      ${button('outcome-add', '＋ 添加条目（当 / 则）')}
     </div>`;
   }).join('');
 

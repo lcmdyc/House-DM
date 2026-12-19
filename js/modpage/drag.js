@@ -230,7 +230,7 @@ function moveEventTo(fromDid, eid, toDid, targetEid, mode) {
   return true;
 }
 
-// ── 条目（若／则）排序 ────────────────────────────────────
+// ── 条目（当／则）排序 ────────────────────────────────────
 function entryPlan(src, dst) {
   const from = modFindEv(src.did, src.eid)?.ev;
   const to = modFindEv(dst.did, dst.eid)?.ev;

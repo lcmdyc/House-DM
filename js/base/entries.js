@@ -1,4 +1,4 @@
-// js/base/entries.js — 条目「若／则」多重列表工具
+// js/base/entries.js — 条目「当／则」多重列表工具
 // 存档兼容：cond / result 仍保存为换行拼接的字符串，
 // 手册、日程、导出等旧代码无需修改；
 // 另存 conds / results 数组，供模组事项页逐条编辑。
