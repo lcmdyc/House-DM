@@ -324,6 +324,8 @@ function buildNpcs(options) {
           `<b>${esc(attr.name)}</b> ${esc(attr.val)}`
         ).join('　　')}
       </div>` : ''}
+      ${/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(text(npc.image)) /* HOUSE_DM_HB_NPC_IMAGE_V1 */
+      ? `<div style="text-align:center;margin:3mm 0"><img src="${esc(npc.image)}" alt="" style="max-width:100%;max-height:60mm"></div>` : ''}
       <div class="lb">外观与描述（可念给玩家）</div>${textBox(npc.desc, 2)}
       ${texts.length ? `<div class="lb">文本属性 / 预设对话</div>
         ${table(['类目 / 触发', '内容'], texts.map(value => [

@@ -1,214 +1,108 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-HOUSE_DM_NPC_IMAGE_V1 — NPC 图片上传
-修改：js/base/data.js（migrate 校验 npc.image）、js/library/npc.js（上传/展示）、
-      js/ui/icons.js（若存在，补一个图标映射）。
-在项目根目录运行；先校验后写入；可重复运行；保留换行风格。
-"""
+# HOUSE_DM_HB_NPC_IMAGE_V1 — 手册（页面 / 导出 / Word / 旧弹窗）显示 NPC 图片
+# 在项目根目录运行：python patch_hb_npc_image.py
 import sys
 from pathlib import Path
 
-MARK = "HOUSE_DM_NPC_IMAGE_V1"
-
-NPC_FUNCS = r'''// HOUSE_DM_NPC_IMAGE_V1
-// NPC 图片：上传后缩小到最长边 480px，转 WebP 的 data URL 存入 npc.image。
-const NPC_IMAGE_RE = /^data:image\/(?:png|jpe?g|webp|gif);base64,/i;
-const NPC_IMAGE_MAX_CHARS = 900000;
-
-function npcImageCompress(file) {
-  const url = URL.createObjectURL(file);
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const longest = Math.max(img.naturalWidth, img.naturalHeight) || 1;
-        const scale = Math.min(1, 480 / longest);
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/webp', 0.85));
-      } catch (error) {
-        reject(error);
-      } finally {
-        URL.revokeObjectURL(url);
-      }
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error('图片无法读取'));
-    };
-    img.src = url;
-  });
-}
-
-function renderNpcImageHtml(npc, edit) {
-  const image = NPC_IMAGE_RE.test(String(npc.image || '')) ? npc.image : '';
-  if (!image && !edit) return '';
-
-  const picture = image
-    ? `<img src="${esc(image)}" alt="${esc(npc.name || 'NPC')}"
-        style="display:block;max-width:100%;max-height:360px;margin:0 auto;border-radius:8px;border:1px solid var(--line)">`
-    : '<p class="hint">暂无图片</p>';
-
-  const buttons = edit ? `
-    <div class="u-row" style="flex-wrap:wrap;margin-top:8px">
-      <button type="button" class="u-btn-sm"
-        data-npc-image-action="pick" data-npc-id="${esc(npc.id)}">
-        ${image ? '更换图片' : '上传图片'}
-      </button>
-      ${image ? `<button type="button" class="u-btn-sm"
-        data-npc-image-action="remove" data-npc-id="${esc(npc.id)}">移除</button>` : ''}
-      <input type="file" accept="image/*" hidden
-        data-npc-image-file data-npc-id="${esc(npc.id)}">
-    </div>` : '';
-
-  return `<div class="detail-section normal" data-npc-image-box>
-    <div class="detail-section-head"><span>🖼 NPC 图片</span></div>
-    ${picture}${buttons}
-  </div>`;
-}
-
-export async function npcImageSet(id, file) {
-  const npc = getNpc(id);
-  if (!npc || !file) return false;
-  if (!String(file.type).startsWith('image/')) {
-    toast('请选择图片文件');
-    return false;
-  }
-  if (file.size > 15 * 1024 * 1024) {
-    toast('图片不能超过 15 MB');
-    return false;
-  }
-  try {
-    const url = await npcImageCompress(file);
-    if (!NPC_IMAGE_RE.test(url) || url.length > NPC_IMAGE_MAX_CHARS) {
-      toast('图片处理后仍然过大，请换一张较小的图');
-      return false;
-    }
-    npc.image = url;
-    save();
-    renderNpcDetail();
-    toast('NPC 图片已更新');
-    return true;
-  } catch (error) {
-    console.error('NPC 图片读取失败：', error);
-    toast('图片读取失败，存档未修改');
-    return false;
-  }
-}
-
-export function npcImageRemove(id) {
-  const npc = getNpc(id);
-  if (!npc || !npc.image) return false;
-  npc.image = '';
-  save();
-  renderNpcDetail();
-  return true;
-}
-
-document.addEventListener('click', event => {
-  const button = event.target.closest?.('[data-npc-image-action]');
-  if (!button) return;
-  event.preventDefault();
-  if (!uiState.edit) return;
-  if (button.dataset.npcImageAction === 'pick') {
-    button.closest('[data-npc-image-box]')
-      ?.querySelector('input[type="file"]')?.click();
-  } else if (button.dataset.npcImageAction === 'remove') {
-    npcImageRemove(button.dataset.npcId);
-  }
-});
-
-document.addEventListener('change', event => {
-  const input = event.target;
-  if (!input.matches?.('[data-npc-image-file]')) return;
-  const file = input.files?.[0];
-  const id = input.dataset.npcId;
-  input.value = '';
-  if (file && uiState.edit) npcImageSet(id, file);
-});
-
-'''
-
-
-def read(p):
-    with open(p, "r", encoding="utf-8", newline="") as f:
-        return f.read()
-
-
-def write(p, t):
-    with open(p, "w", encoding="utf-8", newline="") as f:
-        f.write(t)
-
-
-def once(text, old, new, label):
-    n = text.count(old)
-    if n != 1:
-        raise RuntimeError(f"{label}：锚点出现 {n} 次，预期 1 次：{old!r}")
-    return text.replace(old, new)
-
+MARK = 'HOUSE_DM_HB_NPC_IMAGE_V1'
 
 def find_root():
-    cwd = Path.cwd()
-    for c in [cwd] + sorted(p for p in cwd.iterdir() if p.is_dir()):
-        if (c / "js" / "library" / "npc.js").is_file():
-            return c
-    sys.exit("错误：找不到 js/library/npc.js，请在项目根目录运行。")
+    for base in [Path.cwd(), *Path.cwd().iterdir()]:
+        if base.is_dir() and (base / 'js' / 'handbook' / 'page.js').exists():
+            return base
+    sys.exit('未找到含 js/handbook/page.js 的目录，请在项目根目录运行')
 
+PAGE_HELPER = r'''// HOUSE_DM_HB_NPC_IMAGE_V1
+const HB_IMG_RE = /^data:image\/(?:png|jpe?g|webp|gif);base64,/i;
+function npcImageHtml(n) {
+  const src = text(n.image);
+  if (!HB_IMG_RE.test(src)) return '';
+  return '<div class="hbp-npcimg"><img src="' + esc(src) + '" alt="' + esc(n.name || 'NPC') + '"></div>';
+}
+
+function chNpcs(ctx) {'''
+
+PAGE_CSS = r'''/* HOUSE_DM_HB_NPC_IMAGE_V1 */
+.hbp-npcimg{margin:2mm 0 3mm;text-align:center;break-inside:avoid-page;page-break-inside:avoid}
+.hbp-npcimg img{display:inline-block;max-width:100%;max-height:70mm;border:.5pt solid #bbb;border-radius:1mm}
+.hbp-edit .hbp-f{min-height:1.4em;border-radius:2px;cursor:text;transition:background .15s}'''
+
+WORD_HELPER = r'''// HOUSE_DM_HB_NPC_IMAGE_V1 — Word 不支持 WebP，统一转 PNG
+async function dataUrlToPng(src) {
+  const img = new Image();
+  await new Promise((ok, fail) => { img.onload = ok; img.onerror = fail; img.src = src; });
+  const w = img.naturalWidth || 1, h = img.naturalHeight || 1;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0);
+  const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'));
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), w, h };
+}
+
+async function wordFile() {'''
+
+WORD_USE = r'''  // HOUSE_DM_HB_NPC_IMAGE_V1
+  const npcImgs = [...box.querySelectorAll('.hbp-npcimg img')];
+  for (let i = 0; i < npcImgs.length; i++) {
+    try {
+      const png = await dataUrlToPng(npcImgs[i].getAttribute('src'));
+      const name = 'npc' + (i + 1) + '.png';
+      parts.push({ name, bytes: png.bytes });
+      const w = Math.min(png.w, 300);
+      npcImgs[i].setAttribute('src', name);
+      npcImgs[i].setAttribute('width', w);
+      npcImgs[i].setAttribute('height', Math.round(w * png.h / png.w));
+    } catch (error) {
+      failed++;
+      console.warn('[word] NPC 图片转换失败：', error);
+      npcImgs[i].remove();
+    }
+  }
+
+  if (failed) toast('有 ' + failed + ' 张图转换失败，详见控制台');'''
+
+DLG_IMG = r'''      ${/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(text(npc.image)) /* HOUSE_DM_HB_NPC_IMAGE_V1 */
+      ? `<div style="text-align:center;margin:3mm 0"><img src="${esc(npc.image)}" alt="" style="max-width:100%;max-height:60mm"></div>` : ''}
+      <div class="lb">外观与描述（可念给玩家）</div>${textBox(npc.desc, 2)}'''
+
+EDITS = {
+    'js/handbook/page.js': [
+        ('function chNpcs(ctx) {', PAGE_HELPER),
+        ("'</div>' + npcAttrLine(n) +", "'</div>' + npcAttrLine(n) + npcImageHtml(n) +"),
+        ('.hbp-edit .hbp-f{min-height:1.4em;border-radius:2px;cursor:text;transition:background .15s}', PAGE_CSS),
+        ('async function wordFile() {', WORD_HELPER),
+        ("  if (failed) toast('有 ' + failed + ' 张图转换失败，详见控制台');", WORD_USE),
+    ],
+    'js/handbook/dialog.js': [
+        ('      <div class="lb">外观与描述（可念给玩家）</div>${textBox(npc.desc, 2)}', DLG_IMG),
+    ],
+}
 
 def main():
     root = find_root()
-    data_p = root / "js" / "base" / "data.js"
-    npc_p = root / "js" / "library" / "npc.js"
-    icon_p = root / "js" / "ui" / "icons.js"
-    changes = {}
-    try:
-        # data.js：migrate 校验
-        t = read(data_p)
-        if MARK not in t:
-            eol = "\r\n" if "\r\n" in t else "\n"
-            anchor = "npc.desc = text(npc.desc).trim() ? text(npc.desc) : text(npc.identity);"
-            add = (anchor + eol +
-                   "    // HOUSE_DM_NPC_IMAGE_V1" + eol +
-                   "    npc.image = typeof npc.image === 'string' &&" + eol +
-                   "      /^data:image\\/(?:png|jpe?g|webp|gif);base64,/i.test(npc.image)" + eol +
-                   "      ? npc.image : '';")
-            changes[data_p] = once(t, anchor, add, "data.js")
+    plans = []
+    for rel, edits in EDITS.items():
+        path = root / rel
+        raw = path.read_bytes().decode('utf-8')
+        eol = '\r\n' if '\r\n' in raw else '\n'
+        src = raw.replace('\r\n', '\n')
+        if MARK in src:
+            print(f'跳过（已修复）：{rel}')
+            continue
+        for anchor, _ in edits:
+            n = src.count(anchor)
+            if n != 1:
+                sys.exit(f'锚点数量异常（{n}）：{rel}\n  {anchor[:70]}\n未写入任何文件')
+        for anchor, repl in edits:
+            src = src.replace(anchor, repl, 1)
+        plans.append((path, src.replace('\n', eol), rel))
+    for path, text, rel in plans:
+        path.write_bytes(text.encode('utf-8'))
+    print('改动文件：' + (', '.join(r for _, _, r in plans) or '无'))
 
-        # npc.js
-        t = read(npc_p)
-        if MARK not in t:
-            eol = "\r\n" if "\r\n" in t else "\n"
-            t = once(t, "col3Html: renderDialoguesHtml(npc, edit),",
-                     "col3Html: renderNpcImageHtml(npc, edit) + renderDialoguesHtml(npc, edit),",
-                     "npc.js 详情")
-            t = once(t, "export function npcEdit(id, field, input) {",
-                     NPC_FUNCS.replace("\n", eol) + "export function npcEdit(id, field, input) {",
-                     "npc.js 函数")
-            changes[npc_p] = t
-
-        # icons.js（可选）
-        if icon_p.is_file():
-            t = read(icon_p)
-            if "'🖼'" not in t:
-                eol = "\r\n" if "\r\n" in t else "\n"
-                old = "'🔔': 'notification-3-line'"
-                changes[icon_p] = once(t, old, old + "," + eol + "  '🖼': 'image-line'", "icons.js")
-    except RuntimeError as e:
-        print("校验失败，未写入任何文件：\n  -", e)
-        sys.exit(1)
-
-    if not changes:
-        print("无需改动（已应用过）。")
-        return
-    for p, t in changes.items():
-        write(p, t)
-    print("已改动：")
-    for p in changes:
-        print("  -", p.relative_to(root))
-
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

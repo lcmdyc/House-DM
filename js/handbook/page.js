@@ -109,6 +109,9 @@ const DOC_CSS = `
 .hbp-c{background:#b03030}.hbp-r{background:#2f7d5b}
 .hbp-actt{font-weight:700;margin:1mm 0}
 
+/* HOUSE_DM_HB_NPC_IMAGE_V1 */
+.hbp-npcimg{margin:2mm 0 3mm;text-align:center;break-inside:avoid-page;page-break-inside:avoid}
+.hbp-npcimg img{display:inline-block;max-width:100%;max-height:70mm;border:.5pt solid #bbb;border-radius:1mm}
 .hbp-edit .hbp-f{min-height:1.4em;border-radius:2px;cursor:text;transition:background .15s}
 .hbp-edit .hbp-f:hover{background:rgba(216,137,58,.09)}
 .hbp-edit .hbp-f:focus{outline:1.5px solid #d8893a;background:#fffbeb}
@@ -440,13 +443,21 @@ function playerAttrLine(bg) {
   return all.length ? '<div class="hbp-kv">' + all.join('　') + '</div>' : '';
 }
 
+// HOUSE_DM_HB_NPC_IMAGE_V1
+const HB_IMG_RE = /^data:image\/(?:png|jpe?g|webp|gif);base64,/i;
+function npcImageHtml(n) {
+  const src = text(n.image);
+  if (!HB_IMG_RE.test(src)) return '';
+  return '<div class="hbp-npcimg"><img src="' + esc(src) + '" alt="' + esc(n.name || 'NPC') + '"></div>';
+}
+
 function chNpcs(ctx) {
   return D.npcs.map(n => {
     const name = fld(ctx, 'line', () => n.name, v => { n.name = v; });
     const desc = fld(ctx, 'prose', () => n.desc, v => { n.desc = v; });
     const dm = fld(ctx, 'prose', () => n.dmNote, v => { n.dmNote = v; });
     return '<section class="hbp-npc"><h3 class="hbp-h3">' + name + '</h3>' +
-      '<div class="hbp-meta2">' + esc(CAT[n.category] || '其他') + ' · 立场：' + esc(n.disposition || '中立') + '</div>' + npcAttrLine(n) +
+      '<div class="hbp-meta2">' + esc(CAT[n.category] || '其他') + ' · 立场：' + esc(n.disposition || '中立') + '</div>' + npcAttrLine(n) + npcImageHtml(n) +
       sec('外观与描述', desc) + sec('技能／道具', listHtml(ctx, n.skills)) +
       sec('文本属性', pairRows(ctx, n.textAttrs)) + sec('预设对话', pairRows(ctx, n.dialogues)) +
       dmBox(ctx, 'DM 备注', dm) + '</section>';
@@ -1240,6 +1251,22 @@ async function svgToPng(svg) {
   }
 }
 
+// HOUSE_DM_HB_NPC_IMAGE_V1 — Word 不支持 WebP，统一转 PNG
+async function dataUrlToPng(src) {
+  const img = new Image();
+  await new Promise((ok, fail) => { img.onload = ok; img.onerror = fail; img.src = src; });
+  const w = img.naturalWidth || 1, h = img.naturalHeight || 1;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0);
+  const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'));
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), w, h };
+}
+
 async function wordFile() {
   const dm = byId('hbpDM')?.checked !== false;
   const box = document.createElement('div');
@@ -1274,6 +1301,24 @@ async function wordFile() {
       failed++;
         console.warn('[word] 图像转换失败：', error);
       svgs[i].remove();
+    }
+  }
+
+  // HOUSE_DM_HB_NPC_IMAGE_V1
+  const npcImgs = [...box.querySelectorAll('.hbp-npcimg img')];
+  for (let i = 0; i < npcImgs.length; i++) {
+    try {
+      const png = await dataUrlToPng(npcImgs[i].getAttribute('src'));
+      const name = 'npc' + (i + 1) + '.png';
+      parts.push({ name, bytes: png.bytes });
+      const w = Math.min(png.w, 300);
+      npcImgs[i].setAttribute('src', name);
+      npcImgs[i].setAttribute('width', w);
+      npcImgs[i].setAttribute('height', Math.round(w * png.h / png.w));
+    } catch (error) {
+      failed++;
+      console.warn('[word] NPC 图片转换失败：', error);
+      npcImgs[i].remove();
     }
   }
 
