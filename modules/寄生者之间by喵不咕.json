@@ -3082,7 +3082,58 @@
       "n_n0iwopv": true
     }
   },
-  "log": [],
+  "log": [
+    {
+      "id": "b27f5a08-9d35-4947-91d3-ffe8041d3c4b",
+      "ts": 1797692729588,
+      "day": 4,
+      "type": "state",
+      "text": "🎬 回放初始状态（地图／角色／属性／物资／图钉）",
+      "color": "",
+      "replay": {
+        "version": 1,
+        "baseline": true,
+        "ops": []
+      }
+    },
+    {
+      "id": "8f2debb1-ff72-432a-8194-8e62b6324d7a",
+      "ts": 1798269840550,
+      "day": 4,
+      "type": "move",
+      "text": "琳达：未定位 → 天井",
+      "color": "#cc0000",
+      "replay": {
+        "version": 1,
+        "ops": [
+          {
+            "group": "chars",
+            "id": "n:hf9p40c",
+            "before": {
+              "id": "n:hf9p40c",
+              "kind": "npc",
+              "name": "琳达",
+              "label": "琳达",
+              "color": "#cc0000",
+              "roomId": "",
+              "dead": false,
+              "attrs": []
+            },
+            "after": {
+              "id": "n:hf9p40c",
+              "kind": "npc",
+              "name": "琳达",
+              "label": "琳达",
+              "color": "#cc0000",
+              "roomId": "yzuzuvw",
+              "dead": false,
+              "attrs": []
+            }
+          }
+        ]
+      }
+    }
+  ],
   "npcs": [
     {
       "id": "199miwz",
@@ -3204,7 +3255,7 @@
       "category": "npc",
       "disposition": "中立",
       "color": "#cc0000",
-      "roomId": "",
+      "roomId": "yzuzuvw",
       "desc": "",
       "dmNote": "",
       "gender": "",
@@ -6061,7 +6112,7 @@
           "name": "琳达",
           "label": "琳达",
           "color": "#cc0000",
-          "roomId": "",
+          "roomId": "yzuzuvw",
           "dead": false,
           "attrs": []
         },
@@ -6556,6 +6607,7 @@
           "title": "团前准备"
         }
       }
-    }
+    },
+    "baselineId": "b27f5a08-9d35-4947-91d3-ffe8041d3c4b"
   }
 }
